@@ -121,6 +121,7 @@ struct SCHED_CONFIG {
         // select method of automatically deleting files from host
     int gpu_multiplier;             // mult is NCPUS + this*NGPUS
     bool ignore_delay_bound;
+#ifdef EAH_SCHED
     bool locality_scheduling;
     double locality_scheduler_fraction;
     bool locality_scheduling_sorted_order;
@@ -128,6 +129,7 @@ struct SCHED_CONFIG {
     int locality_scheduling_send_timeout;
     vector<regex_t> *locality_scheduling_workunit_file;
     vector<regex_t> *locality_scheduling_sticky_file;
+#endif
     bool sched_old;
     int max_download_urls_per_file;
     int max_ncpus;
@@ -210,7 +212,9 @@ struct SCHED_CONFIG {
     bool debug_client_files;        // stuff related to sticky files on client
     bool debug_handle_results;
     bool debug_keyword;
+#ifdef EAH_SCHED
     bool debug_locality;            // locality scheduling
+#endif
     bool debug_locality_lite;       // locality scheduling Lite
     bool debug_prefs;
     bool debug_quota;

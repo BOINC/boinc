@@ -1056,9 +1056,13 @@ int add_result_to_reply(
     // reduce the available space by less than the workunit rsc_disk_bound,
     // if the host already has the file or the file was not already sent.
     //
+#ifdef EAH_SCHED
     if (!locality_scheduling || decrement_disk_space_locality(wu)) {
         g_wreq->disk_available -= wu.rsc_disk_bound;
     }
+#else
+    g_wreq->disk_available -= wu.rsc_disk_bound;
+#endif
 
     double est_dur = estimate_duration(wu, *bavp);
     if (config.debug_send) {
@@ -1335,6 +1339,7 @@ static void send_user_messages() {
         send_gpu_messages();
     }
 
+#ifdef EAH_SCHED
     // If work was sent from apps the user did not select, explain.
     // NOTE: this will have to be done differently with matchmaker scheduling
     //
@@ -1377,6 +1382,7 @@ static void send_user_messages() {
             );
         }
     }
+#endif
 
     // if client asked for work and we're not sending any, explain why
     //
@@ -1753,7 +1759,9 @@ void send_work() {
         goto done;
     }
 
-    if (config.locality_scheduler_fraction > 0) {
+    if (0) {
+#ifdef EAH_SCHED
+    } else if (config.locality_scheduler_fraction > 0) {
         if (drand() < config.locality_scheduler_fraction) {
             if (config.debug_locality) {
                 log_messages.printf(MSG_NORMAL,
@@ -1823,6 +1831,7 @@ void send_work() {
         }
     } else if (config.locality_scheduling) {
         send_work_locality();
+#endif
     } else if (config.sched_old) {
         send_work_old();
     } else {

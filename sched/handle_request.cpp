@@ -1246,8 +1246,12 @@ void process_request(char* code_sign_key) {
 
     g_wreq->no_jobs_available = false;
     if (requesting_work()) {
-        if (config.locality_scheduling || config.locality_scheduler_fraction || config.enable_assignment) {
+        if (config.enable_assignment) {
             have_no_work = false;
+#ifdef EAH_SCHED
+        } else if (config.locality_scheduling || config.locality_scheduler_fraction) {
+            have_no_work = false;
+#endif
         } else {
             lock_sema();
             have_no_work = ssp->no_work(g_pid);
@@ -1566,9 +1570,11 @@ void handle_request(FILE* fin, FILE* fout, char* code_sign_key) {
     if (!p){
         process_request(code_sign_key);
 
+#ifdef EAH_SCHED
         if ((config.locality_scheduling || config.locality_scheduler_fraction) && !sreply.nucleus_only) {
             send_file_deletes();
         }
+#endif
     } else {
         snprintf(buf, sizeof(buf), "Error in request message: %s", p);
         log_incomplete_request();

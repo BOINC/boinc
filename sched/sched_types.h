@@ -539,7 +539,10 @@ struct SCHEDULER_REPLY {
         // this tells client to reset rpc_seqno
     int lockfile_fd; // file descriptor of lockfile, or -1 if no lock.
     bool send_global_prefs;
-    bool nucleus_only;          // send only message
+    bool nucleus_only;
+        // send a minimal reply message: min_delay and warning messages
+        // This is set e.g. if we couldn't connect to the DB,
+        // so reply fields like user ID aren't defined
     USER user;
     char email_hash[MD5_LEN];
     HOST host;                  // after validation, contains full host rec
