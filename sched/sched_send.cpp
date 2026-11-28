@@ -962,6 +962,8 @@ int add_result_to_reply(
     bool resent_result = false;
     APP* app = ssp->lookup_app(wu.appid);
 
+    (void) locality_scheduling;
+
     result.hostid = g_reply->host.id;
     result.userid = g_reply->user.id;
     result.sent_time = time(0);
@@ -1339,11 +1341,15 @@ static void send_user_messages() {
         send_gpu_messages();
     }
 
-#ifdef EAH_SCHED
     // If work was sent from apps the user did not select, explain.
     // NOTE: this will have to be done differently with matchmaker scheduling
     //
-    if (!config.locality_scheduling && !config.locality_scheduler_fraction && config.sched_old) {
+    if (
+#ifdef EAH_SCHED
+        !config.locality_scheduling && !config.locality_scheduler_fraction &&
+#endif
+        config.sched_old
+    ) {
         if (g_wreq->njobs_sent && !g_wreq->user_apps_only) {
             g_reply->insert_message(
                 "No tasks are available for the applications you have selected",
@@ -1382,7 +1388,6 @@ static void send_user_messages() {
             );
         }
     }
-#endif
 
     // if client asked for work and we're not sending any, explain why
     //
