@@ -25,9 +25,7 @@
 #endif
 
 #include <string>
-#include <fmt/format.h>
 using std::string;
-using fmt::format;
 
 #ifdef _WIN32
 #include "win_util.h"
