@@ -94,6 +94,9 @@ fi
 
 cd "${PREFIX}/tests" || exit 1
 
+composer analyse
+if [ $? -ne 0 ]; then exit 1; fi
+
 composer test
 if [ $? -ne 0 ]; then exit 1; fi
 

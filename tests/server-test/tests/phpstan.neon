@@ -1,0 +1,24 @@
+parameters:
+    level: 10
+    fileExtensions:
+        - php
+        - inc
+    paths:
+        - ../../../html
+    excludePaths:
+        analyse:
+# 3rdparty libraries
+            - ../../../html/inc/geoip.inc
+            - ../../../html/inc/htmLawed.php
+            - ../../../html/inc/random_compat
+            - ../../../html/inc/ReCaptcha
+        analyseAndScan:
+# tests
+        - ../../../tests
+# deprecated stuff
+        - ../../../html/ops/clean_user_names.php
+        - ../../../html/user/account_ownership.php
+        - ../../../html/user/brand_stats.php
+        - ../../../html/user/forum_get_data.php
+        - ../../../html/user/openid_login.php
+        - ../../../html/user/tree_threader.php

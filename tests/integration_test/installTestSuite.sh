@@ -143,6 +143,8 @@ composer require --dev phpunit/phpunit
 if [ $? -ne 0 ]; then exit 1; fi
 composer require --dev guzzlehttp/guzzle
 if [ $? -ne 0 ]; then exit 1; fi
+composer require --dev phpstan/phpstan
+if [ $? -ne 0 ]; then exit 1; fi
 composer update --dev
 if [ $? -ne 0 ]; then exit 1; fi
 cd .. || exit 1
