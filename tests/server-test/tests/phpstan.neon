@@ -1,0 +1,468 @@
+# This file is part of BOINC.
+# https://boinc.berkeley.edu
+# Copyright (C) 2026 University of California
+#
+# BOINC is free software; you can redistribute it and/or modify it
+# under the terms of the GNU Lesser General Public License
+# as published by the Free Software Foundation,
+# either version 3 of the License, or (at your option) any later version.
+#
+# BOINC is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+# See the GNU Lesser General Public License for more details.
+#
+# You should have received a copy of the GNU Lesser General Public License
+# along with BOINC.  If not, see <http://www.gnu.org/licenses/>.
+
+parameters:
+    level: 1
+    fileExtensions:
+        - php
+        - inc
+    paths:
+        - ../../../html
+    excludePaths:
+        analyse:
+# 3rdparty libraries
+            - ../../../html/inc/htmLawed.php
+            - ../../../html/inc/password_compat
+            - ../../../html/inc/random_compat
+            - ../../../html/inc/ReCaptcha
+            - ../../../html/user/openid.php
+# project configuration
+            - ../../../html/project
+            - ../../../html/project.sample
+        analyseAndScan:
+# tests
+        - ../../../tests
+        - ../../../html/user/submit_test.php
+# deprecated stuff
+        - ../../../html/ops/clean_user_names.php
+        - ../../../html/ops/news_convert.php
+        - ../../../html/user/account_ownership.php
+        - ../../../html/user/brand_stats.php
+        - ../../../html/user/ffmail_action.php
+        - ../../../html/user/forum_get_data.php
+        - ../../../html/user/lammps.php
+        - ../../../html/user/openid_login.php
+        - ../../../html/user/tree_threader.php
+# some custom (non-standard) pages
+        - ../../../html/ops/eah_server_status.php
+    ignoreErrors:
+        -
+            rawMessage: "Variable $lastmodified might not be defined."
+            path: ../../../html/inc/cache.inc
+            count: 2
+        -
+            rawMessage: "Constant MEMCACHE_SERVERS not found."
+            path: ../../../html/inc/cache.inc
+            count: 1
+        -
+            rawMessage: "Path in require_once() \"../inc/PHPMailer/src/PHPMailer.php\" is not a file or it does not exist."
+            path: ../../../html/inc/email.inc
+            count: 1
+        -
+            rawMessage: "Path in require_once() \"../inc/PHPMailer/src/SMTP.php\" is not a file or it does not exist."
+            path: ../../../html/inc/email.inc
+            count: 1
+        -
+            rawMessage: "Constant URL_BASE not found."
+            path: ../../../html/inc/util.inc
+            count: 2
+        -
+            rawMessage: "Variable $err might not be defined."
+            path: ../../../html/inc/json_form.inc
+            count: 1
+        -
+            rawMessage: "Variable $val might not be defined."
+            path: ../../../html/inc/json_form.inc
+            count: 1
+        -
+            rawMessage: "Variable $script might not be defined."
+            path: ../../../html/inc/prefs.inc
+            count: 1
+        -
+            rawMessage: "Variable $submit_value might not be defined."
+            path: ../../../html/inc/prefs.inc
+            count: 1
+        -
+            rawMessage: "Variable $account_ownership_private_key_file_path might not be defined."
+            path: ../../../html/inc/user.inc
+            count: 1
+        -
+            rawMessage: "Variable $argc might not be defined."
+            path: ../../../html/ops/app_select_edit.php
+            count: 1
+        -
+            rawMessage: "Variable $argv might not be defined."
+            path: ../../../html/ops/app_select_edit.php
+            count: 1
+        -
+            rawMessage: "Variable $x might not be defined."
+            path: ../../../html/ops/assign.php
+            count: 1
+        -
+            rawMessage: "Variable $argc might not be defined."
+            path: ../../../html/ops/autolock.php
+            count: 1
+        -
+            rawMessage: "Variable $argv might not be defined."
+            path: ../../../html/ops/autolock.php
+            count: 1
+        -
+            rawMessage: "Variable $account_ownership_private_key_file_path might not be defined."
+            path: ../../../html/ops/check_account_ownership_keys.php
+            count: 1
+        -
+            rawMessage: "Variable $account_ownership_private_key_file_name might not be defined."
+            path: ../../../html/ops/check_account_ownership_keys.php
+            count: 2
+        -
+            rawMessage: "Variable $account_ownership_public_key_file_path might not be defined."
+            path: ../../../html/ops/check_account_ownership_keys.php
+            count: 1
+        -
+            rawMessage: "Variable $account_ownership_public_key_file_name might not be defined."
+            path: ../../../html/ops/check_account_ownership_keys.php
+            count: 2
+        -
+            rawMessage: "Variable $db_updates might not be defined."
+            path: ../../../html/ops/db_schemaversion.php
+            count: 1
+        -
+            rawMessage: "Variable $argc might not be defined."
+            path: ../../../html/ops/delete_spammers.php
+            count: 2
+        -
+            rawMessage: "Variable $argv might not be defined."
+            path: ../../../html/ops/delete_spammers.php
+            count: 2
+        -
+            rawMessage: "Variable $argc might not be defined."
+            path: ../../../html/ops/export_credit_by_app.php
+            count: 1
+        -
+            rawMessage: "Variable $argv might not be defined."
+            path: ../../../html/ops/export_credit_by_app.php
+            count: 1
+        -
+            rawMessage: "Variable $account_ownership_private_key_file_path might not be defined."
+            path: ../../../html/ops/generate_account_ownership_keys.php
+            count: 3
+        -
+            rawMessage: "Variable $account_ownership_private_key might not be defined."
+            path: ../../../html/ops/generate_account_ownership_keys.php
+            count: 2
+        -
+            rawMessage: "Variable $account_ownership_private_key_file_name might not be defined."
+            path: ../../../html/ops/generate_account_ownership_keys.php
+            count: 1
+        -
+            rawMessage: "Variable $account_ownership_public_key_file_path might not be defined."
+            path: ../../../html/ops/generate_account_ownership_keys.php
+            count: 3
+        -
+            rawMessage: "Variable $account_ownership_public_key might not be defined."
+            path: ../../../html/ops/generate_account_ownership_keys.php
+            count: 2
+        -
+            rawMessage: "Variable $account_ownership_public_key_file_name might not be defined."
+            path: ../../../html/ops/generate_account_ownership_keys.php
+            count: 1
+        -
+            rawMessage: "Function show_form invoked with 1 parameter, 0 required."
+            path: ../../../html/ops/job_times.php
+            count: 1
+        -
+            rawMessage: "Variable $special_user_bitfield might not be defined."
+            path: ../../../html/ops/list_new_users.php
+            count: 1
+        -
+            rawMessage: "Function show_form invoked with 1 parameter, 0 required."
+            path: ../../../html/ops/manage_app_versions.php
+            count: 1
+        -
+            rawMessage: "Function show_form invoked with 1 parameter, 0 required."
+            path: ../../../html/ops/manage_apps.php
+            count: 1
+        -
+            rawMessage: "Variable $special_user_bitfield might not be defined."
+            path: ../../../html/ops/manage_special_users.php
+            count: 1
+        -
+            rawMessage: "Function handle_user invoked with 1 parameter, 2 required."
+            path: ../../../html/ops/mass_email_script.php
+            count: 2
+        -
+            rawMessage: "Function do_batch invoked with 3 parameters, 2 required."
+            path: ../../../html/ops/mass_email_script.php
+            count: 1
+        -
+            rawMessage: "Variable $argc might not be defined."
+            path: ../../../html/ops/mass_email_script.php
+            count: 1
+        -
+            rawMessage: "Variable $argv might not be defined."
+            path: ../../../html/ops/mass_email_script.php
+            count: 1
+        -
+            rawMessage: "Variable $g_logged_in_user might not be defined."
+            path: ../../../html/ops/profile_screen_form.php
+            count: 1
+        -
+            rawMessage: "Variable $argc might not be defined."
+            path: ../../../html/ops/purge_trickles.php
+            count: 1
+        -
+            rawMessage: "Variable $argv might not be defined."
+            path: ../../../html/ops/purge_trickles.php
+            count: 1
+        -
+            rawMessage: "Variable $argc might not be defined."
+            path: ../../../html/ops/remind.php
+            count: 1
+        -
+            rawMessage: "Variable $argv might not be defined."
+            path: ../../../html/ops/remind.php
+            count: 1
+        -
+            rawMessage: "Variable $argc might not be defined."
+            path: ../../../html/ops/single_job_setup.php
+            count: 1
+        -
+            rawMessage: "Variable $argv might not be defined."
+            path: ../../../html/ops/single_job_setup.php
+            count: 1
+        -
+            rawMessage: "Variable $argc might not be defined."
+            path: ../../../html/ops/size_census.php
+            count: 1
+        -
+            rawMessage: "Variable $argv might not be defined."
+            path: ../../../html/ops/size_census.php
+            count: 1
+        -
+            rawMessage: "Function handle_team invoked with 2 parameters, 1 required."
+            path: ../../../html/ops/team_export.php
+            count: 1
+        -
+            rawMessage: "Variable $argc might not be defined."
+            path: ../../../html/ops/test_job_file.php
+            count: 1
+        -
+            rawMessage: "Variable $argv might not be defined."
+            path: ../../../html/ops/test_job_file.php
+            count: 2
+        -
+            rawMessage: "Variable $argv might not be defined."
+            path: ../../../html/ops/update_profile_pages.php
+            count: 1
+        -
+            rawMessage: "Variable $lang_compiled_dir might not be defined."
+            path: ../../../html/ops/update_translations.php
+            count: 3
+        -
+            rawMessage: "Variable $lang_language_dir might not be defined."
+            path: ../../../html/ops/update_translations.php
+            count: 3
+        -
+            rawMessage: "Variable $lang_translations_dir might not be defined."
+            path: ../../../html/ops/update_translations.php
+            count: 1
+        -
+            rawMessage: "Variable $lang_prj_translations_dir might not be defined."
+            path: ../../../html/ops/update_translations.php
+            count: 1
+        -
+            rawMessage: "Variable $argc might not be defined."
+            path: ../../../html/ops/update_translations.php
+            count: 1
+        -
+            rawMessage: "Variable $argv might not be defined."
+            path: ../../../html/ops/update_translations.php
+            count: 1
+        -
+            rawMessage: "Variable $argc might not be defined."
+            path: ../../../html/ops/update_uotd.php
+            count: 1
+        -
+            rawMessage: "Variable $argv might not be defined."
+            path: ../../../html/ops/update_uotd.php
+            count: 1
+        -
+            rawMessage: "Variable $db_updates might not be defined."
+            path: ../../../html/ops/upgrade_db.php
+            count: 1
+        -
+            rawMessage: "Variable $argc might not be defined."
+            path: ../../../html/ops/upgrade_db.php
+            count: 1
+        -
+            rawMessage: "Function create_batch invoked with 3 parameters, 1 required."
+            path: ../../../html/user/buda_submit.php
+            count: 1
+        -
+            rawMessage: "Function show_download_button invoked with 0 parameters, 2 required."
+            path: ../../../html/user/cert1.php
+            count: 1
+        -
+            rawMessage: "Function show_download_button invoked with 0 parameters, 2 required."
+            path: ../../../html/user/cert_all.php
+            count: 1
+        -
+            rawMessage: "Function show_download_button invoked with 0 parameters, 2 required."
+            path: ../../../html/user/cert_team.php
+            count: 1
+        -
+            rawMessage: "Constant PAYPAL_ADDRESS not found."
+            path: ../../../html/user/donate.php
+            count: 1
+        -
+            rawMessage: "Variable $forum_sort_styles might not be defined."
+            path: ../../../html/user/edit_forum_preferences_form.php
+            count: 1
+        -
+            rawMessage: "Variable $thread_sort_styles might not be defined."
+            path: ../../../html/user/edit_forum_preferences_form.php
+            count: 1
+        -
+            rawMessage: "Variable $bbcode_js might not be defined."
+            path: ../../../html/user/forum_edit.php
+            count: 1
+        -
+            rawMessage: "Variable $bbcode_html might not be defined."
+            path: ../../../html/user/forum_edit.php
+            count: 1
+        -
+            rawMessage: "Variable $action_name might not be defined."
+            path: ../../../html/user/forum_moderate_post_action.php
+            count: 2
+        -
+            rawMessage: "Variable $forum_error might not be defined."
+            path: ../../../html/user/forum_post.php
+            count: 1
+        -
+            rawMessage: "Variable $bbcode_js might not be defined."
+            path: ../../../html/user/forum_post.php
+            count: 1
+        -
+            rawMessage: "Variable $bbcode_html might not be defined."
+            path: ../../../html/user/forum_post.php
+            count: 1
+        -
+            rawMessage: "Constant SOLUTION not found."
+            path: ../../../html/user/forum_rate.php
+            count: 1
+        -
+            rawMessage: "Variable $forum_error might not be defined."
+            path: ../../../html/user/forum_reply.php
+            count: 1
+        -
+            rawMessage: "Variable $bbcode_js might not be defined."
+            path: ../../../html/user/forum_reply.php
+            count: 1
+        -
+            rawMessage: "Variable $thread_sort_styles might not be defined."
+            path: ../../../html/user/forum_search.php
+            count: 1
+        -
+            rawMessage: "Variable $thread_sort_styles might not be defined."
+            path: ../../../html/user/forum_thread.php
+            count: 1
+        -
+            rawMessage: "Function check_auth invoked with 2 parameters, 1 required."
+            path: ../../../html/user/get_output2.php
+            count: 3
+        -
+            rawMessage: "Variable $server_version_str might not be defined."
+            path: ../../../html/user/get_project_config.php
+            count: 1
+        -
+            rawMessage: "Variable $account_ownership_public_key might not be defined."
+            path: ../../../html/user/get_project_config.php
+            count: 1
+        -
+            rawMessage: "Function show_list invoked with 2 parameters, 1 required."
+            path: ../../../html/user/gpu_list.php
+            count: 4
+        -
+            rawMessage: "Variable $languages_in_use might not be defined."
+            path: ../../../html/user/language_select.php
+            count: 2
+        -
+            rawMessage: "Variable $data might not be defined."
+            path: ../../../html/user/per_app_list.php
+            count: 3
+        -
+            rawMessage: "Variable $state_name might not be defined."
+            path: ../../../html/user/results.php
+            count: 1
+        -
+            rawMessage: "Variable $clause might not be defined."
+            path: ../../../html/user/results.php
+            count: 3
+        -
+            rawMessage: "Variable $state_clause might not be defined."
+            path: ../../../html/user/results.php
+            count: 1
+        -
+            rawMessage: "Variable $show_host_link might not be defined."
+            path: ../../../html/user/results.php
+            count: 2
+        -
+            rawMessage: "Path in require_once() \"../project/remote_apps.inc\" is not a file or it does not exist."
+            path: ../../../html/user/show_apps.php
+            count: 1
+        -
+            rawMessage: "Path in require_once() \"../project/submitters.inc\" is not a file or it does not exist."
+            path: ../../../html/user/show_apps.php
+            count: 1
+        -
+            rawMessage: "Function handle_query_batch invoked with 1 parameter, 0 required."
+            path: ../../../html/user/submit.php
+            count: 1
+        -
+            rawMessage: "Function handle_query_job invoked with 1 parameter, 0 required."
+            path: ../../../html/user/submit.php
+            count: 1
+        -
+            rawMessage: "Path in require_once() \"../project/remote_apps.inc\" is not a file or it does not exist."
+            path: ../../../html/user/submit.php
+            count: 1
+        -
+            rawMessage: "Function handle_abort_batch invoked with 0 parameters, 1 required."
+            path: ../../../html/user/submit_example.php
+            count: 1
+        -
+            rawMessage: "Function handle_retire_batch invoked with 0 parameters, 1 required."
+            path: ../../../html/user/submit_example.php
+            count: 1
+        -
+            rawMessage: "Variable $team_types might not be defined."
+            path: ../../../html/user/team.php
+            count: 1
+        -
+            rawMessage: "Variable $team might not be defined."
+            path: ../../../html/user/team_founder_transfer_action.php
+            count: 1
+        -
+            rawMessage: "Variable $team_types might not be defined."
+            path: ../../../html/user/top_teams.php
+            count: 1
+        -
+            rawMessage: "Variable $data might not be defined."
+            path: ../../../html/user/top_teams.php
+            count: 1
+        -
+            rawMessage: "Variable $data might not be defined."
+            path: ../../../html/user/top_users.php
+            count: 2
+        -
+            rawMessage: "Variable $logintoken might not be defined."
+            path: ../../../html/user/user_agreetermsofuse_action.php
+            count: 3
+        -
+            rawMessage: "Variable $userid might not be defined."
+            path: ../../../html/user/user_agreetermsofuse_action.php
+            count: 4
