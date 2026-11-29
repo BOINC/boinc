@@ -45,6 +45,7 @@ class ProjectInfoFragment : DialogFragment() {
         _binding = AttachProjectInfoLayoutBinding.inflate(inflater, container, false)
 
         // get data
+        requireArguments().classLoader = ProjectInfo::class.java.classLoader
         val info: ProjectInfo? = if (VERSION.SDK_INT >= VERSION_CODES.TIRAMISU) {
             requireArguments().getParcelable("info", ProjectInfo::class.java)
         } else {

@@ -39,6 +39,19 @@ class ProjectConfigParcelableTest {
     }
 
     @Test
+    fun `Test Creator createFromParcel with platforms`() {
+        val expected = ProjectConfig(platforms = mutableListOf(
+                PlatformInfo("x86_64-pc-linux-gnu", "Linux x86_64", "generic"),
+                PlatformInfo("aarch64-unknown-linux-gnu", "Linux ARM64", "generic")))
+        val parcel = Parcel.obtain()
+        expected.writeToParcel(parcel, expected.describeContents())
+
+        parcel.setDataPosition(0)
+        val actual = ProjectConfig.CREATOR.createFromParcel(parcel)
+        Assert.assertEquals(expected, actual)
+    }
+
+    @Test
     fun `Test Creator newArray()`() {
         val array = ProjectConfig.CREATOR.newArray(2)
         Assert.assertNotNull(array)

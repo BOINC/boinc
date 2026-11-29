@@ -18,8 +18,6 @@
  */
 package edu.berkeley.boinc.rpc
 
-import android.os.Build.VERSION
-import android.os.Build.VERSION_CODES
 import android.os.Parcel
 import android.os.Parcelable
 import androidx.core.os.ParcelCompat.readBoolean
@@ -51,14 +49,7 @@ data class ProjectConfig(
             this(parcel.readInt(), parcel.readString() ?: "", parcel.readString() ?: "",
                     parcel.readString() ?: "", parcel.readString() ?: "",
                     parcel.readInt(), parcel.readInt(), parcel.readString() ?: "") {
-        platforms = arrayListOf<PlatformInfo?>().apply {
-            if (VERSION.SDK_INT >= VERSION_CODES.TIRAMISU) {
-                parcel.readList(this as MutableList<PlatformInfo?>, PlatformInfo::class.java.classLoader, PlatformInfo::class.java)
-            } else {
-                @Suppress("DEPRECATION")
-                parcel.readList(this as MutableList<*>, PlatformInfo::class.java.classLoader)
-            }
-        }
+        platforms = parcel.createTypedArrayList(PlatformInfo.CREATOR)?.toMutableList() ?: mutableListOf()
         termsOfUse = parcel.readString()
 
         usesName = readBoolean(parcel)
@@ -90,7 +81,7 @@ data class ProjectConfig(
         dest.writeInt(minPwdLength)
         dest.writeInt(minClientVersion)
         dest.writeString(rpcPrefix)
-        dest.writeList(platforms.toList())
+        dest.writeTypedList(platforms)
         dest.writeString(termsOfUse)
 
         writeBoolean(dest, usesName)
@@ -137,16 +128,11 @@ data class ProjectInfo(
         var imageUrl: String? = null,
         var summary: String? = null
 ) : Serializable, Parcelable {
-    @Suppress("UNCHECKED_CAST")
     private constructor(parcel: Parcel) :
             this(parcel.readString() ?: "", parcel.readString() ?: "", parcel.readString(),
                     parcel.readString(), parcel.readString(), parcel.readString(),
-                    if (VERSION.SDK_INT >= VERSION_CODES.TIRAMISU) {
-                        parcel.readSerializable(null, ArrayList::class.java) as ArrayList<String>
-                    } else {
-                        @Suppress("DEPRECATION")
-                        parcel.readSerializable() as ArrayList<String>
-                    }, parcel.readString(), parcel.readString())
+                    parcel.createStringArrayList() ?: mutableListOf(),
+                    parcel.readString(), parcel.readString())
 
     override fun describeContents() = 0
 
@@ -157,7 +143,7 @@ data class ProjectInfo(
         dest.writeString(specificArea)
         dest.writeString(description)
         dest.writeString(home)
-        dest.writeSerializable(ArrayList(platforms))
+        dest.writeStringList(platforms)
         dest.writeString(imageUrl)
         dest.writeString(summary)
     }
