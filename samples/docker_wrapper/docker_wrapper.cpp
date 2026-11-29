@@ -22,7 +22,7 @@
 // docker_wrapper [options] arg1 arg2 ...
 // options:
 // --verbose            write non-polling Docker commands and outputs to stderr
-// --config <filename>  config filename, default job.toml
+// --config <filename>  config filename
 // --dockerfile         Dockerfile name, default Dockerfile
 // --sporadic           app is sporadic
 //
@@ -31,8 +31,7 @@
 // docker_wrapper runs in a directory (usually slot dir) containing
 //
 // Dockerfile
-// job.toml
-//      optional config file
+// optional config file (for testing)
 // input files (link or physical)
 // executable files (link or physical)
 //
@@ -120,6 +119,8 @@ using std::vector;
 #define STATUS_PERIOD 10
     // reports status this often
 #define FRACTION_DONE_FILENAME "fraction_done"
+#define PROJECT_MOUNT_POINT "/project"
+#define APP_MOUNT_POINT "/app"
 
 int container_exit_code = 0;
 enum JOB_STATUS {JOB_IN_PROGRESS, JOB_SUCCESS, JOB_FAIL};
@@ -150,15 +151,10 @@ struct ENV_VAR {
 #define VERBOSE_ALL     2
     // include poll commands as well
 
-// parsed version of job.toml
+// parsed version of config file
+// NOTE: the config file mechanism is intended only for testing
 //
 struct CONFIG {
-    string workdir;
-        // WORKDIR in Dockerfile; default "/app"
-        // slot dir will be mounted here
-    string project_dir_mount;
-        // mount project dir here in container
-        // default: don't mount it
     string image_name;
         // use this as the image name, and don't delete it when done.
         // For testing.
@@ -169,32 +165,20 @@ struct CONFIG {
     int verbose;    // see above
     bool use_gpu;
         // tell Docker to enable GPU access
+        // not typically needed; we enable GPU access if app_init_data.xml
+        // says we're using a GPU
     int web_graphics_guest_port;
         // map this to a host port,
         // and inform the client using boinc_web_graphics_url()
-    vector<string> mounts;
-        // -v args in create container
     vector<string> portmaps;
         // -p args in create container
     void print() {
         fprintf(stderr, "docker_wrapper config:\n");
-        if (!workdir.empty()) {
-            fprintf(stderr, "   workdir: %s\n", workdir.c_str());
-        }
-        if (!project_dir_mount.empty()) {
-            fprintf(stderr,
-                "   project dir mounted at: %s\n",
-                project_dir_mount.c_str()
-            );
-        }
         fprintf(stderr, "   use GPU: %s\n", use_gpu?"yes":"no");
         if (web_graphics_guest_port) {
             fprintf(stderr, "   Web graphics guest port: %d\n",
                 web_graphics_guest_port
             );
-        }
-        for (string& s: mounts) {
-            fprintf(stderr, "   mount: %s\n", s.c_str());
         }
         for (string& s: portmaps) {
             fprintf(stderr, "   portmap: %s\n", s.c_str());
@@ -215,7 +199,7 @@ char container_name[512];
 APP_INIT_DATA aid;
 CONFIG config;
 bool running;
-const char* config_file = "job.toml";
+const char* config_file = "";
 const char* dockerfile = "Dockerfile";
 DOCKER_CONN docker_conn;
 vector<string> app_args;
@@ -232,17 +216,18 @@ inline bool verbose_all() {
     return config.verbose >= VERBOSE_ALL;
 }
 
-// parse job config file (job.toml)
+// parse job config file
 //
 int parse_config_file() {
     // defaults
-    config.workdir = "/app";
     config.use_gpu = false;
     config.verbose = VERBOSE_STD;
 
+    if (!strlen(config_file)) return 0;
+
     std::ifstream ifs(config_file);
     if (ifs.fail()) {
-        fprintf(stderr, "no job.toml config file\n");
+        fprintf(stderr, "no config file %s\n", config_file);
         return 0;
     }
     toml::ParseResult r = toml::parse(ifs);
@@ -252,16 +237,6 @@ int parse_config_file() {
     }
     const toml::Value &v = r.value;
     const toml::Value *x;
-
-    x = v.find("workdir");
-    if (x) {
-        config.workdir = x->as<string>();
-    }
-
-    x = v.find("project_dir_mount");
-    if (x) {
-        config.project_dir_mount = x->as<string>();
-    }
 
     x = v.find("image_name");
     if (x) {
@@ -278,14 +253,6 @@ int parse_config_file() {
         config.web_graphics_guest_port = x->as<int>();
     }
 
-    x = v.find("mount");
-    if (x) {
-        const toml::Array& ar = x->as<toml::Array>();
-        for (const toml::Value& val: ar) {
-            string s = val.as<string>();
-            config.mounts.push_back(s);
-        }
-    }
     x = v.find("portmap");
     if (x) {
         const toml::Array& ar = x->as<toml::Array>();
@@ -664,22 +631,18 @@ int create_container() {
     //
     snprintf(slot_cmd, sizeof(slot_cmd),
         " -v \"%s/\":\"%s\"",
-        escaped_cwd, config.workdir.c_str()
+        escaped_cwd, APP_MOUNT_POINT
     );
-    if (config.project_dir_mount.empty()) {
-        project_cmd[0] = 0;
+    if (boinc_is_standalone()) {
+        snprintf(project_cmd, sizeof(project_cmd),
+            " -v \"%s/%s/\":\"%s\"",
+            escaped_cwd, project_dir, PROJECT_MOUNT_POINT
+        );
     } else {
-        if (boinc_is_standalone()) {
-            snprintf(project_cmd, sizeof(project_cmd),
-                " -v \"%s/%s/\":\"%s\"",
-                escaped_cwd, project_dir, config.project_dir_mount.c_str()
-            );
-        } else {
-            snprintf(project_cmd, sizeof(project_cmd),
-                " -v \"%s/../../projects/%s/\":\"%s\"",
-                escaped_cwd, project_dir, config.project_dir_mount.c_str()
-            );
-        }
+        snprintf(project_cmd, sizeof(project_cmd),
+            " -v \"%s/../../projects/%s/\":\"%s\"",
+            escaped_cwd, project_dir, PROJECT_MOUNT_POINT
+        );
     }
     snprintf(cmd, sizeof(cmd), "create --name %s %s %s",
         container_name,
@@ -710,12 +673,8 @@ int create_container() {
         strcat(cmd, buf);
     }
 
-    // add mounts and portmaps
+    // add portmaps
     //
-    for (string s: config.mounts) {
-        snprintf(buf, sizeof(buf), " -v %s", s.c_str());
-        strcat(cmd, buf);
-    }
     for (string s: config.portmaps) {
         snprintf(buf, sizeof(buf), " -p %s", s.c_str());
         strcat(cmd, buf);
@@ -1225,13 +1184,14 @@ int main(int argc, char** argv) {
     int retval;
     bool sporadic = false;
     RSC_USAGE ru;
+    int cmdline_verbose = VERBOSE_NONE;
 
     config.verbose = VERBOSE_STD;
     for (int j=1; j<argc; j++) {
         if (!strcmp(argv[j], "--sporadic")) {
             sporadic = true;
         } else if (!strcmp(argv[j], "--verbose")) {
-            config.verbose = VERBOSE_ALL;
+            cmdline_verbose = VERBOSE_ALL;
         } else if (!strcmp(argv[j], "--config")) {
             config_file = argv[++j];
         } else if (!strcmp(argv[j], "--dockerfile")) {
@@ -1261,6 +1221,12 @@ int main(int argc, char** argv) {
         exit(1);
     }
 
+    // command line overrides config file
+    //
+    if (cmdline_verbose > config.verbose) {
+        config.verbose = cmdline_verbose;
+    }
+
     if (boinc_is_standalone()) {
         config.verbose = VERBOSE_STD;
         strcpy(image_name, "boinc");
@@ -1276,6 +1242,10 @@ int main(int argc, char** argv) {
         get_image_name();
         get_container_name();
         cpu_time = aid.wu_cpu_time;
+    }
+
+    if (strlen(aid.gpu_type)) {
+        config.use_gpu = true;
     }
 
     if (config.verbose) {
