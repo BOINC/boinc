@@ -53,6 +53,7 @@ sudo systemctl restart docker
 cd tests
 composer require phpunit/phpunit
 composer require guzzlehttp/guzzle
+composer require --dev phpstan/phpstan
 composer update
 cd ..
 
