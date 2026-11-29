@@ -18,8 +18,6 @@
  */
 package edu.berkeley.boinc.rpc
 
-import android.os.Build.VERSION
-import android.os.Build.VERSION_CODES
 import android.os.Parcel
 import android.os.Parcelable
 import androidx.core.os.ParcelCompat.readBoolean
@@ -116,13 +114,7 @@ data class Project(
                     attachedViaAcctMgr = readBoolean(parcel), detachWhenDone = readBoolean(parcel),
                     ended = readBoolean(parcel), trickleUpPending = readBoolean(parcel),
                     noCPUPref = readBoolean(parcel), noCUDAPref = readBoolean(parcel), noATIPref = readBoolean(parcel),
-                    guiURLs = arrayListOf<GuiUrl?>().apply { if (VERSION.SDK_INT >= VERSION_CODES.TIRAMISU) {
-                        parcel.readList(this as MutableList<GuiUrl?>, GuiUrl::class.java.classLoader, GuiUrl::class.java)
-                    } else {
-                        @Suppress("DEPRECATION")
-                        parcel.readList(this as MutableList<*>, GuiUrl::class.java.classLoader)
-                    }
-                    })
+                    guiURLs = parcel.createTypedArrayList(GuiUrl.CREATOR)?.toMutableList() ?: mutableListOf())
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -215,7 +207,7 @@ data class Project(
         writeBoolean(dest, noCPUPref)
         writeBoolean(dest, noCUDAPref)
         writeBoolean(dest, noATIPref)
-        dest.writeList(guiURLs.toList())
+        dest.writeTypedList(guiURLs)
     }
 
     object Fields {

@@ -39,6 +39,19 @@ class ProjectParcelableTest {
     }
 
     @Test
+    fun `Test Creator createFromParcel with gui URLs`() {
+        val expected = Project(guiURLs = mutableListOf(
+                GuiUrl("Website", "Project website", "https://example.com"),
+                GuiUrl("Forums", "Project forums", "https://example.com/forums")))
+        val parcel = Parcel.obtain()
+        expected.writeToParcel(parcel, expected.describeContents())
+
+        parcel.setDataPosition(0)
+        val actual = Project.CREATOR.createFromParcel(parcel)
+        Assert.assertEquals(expected, actual)
+    }
+
+    @Test
     fun `Test Creator newArray()`() {
         val array = Project.CREATOR.newArray(2)
         Assert.assertNotNull(array)
