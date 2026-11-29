@@ -161,7 +161,7 @@ function handle_file($dir, $fname) {
             $b = str_replace('"', '', trim($x[1]));
             switch ($a) {
             case 'sandbox_name':
-                if (!if_valid_filename($b)) error_page('bad sandbox name');
+                if (!is_valid_filename($b)) error_page('bad sandbox name');
                 $desc->sandbox_name = $b;
                 break;
             case 'sticky':
