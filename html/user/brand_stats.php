@@ -17,7 +17,8 @@
 // along with BOINC.  If not, see <http://www.gnu.org/licenses/>.
 
 // show statistics by client "brand"
- DEPRECATED
+
+die("DEPRECATED\n");
 
 require_once("../inc/util.inc");
 
