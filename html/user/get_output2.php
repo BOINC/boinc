@@ -116,7 +116,7 @@ function do_wu($wu_id, $auth) {
     $workunit = BoincWorkunit::lookup_id($wu_id);
     if (!$workunit) die("no workunit for $wu_id");
     $batch = BoincBatch::lookup_id($workunit->batch);
-    if (!$batch) die("no batch for $result_id");
+    if (!$batch) die("no batch for $wu_id");
     check_auth($auth, $batch);
     $result = BoincResult::lookup_id($workunit->canonical_resultid);
     do_result_aux($result, $batch);
