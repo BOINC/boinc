@@ -971,7 +971,7 @@ function handle_query_job($user) {
                             $result->id, $i
                         );
                     } else {
-                        $y = sprintf('%s: MISSING', $name);
+                        $y = sprintf('%s: not found (try reloading)', $name);
                     }
                     $files[] = $y;
                 }
