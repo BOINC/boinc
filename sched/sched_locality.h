@@ -15,7 +15,7 @@
 // You should have received a copy of the GNU Lesser General Public License
 // along with BOINC.  If not, see <http://www.gnu.org/licenses/>.
 
-#ifdef EAH_SCHED
+#ifdef EINSTEIN_AT_HOME
 
 extern void send_work_locality();
 extern int decrement_disk_space_locality(WORKUNIT& wu);

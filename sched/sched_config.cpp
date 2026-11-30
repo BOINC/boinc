@@ -78,7 +78,7 @@ int SCHED_CONFIG::parse(FILE* f) {
     memset(this, 0, sizeof(*this));
     ban_os = new vector<regex_t>;
     ban_cpu = new vector<regex_t>;
-#ifdef EAH_SCHED
+#ifdef EINSTEIN_AT_HOME
     locality_scheduling_workunit_file = new vector<regex_t>;
     locality_scheduling_sticky_file = new vector<regex_t>;
 #endif
@@ -234,7 +234,7 @@ int SCHED_CONFIG::parse(FILE* f) {
         if (xp.parse_int("file_deletion_strategy", file_deletion_strategy)) continue;
         if (xp.parse_int("gpu_multiplier", gpu_multiplier)) continue;
         if (xp.parse_bool("ignore_delay_bound", ignore_delay_bound)) continue;
-#ifdef EAH_SCHED
+#ifdef EINSTEIN_AT_HOME
         if (xp.parse_bool("locality_scheduling", locality_scheduling)) continue;
         if (xp.parse_double("locality_scheduler_fraction", locality_scheduler_fraction)) continue;
         if (xp.parse_bool("locality_scheduling_sorted_order", locality_scheduling_sorted_order)) continue;
@@ -342,7 +342,7 @@ int SCHED_CONFIG::parse(FILE* f) {
         if (xp.parse_bool("debug_fcgi", debug_fcgi)) continue;
         if (xp.parse_bool("debug_handle_results", debug_handle_results)) continue;
         if (xp.parse_bool("debug_keyword", debug_keyword)) continue;
-#ifdef EAH_SCHED
+#ifdef EINSTEIN_AT_HOME
         if (xp.parse_bool("debug_locality", debug_locality)) continue;
 #endif
         if (xp.parse_bool("debug_locality_lite", debug_locality_lite)) continue;

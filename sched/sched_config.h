@@ -121,7 +121,7 @@ struct SCHED_CONFIG {
         // select method of automatically deleting files from host
     int gpu_multiplier;             // mult is NCPUS + this*NGPUS
     bool ignore_delay_bound;
-#ifdef EAH_SCHED
+#ifdef EINSTEIN_AT_HOME
     bool locality_scheduling;
     double locality_scheduler_fraction;
     bool locality_scheduling_sorted_order;
@@ -212,7 +212,7 @@ struct SCHED_CONFIG {
     bool debug_client_files;        // stuff related to sticky files on client
     bool debug_handle_results;
     bool debug_keyword;
-#ifdef EAH_SCHED
+#ifdef EINSTEIN_AT_HOME
     bool debug_locality;            // locality scheduling
 #endif
     bool debug_locality_lite;       // locality scheduling Lite

@@ -1248,7 +1248,7 @@ void process_request(char* code_sign_key) {
     if (requesting_work()) {
         if (config.enable_assignment) {
             have_no_work = false;
-#ifdef EAH_SCHED
+#ifdef EINSTEIN_AT_HOME
         } else if (config.locality_scheduling || config.locality_scheduler_fraction) {
             have_no_work = false;
 #endif
@@ -1570,7 +1570,7 @@ void handle_request(FILE* fin, FILE* fout, char* code_sign_key) {
     if (!p){
         process_request(code_sign_key);
 
-#ifdef EAH_SCHED
+#ifdef EINSTEIN_AT_HOME
         if ((config.locality_scheduling || config.locality_scheduler_fraction) && !sreply.nucleus_only) {
             send_file_deletes();
         }

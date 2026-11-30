@@ -1058,7 +1058,7 @@ int add_result_to_reply(
     // reduce the available space by less than the workunit rsc_disk_bound,
     // if the host already has the file or the file was not already sent.
     //
-#ifdef EAH_SCHED
+#ifdef EINSTEIN_AT_HOME
     if (!locality_scheduling || decrement_disk_space_locality(wu)) {
         g_wreq->disk_available -= wu.rsc_disk_bound;
     }
@@ -1345,7 +1345,7 @@ static void send_user_messages() {
     // NOTE: this will have to be done differently with matchmaker scheduling
     //
     if (
-#ifdef EAH_SCHED
+#ifdef EINSTEIN_AT_HOME
         !config.locality_scheduling && !config.locality_scheduler_fraction &&
 #endif
         config.sched_old
@@ -1765,7 +1765,7 @@ void send_work() {
     }
 
     if (0) {
-#ifdef EAH_SCHED
+#ifdef EINSTEIN_AT_HOME
     } else if (config.locality_scheduler_fraction > 0) {
         if (drand() < config.locality_scheduler_fraction) {
             if (config.debug_locality) {

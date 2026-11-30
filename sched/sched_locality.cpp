@@ -15,7 +15,7 @@
 // You should have received a copy of the GNU Lesser General Public License
 // along with BOINC.  If not, see <http://www.gnu.org/licenses/>.
 
-#ifdef EAH_SCHED
+#ifdef EINSTEIN_AT_HOME
 
 // Locality scheduling: assign jobs to clients based on the data files
 // the client already has.
