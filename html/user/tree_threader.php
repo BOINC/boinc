@@ -1,6 +1,6 @@
 <?php
 
-DEPRECATED
+die("DEPRECATED\n");
 
 // Handler for TreeThreader remote job submission.
 //

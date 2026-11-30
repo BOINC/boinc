@@ -18,7 +18,7 @@
 
 // script for studying NVIDIA GPUs on hosts
 
-TODO: use host.misc instead of host.serialnum
+die("TODO: use host.misc instead of host.serialnum\n");
 
 $cli_only = true;
 require_once("../inc/util_ops.inc");
