@@ -712,8 +712,8 @@ function venue_form($user) {
         "<select class=\"form-control input-sm\" name=default_venue>
         <option value=\"\" $n>---
         <option value=home $h>".tra("Home")."
-        <option value=work $w>".tra("Work")."
         <option value=school $s>".tra("School")."
+        <option value=work $w>".tra("Work")."
         </select>
     ");
 }
