@@ -21,7 +21,7 @@
 //
 // 1) the project supplies a file "file_delete_regex",
 //      a list of regular expressions for names of files to be deleted.
-//      (this seems odd; shouldn't you specify existing files instead?)
+//      (this seems backward; shouldn't you specify existing files instead?)
 // 2) use a DB table of sticky files (BUDA uses this)
 
 #include <regex.h>
@@ -103,8 +103,8 @@ int sticky_delete_db() {
     }
     for (const FILE_INFO& fi: g_request->file_infos) {
         bool found = false;
-        for (STICKY_FILE &sf: sfs) {
-            if (!strcmp(sf.physical_name, fi.name)) {
+        for (STICKY_FILE &sf2: sfs) {
+            if (!strcmp(sf2.physical_name, fi.name)) {
                 found = true;
                 break;
             }

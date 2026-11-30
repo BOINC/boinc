@@ -15,12 +15,14 @@
 // You should have received a copy of the GNU Lesser General Public License
 // along with BOINC.  If not, see <http://www.gnu.org/licenses/>.
 
+#ifdef EINSTEIN_AT_HOME
+
 // Locality scheduling: assign jobs to clients based on the data files
 // the client already has.
+// This is specific to Einstein@home and is not generally usable.
 //
-// Currently this is specific to Einstein@home and is not generally usable.
 // There's a generic but more limited version, "limited locality scheduling":
-// https://github.com/BOINC/boinc/wiki/LocalityScheduling
+// https://github.com/BOINC/boinc/wiki/Locality-scheduling
 
 #include "config.h"
 
@@ -1391,3 +1393,5 @@ void send_file_deletes() {
 // (7) exit.
 
 // (8) If additional results are needed, return to step 4 above.
+
+#endif

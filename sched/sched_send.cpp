@@ -962,6 +962,8 @@ int add_result_to_reply(
     bool resent_result = false;
     APP* app = ssp->lookup_app(wu.appid);
 
+    (void) locality_scheduling;
+
     result.hostid = g_reply->host.id;
     result.userid = g_reply->user.id;
     result.sent_time = time(0);
@@ -1056,9 +1058,13 @@ int add_result_to_reply(
     // reduce the available space by less than the workunit rsc_disk_bound,
     // if the host already has the file or the file was not already sent.
     //
+#ifdef EINSTEIN_AT_HOME
     if (!locality_scheduling || decrement_disk_space_locality(wu)) {
         g_wreq->disk_available -= wu.rsc_disk_bound;
     }
+#else
+    g_wreq->disk_available -= wu.rsc_disk_bound;
+#endif
 
     double est_dur = estimate_duration(wu, *bavp);
     if (config.debug_send) {
@@ -1338,7 +1344,12 @@ static void send_user_messages() {
     // If work was sent from apps the user did not select, explain.
     // NOTE: this will have to be done differently with matchmaker scheduling
     //
-    if (!config.locality_scheduling && !config.locality_scheduler_fraction && config.sched_old) {
+    if (
+#ifdef EINSTEIN_AT_HOME
+        !config.locality_scheduling && !config.locality_scheduler_fraction &&
+#endif
+        config.sched_old
+    ) {
         if (g_wreq->njobs_sent && !g_wreq->user_apps_only) {
             g_reply->insert_message(
                 "No tasks are available for the applications you have selected",
@@ -1753,7 +1764,9 @@ void send_work() {
         goto done;
     }
 
-    if (config.locality_scheduler_fraction > 0) {
+    if (0) {
+#ifdef EINSTEIN_AT_HOME
+    } else if (config.locality_scheduler_fraction > 0) {
         if (drand() < config.locality_scheduler_fraction) {
             if (config.debug_locality) {
                 log_messages.printf(MSG_NORMAL,
@@ -1823,6 +1836,7 @@ void send_work() {
         }
     } else if (config.locality_scheduling) {
         send_work_locality();
+#endif
     } else if (config.sched_old) {
         send_work_old();
     } else {
