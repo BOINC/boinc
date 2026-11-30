@@ -971,8 +971,7 @@ function handle_query_job($user) {
                             $result->id, $i
                         );
                     } else {
-                        // usually means validated but not yet assimilated
-                        $y = sprintf('%s: Pending; retry soon', $name);
+                        $y = sprintf('%s: MISSING', $name);
                     }
                     $files[] = $y;
                 }

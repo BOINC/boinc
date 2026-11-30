@@ -160,8 +160,6 @@ struct CONFIG {
         // For testing.
     string build_args;
         // additional args for docker build command
-    string create_args;
-        // additional args for docker create command
     int verbose;    // see above
     bool use_gpu;
         // tell Docker to enable GPU access
@@ -185,9 +183,6 @@ struct CONFIG {
         }
         if (!build_args.empty()) {
             fprintf(stderr, "   build args: %s\n", build_args.c_str());
-        }
-        if (!create_args.empty()) {
-            fprintf(stderr, "   create args: %s\n", create_args.c_str());
         }
         fprintf(stderr, "   verbose: %d\n", verbose);
     }
@@ -264,10 +259,6 @@ int parse_config_file() {
     x = v.find("build_args");
     if (x) {
         config.build_args = x->as<string>();
-    }
-    x = v.find("create_args");
-    if (x) {
-        config.create_args = x->as<string>();
     }
     x = v.find("verbose");
     if (x) {
@@ -635,12 +626,12 @@ int create_container() {
     );
     if (boinc_is_standalone()) {
         snprintf(project_cmd, sizeof(project_cmd),
-            " -v \"%s/%s/\":\"%s\"",
+            " -v \"%s/%s/\":\"%s:ro\"",
             escaped_cwd, project_dir, PROJECT_MOUNT_POINT
         );
     } else {
         snprintf(project_cmd, sizeof(project_cmd),
-            " -v \"%s/../../projects/%s/\":\"%s\"",
+            " -v \"%s/../../projects/%s/\":\"%s:ro\"",
             escaped_cwd, project_dir, PROJECT_MOUNT_POINT
         );
     }
@@ -713,11 +704,6 @@ int create_container() {
             snprintf(buf, sizeof(buf), "http://localhost:%d", host_port);
             boinc_web_graphics_url(buf);
         }
-    }
-
-    if (!config.create_args.empty()) {
-        strcat(cmd, " ");
-        strcat(cmd, config.create_args.c_str());
     }
 
     // podman sends logging to journald otherwise
