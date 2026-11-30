@@ -70,7 +70,7 @@ function show_rss_items($items, $n=0, $filter=null) {
             <hr>
             ',
             $item->title,
-            str_replace('<img', '<img width=100% ', $item->description),
+            str_replace('<img', '<img style="max-width:100%; height:auto" ', $item->description),
             $item->link,
             $item->pubDate
         );
