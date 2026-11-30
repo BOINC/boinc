@@ -53,8 +53,8 @@ function location_form($host) {
         <select class=\"form-control\" name=venue>
         <option value=\"\" $none>---
         <option value=home $h>".tra("Home")."
-        <option value=work $w>".tra("Work")."
         <option value=school $s>".tra("School")."
+        <option value=work $w>".tra("Work")."
         </select>
         <p></p>
         <input class=\"btn btn-primary btn-sm\" type=submit value=\"".tra("Update location")."\">
