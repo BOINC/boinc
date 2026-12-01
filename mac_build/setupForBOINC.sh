@@ -41,10 +41,10 @@
 # Updated 9/10/16 for c-ares 1.11.0, curl 7.50.2, openssl 1.1.0
 # Updated 6/25/23 to download inflate libraries if needed
 # Updated 9/25/25 for libzip-1.11.4
-# Updated 7/15/26 for libfmt-12.2.0
 # Updated 10/11/26 for nlohmann-json 3.12.0
-#
-# Download these seven packages and place them in a common parent directory
+## Updated 12/1/26 for libfmt-12.2.0
+
+# Download these eight packages and place them in a common parent directory
 # with the BOINC source tree.
 #
 ## In Terminal, cd to the mac_build directory of the boinc tree; for
@@ -80,7 +80,7 @@ SCRIPT_DIR=`pwd`
 source "${SCRIPT_DIR}/dependencyNames.sh"
 
 # Dowload and expand libraries if needed
-for rootName in "openssl" "cares" "curl" "wxWidgets" "freetype" "ftgl" "zip" "nlohmannJson"
+for rootName in "openssl" "cares" "curl" "wxWidgets" "freetype" "ftgl" "zip" "fmt" "nlohmannJson"
 do
     dirVar="${rootName}DirName"
     fileVar="${rootName}FileName"
