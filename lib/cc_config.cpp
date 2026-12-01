@@ -768,10 +768,14 @@ int APP_CONFIG::parse_gpu_versions(
             }
             continue;
         }
-        if (log_flags.unparsed_xml) {
-            snprintf(buf, sizeof(buf), "Unparsed line in app_config.xml: %.128s", xp.parsed_tag);
-            mv.push_back(string(buf));
-        }
+        // app_config.xml is edited by users, so report unparsed tags by
+        // default rather than only when the unparsed_xml log flag is set
+        // (issue #680).  Skip the tag (rather than failing) so that a single
+        // typo doesn't disable the rest of the file.
+        //
+        snprintf(buf, sizeof(buf), "Unparsed line in app_config.xml: %.128s", xp.parsed_tag);
+        mv.push_back(string(buf));
+        xp.skip_unexpected(log_flags.unparsed_xml, "APP_CONFIG::parse_gpu_versions");
     }
     mv.push_back(string("Missing </gpu_versions> in app_config.xml"));
     return ERR_XML_PARSE;
@@ -803,12 +807,13 @@ int APP_CONFIG::parse(XML_PARSER& xp, MSG_VEC& mv, LOG_FLAGS& log_flags) {
             continue;
         }
 
-        // unparsed XML not considered an error; maybe it should be?
+        // app_config.xml is edited by users, so report unparsed tags by
+        // default rather than only when the unparsed_xml log flag is set
+        // (issue #680).  Skip the tag (rather than failing) so that a single
+        // typo doesn't disable the rest of the file.
         //
-        if (log_flags.unparsed_xml) {
-            snprintf(buf, sizeof(buf), "Unparsed line in app_config.xml: %.128s", xp.parsed_tag);
-            mv.push_back(string(buf));
-        }
+        snprintf(buf, sizeof(buf), "Unparsed line in app_config.xml: %.128s", xp.parsed_tag);
+        mv.push_back(string(buf));
         xp.skip_unexpected(log_flags.unparsed_xml, "APP_CONFIG::parse");
     }
     mv.push_back(string("Missing </app> in app_config.xml"));
@@ -834,10 +839,13 @@ int APP_VERSION_CONFIG::parse(
         if (xp.parse_str("cmdline", cmdline, 256)) continue;
         if (xp.parse_double("avg_ncpus", avg_ncpus)) continue;
         if (xp.parse_double("ngpus", ngpus)) continue;
-        if (log_flags.unparsed_xml) {
-            snprintf(buf, sizeof(buf), "Unparsed line in app_config.xml: %.128s", xp.parsed_tag);
-            mv.push_back(string(buf));
-        }
+        // app_config.xml is edited by users, so report unparsed tags by
+        // default rather than only when the unparsed_xml log flag is set
+        // (issue #680).  Skip the tag (rather than failing) so that a single
+        // typo doesn't disable the rest of the file.
+        //
+        snprintf(buf, sizeof(buf), "Unparsed line in app_config.xml: %.128s", xp.parsed_tag);
+        mv.push_back(string(buf));
         xp.skip_unexpected(log_flags.unparsed_xml, "APP_VERSION_CONFIG::parse");
     }
     mv.push_back(string("Missing </app_version> in app_config.xml"));
