@@ -1,13 +1,15 @@
-{\rtf1\ansi\ansicpg1252\cocoartf2870
+{\rtf1\ansi\ansicpg1252\cocoartf2908
 \cocoascreenfonts1\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica-Bold;\f1\fswiss\fcharset0 Helvetica;\f2\fmodern\fcharset0 Courier;
-\f3\fswiss\fcharset0 Arial-BoldMT;\f4\fmodern\fcharset0 Courier-Oblique;\f5\fswiss\fcharset0 Helvetica-Oblique;
-\f6\fnil\fcharset0 LucidaGrande;}
+\f3\fswiss\fcharset0 Arial-BoldMT;\f4\fmodern\fcharset0 Courier-Oblique;\f5\fnil\fcharset0 Menlo-Regular;
+\f6\fswiss\fcharset0 Helvetica-Oblique;\f7\fnil\fcharset0 LucidaGrande;}
 {\colortbl;\red255\green255\blue255;\red5\green68\blue254;\red186\green0\blue0;\red255\green255\blue255;
-\red245\green245\blue245;\red22\green22\blue24;\red255\green255\blue255;\red0\green0\blue0;\red255\green255\blue255;
-\red0\green0\blue0;\red246\green246\blue246;}
+\red245\green245\blue245;\red0\green0\blue0;\red0\green0\blue0;\red3\green50\blue180;\red38\green28\blue31;
+\red87\green92\blue113;\red22\green22\blue24;\red255\green255\blue255;\red255\green255\blue255;\red0\green0\blue0;
+\red246\green246\blue246;}
 {\*\expandedcolortbl;;\cssrgb\c0\c38136\c99824;\csgenericrgb\c72941\c0\c0;\csgenericrgb\c100000\c100000\c100000;
-\csgenericrgb\c96078\c96078\c96078;\cssrgb\c11373\c11373\c12157;\cssrgb\c100000\c100000\c100000;\cssrgb\c0\c0\c0;\csgray\c100000;
-\csgray\c0;\csgenericrgb\c96471\c96471\c96471;}
+\csgenericrgb\c96078\c96078\c96078;\cssrgb\c0\c0\c0;\csgray\c0\c0;\cssrgb\c0\c28775\c75751;\cssrgb\c19782\c14668\c16176;
+\cssrgb\c41488\c44015\c51875;\cssrgb\c11373\c11373\c12157;\cssrgb\c100000\c100000\c100000;\csgray\c100000;\csgray\c0;
+\csgenericrgb\c96471\c96471\c96471;}
 \margl1440\margr1440\vieww14780\viewh11840\viewkind0
 \pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\qc\partightenfactor0
 
@@ -17,7 +19,7 @@
 \f1\b0\fs24 \cf0 \
 \pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\qc\partightenfactor0
 \cf0 Written by Charlie Fenton\
-Last updated 7/15/2026\
+Last updated 12/1/2026\
 \pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\partightenfactor0
 \cf0 \
 This document applies to BOINC version 8.2.6 and later. It has instructions for building the BOINC Client, Manager, installer and associated software for the Macintosh. Information for building science project applications to run under BOINC on Macintosh can be found {\field{\*\fldinst{HYPERLINK "https://github.com/BOINC/boinc/wiki/BuildMacApp"}}{\fldrslt \cf2 here}} and {\field{\*\fldinst{HYPERLINK "https://github.com/BOINC/boinc/wiki/ProjectMain"}}{\fldrslt here}}.\
@@ -67,7 +69,7 @@ Contents of this document:\
 You need to take certain steps to ensure that you use only APIs that are available in all the OS versions BOINC supports for each architecture. The best way to accomplish this is to use a single development system running versions of MacOS and Xcode which are / were current at the time your target version of BOINC was released, and cross-compile for the various architectures. The remainder of this document describes that process.\
 \pard\tx560\tx1120\tx1680\tx2240\tx2800\tx3360\tx3920\tx4480\tx5040\tx5600\tx6160\tx6720\pardirnatural\partightenfactor0
 
-\f0\b \cf0 The above requirements apply not only to BOINC itself, but also to the wxWidgets, c-ares, cURL, openSSL,  fmt, freetype and ftgl libraries, as well as all project applications
+\f0\b \cf0 The above requirements apply not only to BOINC itself, but also to the wxWidgets, c-ares, cURL, openSSL,  fmt, freetype, zip, ftgl and nlohman-json libraries, as well as all project applications
 \f1\b0 .  \
 \
 \pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\partightenfactor0
@@ -100,13 +102,13 @@ Source files are now archived using git. For details, see:\
 \pard\tx960\tx1920\tx2880\tx3840\tx4800\tx5760\tx6720\tx7680\tx8640\tx9600\tx10560\tx11520\tx12480\tx13440\tx14400\tx15360\tx16320\tx17280\tx18240\tx19200\tx20160\tx21120\tx22080\tx23040\tx24000\tx24960\tx25920\tx26880\tx27840\tx28800\tx29760\tx30720\tx31680\tx32640\tx33600\tx34560\tx35520\tx36480\tx37440\tx38400\tx39360\tx40320\tx41280\tx42240\tx43200\tx44160\tx45120\tx46080\tx47040\tx48000\tx48960\tx49920\tx50880\tx51840\tx52800\tx53760\tx54720\tx55680\tx56640\tx57600\tx58560\tx59520\tx60480\tx61440\tx62400\tx63360\tx64320\tx65280\tx66240\tx67200\tx68160\tx69120\tx70080\tx71040\tx72000\tx72960\tx73920\tx74880\tx75840\tx76800\tx77760\tx78720\tx79680\tx80640\tx81600\tx82560\tx83520\tx84480\tx85440\tx86400\tx87360\tx88320\tx89280\tx90240\tx91200\tx92160\tx93120\tx94080\tx95040\tx96000\pardirnatural\partightenfactor0
 \cf0 \CocoaLigature0 \
 \pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
-\cf0 \CocoaLigature1 BOINC depends on seven third-party libraries: wxWidgets, c-ares, curl, openssl, fmt, freetype and ftgl. Different versions of BOINC require different versions of these libraries; any one version of BOINC will build with only one specific version of each library. For BOINC versions prior to 8.2.6, see 
+\cf0 \CocoaLigature1 BOINC depends on nine third-party libraries: wxWidgets, c-ares, curl, openssl, fmt, freetype, zip, ftgl and nlohman-json. Different versions of BOINC require different versions of these libraries; any one version of BOINC will build with only one specific version of each library. For BOINC versions prior to 8.2.6, see 
 \f2\fs26 mac_build/HowToBuildBOINC.rtf
 \f1\fs24  in the source tree for that version of BOINC for the library versions needed and how to download them. \
 \
 Starting with BOINC 7.24.0, the 
 \f2\fs26 SetupForBOINC.sh
-\f1\fs24  script (described below) in the source tree for any version of BOINC automatically downloads and builds the appropriate seven third-party libraries for that version of BOINC.\
+\f1\fs24  script (described below) in the source tree for any version of BOINC automatically downloads and builds the appropriate nine third-party libraries for that version of BOINC.\
 \
 More information about each third-party library can be found on its home page:\
 wxWidgets- (needed  only if you are building the BOINC Manager): {\field{\*\fldinst{HYPERLINK "https://wxwidgets.org"}}{\fldrslt 
@@ -122,11 +124,18 @@ curl:
 \f2\fs26 \cf2 http://www.openssl.org/}}
 \f2\fs26 \cf2 \
 
-\f1\fs24 \cf0 fmt: {\field{\*\fldinst{HYPERLINK "https://github.com/fmtlib/fmt"}}{\fldrslt https://github.com/fmtlib/fmt}}\
-freetype (needed  only if you are building the BOINC default screensaver or a project screensaver): {\field{\*\fldinst{HYPERLINK "http://www.freetype.org/"}}{\fldrslt 
-\f2\fs22 \cf2 \CocoaLigature0 http://www.freetype.org/}}\
+\f1\fs24 \cf0 freetype (needed  only if you are building the BOINC default screensaver or a project screensaver): {\field{\*\fldinst{HYPERLINK "http://www.freetype.org/"}}{\fldrslt 
+\f2\fs26 \cf2 \CocoaLigature0 http://www.freetype.org/}}\
 ftgl (needed  only if you are building the BOINC default screensaver or a project screensaver): {\field{\*\fldinst{HYPERLINK "http://sourceforge.net/projects/ftgl"}}{\fldrslt 
-\f2\fs22 \cf2 \CocoaLigature0 http://sourceforge.net/projects/ftgl}}
+\f2\fs26 \cf2 \CocoaLigature0 http://sourceforge.net/projects/ftgl}}
+\f2\fs22 \cf2 \CocoaLigature0 \
+
+\f1\fs24 \cf0 \CocoaLigature1 fmt (not currently used by BOINC Manager, client or screensaver): {\field{\*\fldinst{HYPERLINK "https://github.com/fmtlib/fmt"}}{\fldrslt 
+\f2\fs26 https://github.com/fmtlib/fmt}}\
+zip (not currently used by BOINC Manager, client or screensaver): {\field{\*\fldinst{HYPERLINK "https://libzip.org/"}}{\fldrslt 
+\f2\fs26 https://libzip.org}}\
+nlohman-json (not currently used by BOINC Manager, client or screensaver):{\field{\*\fldinst{HYPERLINK "https://github.com/nlohmann/json"}}{\fldrslt 
+\f2\fs26 \cf2 \CocoaLigature0 https://github.com/nlohmann/json}}
 \f2\fs26 \
 
 \f1\fs24 \
@@ -135,7 +144,7 @@ ftgl (needed  only if you are building the BOINC default screensaver or a projec
 \f0\b \cf0 IMPORTANT
 \f1\b0 : The 
 \f2\fs26 t
-\f1\fs24 hird-party libraries may not work properly with BOINC if you build them directly with either the Xcode projects which come with wxWidgets or the AutoMake scripts supplied with all seven, so be sure to use our special scripts to build these packages.\
+\f1\fs24 hird-party libraries may not work properly with BOINC if you build them directly with either the Xcode projects which come with wxWidgets or the AutoMake or CMake scripts supplied with all nine, so be sure to use our special scripts to build these packages.\
 \pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\partightenfactor0
 
 \f0\b \cf0 [1]
@@ -176,7 +185,28 @@ ftgl (needed  only if you are building the BOINC default screensaver or a projec
 \pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\partightenfactor0
 
 \f0\b \cf0 [4]
-\f1\b0  Run the script to download and build the c-ares, curl, openssl, wxWidgets, fmt, freetype and ftgl libraries as follows:\
+\f1\b0  If the CMake command-line tools are not already installed on your Mac, install them as follows:\
+   \'95\cf6  \cb7 Download CMake from {\field{\*\fldinst{HYPERLINK "https://cmake.org/download/"}}{\fldrslt 
+\f2\fs26 \cf8 https://cmake.org/download/}}
+\f2\fs26 \cf8 \
+ 
+\f1\fs24 \cf0 \cb1 \'95\cf6 \cb7  Double click the downloaded disk image file and drag the CMAKE app into the 
+\f2 /Applications
+\f1  directory\
+  \cf0 \cb1 \'95\cf6 \cb7  Eject the disk image and open the CMake app\
+  \cf0 \cb1 \'95\cf6 \cb7  Enter the following in Terminal:
+\f5\fs26 \cf9 \
+\pard\tx642\pardeftab642\partightenfactor0
+\cf10     
+\f2 \cf6 sudo "/Applications/CMake.app/Contents/bin/cmake-gui" --install\
+ 
+\f1\fs24 \cf0 \cb1 \'95\cf6 \cb7  Enter your password when prompted\cf0 \cb1 \
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\partightenfactor0
+\cf0 \
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\partightenfactor0
+
+\f0\b \cf0 [5]
+\f1\b0  Run the script to download and build the c-ares, curl, openssl, wxWidgets, fmt, freetype, zip, ftgl and nlohman-json libraries as follows:\
 \
 \pard\pardeftab720\partightenfactor0
 
@@ -199,7 +229,7 @@ The above commands will download these libraries to the BOINC_dev folder (if the
 \f1\fs24  command to run them.\
 
 \f0\b Note 2:
-\f1\b0  This script tries to build all seven third-party libraries: wxWidgets, c-ares, curl, openssl, fmt, freetype and ftgl.  When the script finishes, it will display a warning about any libraries it was unable to build. To make it easier to find the error messages, clear the Terminal display and run the script again without 
+\f1\b0  This script tries to build all nine third-party libraries: wxWidgets, c-ares, curl, openssl, fmt, freetype, zip, ftgl and nlohman-json.  When the script finishes, it will display a warning about any libraries it was unable to build. To make it easier to find the error messages, clear the Terminal display and run the script again without 
 \f2 -clean
 \f1 .\
 
@@ -220,7 +250,7 @@ The above commands will download these libraries to the BOINC_dev folder (if the
 
 \f0\b Note 4: 
 \f1\b0 The 
-\f5\i \{path\}
+\f6\i \{path\}
 \f1\i0  must not contain any space characters.\
 \pard\pardeftab720\partightenfactor0
 
@@ -290,7 +320,7 @@ You should not need to build these three targets:\
 \
 The following arguments are used mainly for building the daily test builds and are not likely to be useful to you:\
 	-target targetName 	Build 
-\f5\i only
+\f6\i only
 \f1\i0  the one target specified by targetName\
 \
 	-setting name value	  Override setting 'name' to have the value 'value' (usually used along with -target.) \
@@ -304,9 +334,9 @@ The following arguments are used mainly for building the daily test builds and a
 \f1\b0  in the BOINC_dev/boinc/mac_build/ directory builds BOINC. It can be used either with the 
 \f2 BuildMacBOINC.sh
 \f1  script or as a stand-alone project. The 
-\f5\i Development
+\f6\i Development
 \f1\i0  build configuration is used for debugging. The 
-\f5\i Deployment
+\f6\i Deployment
 \f1\i0  build configuration builds a universal binary and is suitable for release builds. If there are any other build configurations, they should not be used as they are obsolete.  \
 \
 
@@ -328,7 +358,7 @@ The following arguments are used mainly for building the daily test builds and a
 \f1\fs24  where they are easy to find.  \
 \
 Building directly in Xcode places the built products in a somewhat obscure location. To determine this location, control-click on 
-\f5\i Products
+\f6\i Products
 \f1\i0  in Xcode's Project Navigator and select "Show in Finder", or use the method in 
 \f0\b Note 5
 \f1\b0  below. Building the jpeglib.a and 5 libboinc*.a libraries will copy them to the directory 
@@ -375,9 +405,9 @@ cd \
 \f0\b Note 6:
 \f1\b0  
 \f0\b Important:
-\f1\b0  As of Xcode 15.3, if you build directly with Xcode it will by default build only for the native architecture. Xcode 15.3 added \cf6 \cb7 \expnd0\expndtw0\kerning0
+\f1\b0  As of Xcode 15.3, if you build directly with Xcode it will by default build only for the native architecture. Xcode 15.3 added \cf11 \cb12 \expnd0\expndtw0\kerning0
 a new \'93Override Architectures\'94 build option, which controls the set of architectures that will be built for all targets in the workspace. The default is \'93Match Run Destination\'94, which will not build a universal binary (x86_64 and arm64) and will cause a link error for the 
-\f5\i detect_rosetta_cpu
+\f6\i detect_rosetta_cpu
 \f1\i0  target on Apple Silicon Macs. To fix this, edit the schemes for each target you wish to build, and in the scheme's 
 \f2\fs26 Build
 \f1\fs24  section change the 
@@ -417,7 +447,7 @@ source mac_installer/release_boinc.sh x y z\
 \pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\partightenfactor0
 
 \f1\fs24 \cf0 This will create a directory "BOINC_Installer/New_Release_8_2_6" in the BOINC_dev directory, and the installer will be located in the directory: 
-\f5\i "\{path\}
+\f6\i "\{path\}
 \f1\i0 /BOINC_dev/BOINC_Installer/New_Release_8_2_6/boinc_8.2.6_macOSX_universal/"\
 \
 The installer script uses the deployment (release) build of BOINC; it won't work with a development (debug) build.\
@@ -446,7 +476,7 @@ Developer ID Application: John Smith\
 \
 \pard\tx543\pardeftab543\pardirnatural\partightenfactor0
 
-\f1\fs24 \cf8 \cb9 If you wish to also code sign the installer package, add a second line to 
+\f1\fs24 \cf6 \cb13 If you wish to also code sign the installer package, add a second line to 
 \f2\fs26 ~/BOINCCodeSignIdentities.txt
 \f1\fs24  with the installer code signing identity.  This \cf0 \cb1 would be something like the following:\
 \pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\partightenfactor0
@@ -464,7 +494,7 @@ Developer ID Application: John Smith\
 \f2 \cf2 Tech Note 2206}}.\
 \pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\partightenfactor0
 
-\f6 \cf0 \
+\f7 \cf0 \
 \pard\pardeftab720\partightenfactor0
 
 \f0\b \cf0 Important:
@@ -491,7 +521,7 @@ You must have done the following
 \f0\b NOTE:
 \f1\b0  You cannot use your normal Apple ID password.\
  \'95 Created a profile named "notarycredentials" in your keychain using the  "notarytool store-credentials" command. (For details, enter "man notarytool" in Terminal and look at the description for the 
-\f2\fs26 \cf10 \CocoaLigature0 store-credentials
+\f2\fs26 \cf14 \CocoaLigature0 store-credentials
 \f1\fs24  subcommand.)\cf0 \CocoaLigature1 \
  \'95 Run the release_boinc.sh script as described above.\
  \
@@ -516,13 +546,13 @@ For more information, type the following in Terminal:\
 \
 \pard\tx960\tx1920\tx2880\tx3840\tx4800\tx5760\tx6720\tx7680\tx8640\tx9600\tx10560\tx11520\tx12480\tx13440\tx14400\tx15360\tx16320\tx17280\tx18240\tx19200\tx20160\tx21120\tx22080\tx23040\tx24000\tx24960\tx25920\tx26880\tx27840\tx28800\tx29760\tx30720\tx31680\tx32640\tx33600\tx34560\tx35520\tx36480\tx37440\tx38400\tx39360\tx40320\tx41280\tx42240\tx43200\tx44160\tx45120\tx46080\tx47040\tx48000\tx48960\tx49920\tx50880\tx51840\tx52800\tx53760\tx54720\tx55680\tx56640\tx57600\tx58560\tx59520\tx60480\tx61440\tx62400\tx63360\tx64320\tx65280\tx66240\tx67200\tx68160\tx69120\tx70080\tx71040\tx72000\tx72960\tx73920\tx74880\tx75840\tx76800\tx77760\tx78720\tx79680\tx80640\tx81600\tx82560\tx83520\tx84480\tx85440\tx86400\tx87360\tx88320\tx89280\tx90240\tx91200\tx92160\tx93120\tx94080\tx95040\tx96000\pardirnatural\partightenfactor0
 \cf0 \CocoaLigature0 The LLDB debugger can't attach to applications which are running as a different user or group so it ignores the S_ISUID and S_ISGID permission bits when launching an application. To work around this, the BOINC 
-\f5\i \CocoaLigature1 Development
+\f6\i \CocoaLigature1 Development
 \f1\i0 \CocoaLigature0  build does not use the special boinc_master or boinc_project users or groups, and so can be run under the debugger from Xcode. This also streamlines the development cycle by avoiding the need to run the installer for every change. (To generate the development build under Xcode, choose "Build" from the product menu, or enter command-B on the keyboard.)\
 \
 To restore the standard ownerships and permissions, run the BOINC installer or run the \CocoaLigature1 BOINC_dev/boinc/mac_build/Mac_SA_Secure.sh\CocoaLigature0  shell script in Terminal (the comments in this script have instructions for running it.)\
 \
 \pard\pardeftab720\sa260\partightenfactor0
-\cf0 \cb11 \CocoaLigature1 For information on interpreting crash dumps and backtraces, see {\field{\*\fldinst{HYPERLINK "https://github.com/BOINC/boinc/wiki/MacBacktrace"}}{\fldrslt 
+\cf0 \cb15 \CocoaLigature1 For information on interpreting crash dumps and backtraces, see {\field{\*\fldinst{HYPERLINK "https://github.com/BOINC/boinc/wiki/MacBacktrace"}}{\fldrslt 
 \f2 \cf2 Mac Backtrace}}.\cb1 \
 \pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\qc\partightenfactor0
 
