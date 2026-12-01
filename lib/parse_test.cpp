@@ -34,8 +34,9 @@ void parse(FILE* f) {
             printf("success\n");
             return;
         } else if (xp.parse_str("str", name, 64)) {
+            printf("got str: [%s]\n", name);
         //} else if (xp.parse_string("str", s)) {
-            printf("got str: [%s]\n", s.c_str());
+        //    printf("got str: [%s]\n", s.c_str());
         } else if (xp.parse_int("int", val)) {
             printf("got int: %d\n", val);
         } else if (xp.parse_double("double", x)) {

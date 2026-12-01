@@ -915,7 +915,7 @@ bool work_needed(bool locality_sched) {
             "[send] work_needed: spec req %d sec to fill %.2f; %s\n",
             g_wreq->rsc_spec_request,
             g_wreq->seconds_to_fill,
-            buf.c_str();
+            buf.c_str()
         );
     }
 #endif

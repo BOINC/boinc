@@ -61,10 +61,14 @@ int handle_trickle(MSG_FROM_HOST& mfh) {
         "</trickle_down>\n",
         mfh.xml
     );
-    safe_strcpy(mth.xml, buf.c_str());
+    int n = snprintf(mth.xml, sizeof(mth.xml), "%s", buf.c_str());
+    if ((size_t)n >= sizeof(mth.xml)) {
+        fprintf(stderr, "too long: %s\n", buf.c_str());
+        return ERR_BUFFER_OVERFLOW;
+    }
     retval = mth.insert();
     if (retval) {
-        printf("insert failed: %s\n", boincerror(retval));
+        fprintf(stderr, "insert failed: %s\n", boincerror(retval));
     }
     return 0;
 }
