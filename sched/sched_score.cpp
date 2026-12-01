@@ -243,6 +243,12 @@ void send_work_score_type(int rt) {
         JOB job;
 
         job.app = ssp->lookup_app(wu.appid);
+        if (!job.app) {
+            log_messages.printf(MSG_CRITICAL,
+                "[WU#%lu] send_work_score_type(): app not found\n", wu.id
+            );
+            continue;
+        }
         if (job.app->non_cpu_intensive) {
             if (config.debug_send_job) {
                 log_messages.printf(MSG_NORMAL,
