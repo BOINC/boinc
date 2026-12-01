@@ -775,7 +775,7 @@ int APP_CONFIG::parse_gpu_versions(
         //
         snprintf(buf, sizeof(buf), "Unparsed line in app_config.xml: %.128s", xp.parsed_tag);
         mv.push_back(string(buf));
-        xp.skip_unexpected(log_flags.unparsed_xml, "APP_CONFIG::parse_gpu_versions");
++        if (xp.is_tag) xp.skip_unexpected(log_flags.unparsed_xml, "APP_CONFIG::parse_gpu_versions");
     }
     mv.push_back(string("Missing </gpu_versions> in app_config.xml"));
     return ERR_XML_PARSE;
