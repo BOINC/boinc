@@ -38,7 +38,6 @@ NOTICE::~NOTICE() {
 int NOTICE::parse(XML_PARSER& xp) {
     clear();
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("/notice")) {
             if (strcasestr(description.c_str(), "youtube.com")) {
                 is_youtube_video = true;

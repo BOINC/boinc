@@ -25,9 +25,6 @@
 int RSC_JOB_LIMIT::parse(XML_PARSER& xp, const char* end_tag) {
     per_proc = false;
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            continue;
-        }
         if (xp.match_tag(end_tag)) {
             return 0;
         }
@@ -43,9 +40,6 @@ int RSC_JOB_LIMIT::parse(XML_PARSER& xp, const char* end_tag) {
 
 int JOB_LIMIT::parse(XML_PARSER& xp, const char* end_tag) {
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            continue;
-        }
         if (xp.match_tag(end_tag)) {
             return 0;
         }
@@ -73,9 +67,6 @@ int JOB_LIMIT::parse(XML_PARSER& xp, const char* end_tag) {
 
 int JOB_LIMITS::parse(XML_PARSER& xp, const char* end_tag) {
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            continue;
-        }
         if (xp.match_tag(end_tag)) {
             return 0;
         }

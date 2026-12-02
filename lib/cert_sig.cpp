@@ -15,6 +15,8 @@
 // You should have received a copy of the GNU Lesser General Public License
 // along with BOINC.  If not, see <http://www.gnu.org/licenses/>.
 
+// What is this?  Is it used for anything?
+
 #ifdef _WIN32
 #include "boinc_win.h"
 #else

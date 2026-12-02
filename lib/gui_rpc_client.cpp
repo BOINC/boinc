@@ -258,7 +258,6 @@ int RPC_CLIENT::authorize(const char* passwd) {
     retval = rpc.do_rpc("<auth1/>\n");
     if (retval) return retval;
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.parse_str("nonce", nonce, sizeof(nonce))) {
             found = true;
             break;
@@ -282,7 +281,6 @@ int RPC_CLIENT::authorize(const char* passwd) {
     retval = rpc.do_rpc(buf);
     if (retval) return retval;
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.parse_bool("authorized", authorized)) {
             if (authorized) return 0;
             break;

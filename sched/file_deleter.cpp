@@ -150,7 +150,6 @@ int wu_delete_files(WORKUNIT& wu) {
     XML_PARSER xp(&mf);
 
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("file_info")) {
             string filename;
             no_delete = false;
@@ -244,7 +243,6 @@ int result_delete_files(RESULT& result) {
     mf.init_buf_read(result.xml_doc_in);
     XML_PARSER xp(&mf);
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("file_info")) {
             string filename;
             no_delete = false;

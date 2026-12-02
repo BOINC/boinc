@@ -201,7 +201,6 @@ void RANDOM_PROCESS::init(double f, double l) {
 
 int RANDOM_PROCESS::parse(XML_PARSER& xp, const char* end_tag) {
     while (!xp.get_tag()) {
-        if (!xp.is_tag) return ERR_XML_PARSE;
         if (xp.parse_double("lambda", lambda)) continue;
         else if (xp.parse_double("frac", frac)) continue;
         else if (xp.match_tag(end_tag)) {
@@ -217,7 +216,6 @@ int RANDOM_PROCESS::parse(XML_PARSER& xp, const char* end_tag) {
 
 int UNIFORM_DIST::parse(XML_PARSER& xp, const char* end_tag) {
     while (!xp.get_tag()) {
-        if (!xp.is_tag) return ERR_XML_PARSE;
         if (xp.parse_double("lo", lo)) continue;
         else if (xp.parse_double("hi", hi)) continue;
         else if (xp.match_tag(end_tag)) return 0;
@@ -231,7 +229,6 @@ int UNIFORM_DIST::parse(XML_PARSER& xp, const char* end_tag) {
 
 int NORMAL_DIST::parse(XML_PARSER& xp, const char* end_tag) {
     while(!xp.get_tag()) {
-        if (!xp.is_tag) return ERR_XML_PARSE;
         if (xp.parse_double("mean", mean)) continue;
         else if (xp.parse_double("std_dev", std_dev)) continue;
         else if (xp.match_tag(end_tag)) return 0;
