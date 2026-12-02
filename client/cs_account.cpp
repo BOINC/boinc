@@ -179,14 +179,7 @@ int PROJECT::parse_account(FILE* in) {
             if (retval) return retval;
             continue;
         } else {
-            // don't show unparsed XML errors if we're in project prefs
-            //
-            if (!in_project_prefs && log_flags.unparsed_xml) {
-                msg_printf(0, MSG_INFO,
-                    "[unparsed_xml] PROJECT::parse_account(): unrecognized: %s\n",
-                    xp.parsed_tag
-                );
-            }
+            xp.skip_unexpected(true, "account file");
         }
     }
     return ERR_XML_PARSE;

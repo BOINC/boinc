@@ -38,6 +38,7 @@ int KEYWORD::parse(XML_PARSER& xp) {
         if (xp.parse_int("parent", parent)) continue;
         if (xp.parse_int("level", level)) continue;
         if (xp.parse_int("category", category)) continue;
+        xp.skip_unexpected(false, "");
     }
     return ERR_XML_PARSE;
 }
