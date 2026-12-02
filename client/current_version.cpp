@@ -69,15 +69,6 @@ int NVC_CONFIG::parse(FILE* f) {
         return ERR_XML_PARSE;
     }
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            msg_printf_notice(NULL, false,
-                "https://boinc.berkeley.edu/manager_links.php?target=notice&controlid=config",
-                "%s: %s",
-                _("Unexpected text in nvc_config.xml"),
-                xp.parsed_tag
-            );
-            continue;
-        }
         if (xp.match_tag("/nvc_config")) {
             notices.remove_notices(NULL, REMOVE_CONFIG_MSG);
             return 0;

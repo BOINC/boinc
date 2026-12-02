@@ -330,7 +330,6 @@ int GLOBAL_PREFS::parse_day(XML_PARSER& xp) {
     double net_end_hour = 0;
 
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("/day_prefs")) {
             if (day_of_week < 0 || day_of_week > 6) return ERR_XML_PARSE;
             if (has_cpu) {
@@ -387,7 +386,6 @@ int GLOBAL_PREFS::parse_override(
     mask.clear();
 
     while (!xp.get_tag(attrs, sizeof(attrs))) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("global_preferences")) continue;
         if (xp.match_tag("/global_preferences")) {
             if (cpu_times.start_hour == cpu_times.end_hour) {

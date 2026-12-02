@@ -310,15 +310,6 @@ int AM_ACCOUNT::parse(XML_PARSER& xp) {
     njobs_error = 0;
 
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            if (log_flags.unparsed_xml) {
-                msg_printf(0, MSG_INFO,
-                    "[unparsed_xml] AM_ACCOUNT::parse: unexpected text %s",
-                    xp.parsed_tag
-                );
-            }
-            continue;
-        }
         if (xp.match_tag("/account")) {
             if (url.length()) return 0;
             return ERR_XML_PARSE;
@@ -418,15 +409,6 @@ int ACCT_MGR_OP::parse(FILE* f) {
     rss_feeds.clear();
     if (!xp.parse_start("acct_mgr_reply")) return ERR_XML_PARSE;
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            if (log_flags.unparsed_xml) {
-                msg_printf(0, MSG_INFO,
-                    "[unparsed_xml] ACCT_MGR_OP::parse: unexpected text %s",
-                    xp.parsed_tag
-                );
-            }
-            continue;
-        }
         if (xp.match_tag("/acct_mgr_reply")) return 0;
         if (xp.parse_str("name", ami.project_name, 256)) continue;
         if (xp.parse_str("user_name", ami.user_name, sizeof(ami.user_name))) {
@@ -1026,10 +1008,6 @@ int ACCT_MGR_INFO::parse_login_file(FILE* p) {
         );
     }
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            printf("unexpected text: %s\n", xp.parsed_tag);
-            continue;
-        }
         if (xp.match_tag("/acct_mgr_login")) break;
         if (xp.parse_str("login", login_name, 256)) continue;
         if (xp.parse_str("password_hash", password_hash, 256)) continue;
@@ -1102,10 +1080,6 @@ int ACCT_MGR_INFO::init() {
         //
     }
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            printf("unexpected text: %s\n", xp.parsed_tag);
-            continue;
-        }
         if (xp.match_tag("/acct_mgr")) break;
         else if (xp.parse_str("name", project_name, 256)) continue;
         else if (xp.parse_str("url", master_url, 256)) continue;

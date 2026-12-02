@@ -1396,10 +1396,6 @@ int PLAN_CLASS_SPECS::parse_specs(FILE* f) {
     mf.init_file(f);
     if (!xp.parse_start("plan_classes")) return ERR_XML_PARSE;
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            boinc::fprintf(stderr, "PLAN_CLASS_SPECS::parse(): unexpected text %s\n", xp.parsed_tag);
-            continue;
-        }
         if (xp.match_tag("/plan_classes")) {
             return 0;
         }

@@ -99,12 +99,24 @@ struct XML_PARSER {
         return false;
     }
 
+    // scan tag.
+    // return true if EOF or error
+    //
     inline bool get_tag(char* ab=0, int al=0) {
         if (get(parsed_tag, sizeof(parsed_tag), is_tag, ab, al)) {
             return true;
         }
+        if (!is_tag) {
+            boinc::fprintf(stderr, "unexpected text in XML: %s\n", parsed_tag);
+            return true;
+        }
+
+        // is tag too big?
+        //
         if (strlen(parsed_tag) > TAG_BUF_LEN-10) {
             parsed_tag[TAG_BUF_LEN-10] = 0;
+            boinc::fprintf(stderr, "XML tag too big: %s\n", parsed_tag);
+            return true;
         }
         return false;
     }
