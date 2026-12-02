@@ -496,18 +496,7 @@ $country_to_iso3166_2 = array (
 function country_select_options($selected_country="None") {
     global $countries;
 
-    require_once("../inc/geoip.inc");
-
-    // See if we can find the user's country and select it as default:
-    //
-    $gi = geoip_open("../inc/GeoIP.dat",GEOIP_STANDARD);
-    $geoip_country = geoip_country_name_by_addr($gi,$_SERVER["REMOTE_ADDR"]);
-    geoip_close($gi);
-
     if ($selected_country=="") $selected_country="None";
-    if ($selected_country=="None" and $geoip_country!=""){
-        $selected_country=$geoip_country;
-    }
 
     $x = "";
     foreach ($countries as $country) {
