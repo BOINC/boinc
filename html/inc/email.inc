@@ -24,7 +24,11 @@ require_once("../inc/token.inc");
 require_once("../project/project.inc");
 require_once("../inc/token.inc");
 
-// send an email, using PHPMailer or not.
+// send an email as follows:
+// - if EMAIL_USE_CMD is defined, use the linux 'mail' program
+// - else if a function make_php_mailer() is defined (in project.inc)
+//      use PHPMailer
+// - else use the PHP mail() function
 //
 function send_email($user, $subject, $body, $body_html=null, $email_addr=null) {
     if (!$email_addr) {
@@ -78,19 +82,20 @@ function send_email($user, $subject, $body, $body_html=null, $email_addr=null) {
             return true;
         }
     } else {
-        $headers = '';
+        $headers = [];
         if (defined('EMAIL_FROM') && defined('EMAIL_FROM_NAME')) {
-            $headers .= sprintf(
-                "From: %s <%s>\r\n", EMAIL_FROM_NAME, EMAIL_FROM
+            $headers['From']  = sprintf('%s <%s>',
+                EMAIL_FROM_NAME,
+                EMAIL_FROM
             );
         } else if (defined('EMAIL_FROM')) {
-            $headers .= sprintf(
-                "From: %s\r\n", EMAIL_FROM
-            );
+            $headers['From']  = EMAIL_FROM;
         }
         if ($body_html) {
-            $body = "<html><body>\n$body_html\n</body></html>\n";
-            $headers .= "Content-type: text/html; charset=UTF-8\r\n";
+            $body = "<html><body>\n";
+            $body .= $body_html;
+            $body .= "\n</body></html>\n";
+            $headers['Content-type'] = "text/html; charset=UTF-8";
         }
         return mail($email_addr, $subject, $body, $headers);
     }
