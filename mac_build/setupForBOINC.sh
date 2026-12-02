@@ -42,9 +42,9 @@
 # Updated 6/25/23 to download inflate libraries if needed
 # Updated 9/25/25 for libzip-1.11.4
 # Updated 10/11/26 for nlohmann-json 3.12.0
-## Updated 12/1/26 for libfmt-12.2.0
+## Updated 12/2/26 for libfmt-12.2.0
 
-# Download these eight packages and place them in a common parent directory
+# Download these nine packages and place them in a common parent directory
 # with the BOINC source tree.
 #
 ## In Terminal, cd to the mac_build directory of the boinc tree; for
@@ -219,8 +219,7 @@ fi
 
 cd "${SCRIPT_DIR}"
 
-if [ -x /usr/local/bin/ccmake ]; then
-    echo ""
+if command -v cmake >/dev/null 2>&1; then    echo ""
     echo "----------------------------------"
     echo "----------- BUILD ZIP -----------"
     echo "----------------------------------"
@@ -246,7 +245,7 @@ fi
 
 cd "${SCRIPT_DIR}"
 
-if [ -x /usr/local/bin/ccmake ]; then
+if command -v cmake >/dev/null 2>&1; then
     echo ""
     echo "----------------------------------"
     echo "----------- BUILD FMT -----------"
