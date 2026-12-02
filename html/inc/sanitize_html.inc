@@ -55,7 +55,7 @@ return htmLawed($t, $C, $h);
 // eof
 }
 
-function kses_hook($t, &$C, &$S){
+function kses_hook($t, $C, $S){
     return $t;
 }
 
