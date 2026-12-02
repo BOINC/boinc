@@ -15,7 +15,11 @@
 // You should have received a copy of the GNU Lesser General Public License
 // along with BOINC.  If not, see <http://www.gnu.org/licenses/>.
 
-// What is this?  Is it used for anything?
+// DEPRECATED
+// This was add by Sztaki to allow different job submitter organizations,
+// with their own X.509 certificates and code-signing keys.
+// Never used, not supported.
+// The parsing function is messed up.
 
 #ifdef _WIN32
 #include "boinc_win.h"

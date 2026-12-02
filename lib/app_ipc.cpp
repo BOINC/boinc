@@ -316,9 +316,7 @@ int parse_init_data_file(FILE* f, APP_INIT_DATA& ai) {
     XML_PARSER xp(&mf);
 
     if (!xp.parse_start("app_init_data")) {
-        fprintf(stderr, "%s: no start tag in app init data\n",
-            time_to_string(dtime())
-        );
+        fprintf(stderr, "no start tag in app init data\n");
         return ERR_XML_PARSE;
     }
 
