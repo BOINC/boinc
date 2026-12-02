@@ -634,8 +634,7 @@ int GLOBAL_PREFS::parse_override(
         if (xp.parse_bool("host_specific", host_specific)) {
             continue;
         }
-        // false means don't print anything
-        xp.skip_unexpected(false, "GLOBAL_PREFS::parse_override");
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

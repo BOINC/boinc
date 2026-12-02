@@ -34,6 +34,7 @@ int RSC_JOB_LIMIT::parse(XML_PARSER& xp, const char* end_tag) {
         if (xp.parse_bool("per_proc", per_proc)) {
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -61,6 +62,7 @@ int JOB_LIMIT::parse(XML_PARSER& xp, const char* end_tag) {
             }
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -84,6 +86,7 @@ int JOB_LIMITS::parse(XML_PARSER& xp, const char* end_tag) {
             app_limits.push_back(jl);
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

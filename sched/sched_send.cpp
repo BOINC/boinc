@@ -88,7 +88,9 @@ int nfiles_on_host(WORKUNIT& wu) {
             if (file_present_on_host(fi.name)) {
                 n++;
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     return n;
 }
@@ -115,7 +117,9 @@ void add_job_files_to_host(WORKUNIT& wu) {
                 }
                 g_request->file_infos.push_back(fi);
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
 }
 

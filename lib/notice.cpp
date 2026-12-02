@@ -56,6 +56,7 @@ int NOTICE::parse(XML_PARSER& xp) {
         if (xp.parse_str("project_name", project_name, sizeof(project_name))) continue;
         if (xp.parse_str("guid", guid, sizeof(guid))) continue;
         if (xp.parse_str("feed_url", feed_url, sizeof(feed_url))) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

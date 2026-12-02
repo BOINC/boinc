@@ -1030,14 +1030,14 @@ int ACTIVE_TASK::parse(XML_PARSER& xp) {
         else if (xp.parse_double("working_set_size", procinfo.rss)) continue;
         else if (xp.parse_double("working_set_size_smoothed", procinfo.rss_smoothed)) continue;
         else if (xp.parse_double("current_cpu_time", x)) continue;
-        else {
-            if (log_flags.unparsed_xml) {
-                msg_printf(project, MSG_INFO,
-                    "[unparsed_xml] ACTIVE_TASK::parse(): unrecognized %s\n",
-                    xp.parsed_tag
-                );
-            }
+
+        if (log_flags.unparsed_xml) {
+            msg_printf(project, MSG_INFO,
+                "[unparsed_xml] ACTIVE_TASK::parse(): unrecognized %s\n",
+                xp.parsed_tag
+            );
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -1074,13 +1074,14 @@ int ACTIVE_TASK_SET::parse(XML_PARSER& xp) {
             if (!retval) active_tasks.push_back(atp);
             else delete atp;
 #endif
-        } else {
-            if (log_flags.unparsed_xml) {
-                msg_printf(NULL, MSG_INFO,
-                    "[unparsed_xml] ACTIVE_TASK_SET::parse(): unrecognized %s\n", xp.parsed_tag
-                );
-            }
+            continue;
         }
+        if (log_flags.unparsed_xml) {
+            msg_printf(NULL, MSG_INFO,
+                "[unparsed_xml] ACTIVE_TASK_SET::parse(): unrecognized %s\n", xp.parsed_tag
+            );
+        }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

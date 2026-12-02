@@ -112,6 +112,7 @@ int NET_STATS::parse(XML_PARSER& xp) {
                 xp.parsed_tag
             );
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -289,6 +290,7 @@ int DAILY_XFER::parse(XML_PARSER& xp) {
         if (xp.parse_int("when", when)) continue;
         if (xp.parse_double("up", up)) continue;
         if (xp.parse_double("down", down)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -355,6 +357,7 @@ void DAILY_XFER_HISTORY::init() {
                 daily_xfers.push_back(dx);
             }
         }
+        xp.skip_unexpected();
     }
     fclose(f);
 }

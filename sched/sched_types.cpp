@@ -106,6 +106,7 @@ int CLIENT_APP_VERSION::parse(XML_PARSER& xp) {
             }
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -121,6 +122,7 @@ int FILE_INFO::parse(XML_PARSER& xp) {
         if (xp.parse_double("nbytes", nbytes)) continue;
         if (xp.parse_int("status", status)) continue;
         if (xp.parse_bool("sticky", sticky)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -140,6 +142,7 @@ int OTHER_RESULT::parse(XML_PARSER& xp) {
             have_plan_class = true;
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -153,6 +156,7 @@ int IP_RESULT::parse(XML_PARSER& xp) {
         if (xp.parse_str("name", name, sizeof(name))) continue;
         if (xp.parse_double("report_deadline", report_deadline)) continue;
         if (xp.parse_double("cpu_time_remaining", cpu_time_remaining)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -162,6 +166,7 @@ int CLIENT_PLATFORM::parse(XML_PARSER& xp) {
     while (!xp.get_tag()) {
         if (xp.match_tag("/alt_platform")) return 0;
         if (xp.parse_str("name", name, sizeof(name))) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -1366,6 +1371,7 @@ int SCHED_DB_RESULT::parse_from_client(XML_PARSER& xp) {
             "RESULT::parse_from_client(): unrecognized: %s\n",
             xp.parsed_tag
         );
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -1453,6 +1459,7 @@ int HOST::parse(XML_PARSER& xp) {
         log_messages.printf(MSG_NORMAL,
             "HOST::parse(): unrecognized: %s\n", xp.parsed_tag
         );
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -1477,6 +1484,7 @@ int HOST::parse_time_stats(XML_PARSER& xp) {
             "HOST::parse_time_stats(): unrecognized: %s\n",
             xp.parsed_tag
         );
+        xp.skip_unexpected();
 #endif
     }
     return ERR_XML_PARSE;
@@ -1500,6 +1508,7 @@ int HOST::parse_net_stats(XML_PARSER& xp) {
             "HOST::parse_net_stats(): unrecognized: %s\n",
             xp.parsed_tag
         );
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -1514,6 +1523,7 @@ int HOST::parse_disk_usage(XML_PARSER& xp) {
             "HOST::parse_disk_usage(): unrecognized: %s\n",
             xp.parsed_tag
         );
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

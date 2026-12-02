@@ -86,6 +86,7 @@ int OLD_RESULT::parse(XML_PARSER& xp) {
         if (xp.parse_double("cpu_time", cpu_time)) continue;
         if (xp.parse_double("completed_time", completed_time)) continue;
         if (xp.parse_double("create_time", create_time)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -108,6 +109,7 @@ int TIME_STATS::parse(XML_PARSER& xp) {
         if (xp.parse_double("total_duration", total_duration)) continue;
         if (xp.parse_double("total_active_duration", total_active_duration)) continue;
         if (xp.parse_double("total_gpu_active_duration", total_gpu_active_duration)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -118,32 +120,34 @@ int DAILY_XFER::parse(XML_PARSER& xp) {
         if (xp.parse_int("when", when)) continue;
         if (xp.parse_double("up", up)) continue;
         if (xp.parse_double("down", down)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
 
 int DAILY_XFER_HISTORY::parse(XML_PARSER& xp) {
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("dx")) {
             DAILY_XFER dx;
             int retval = dx.parse(xp);
             if (!retval) {
                 daily_xfers.push_back(dx);
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     return 0;
 }
 
 int GUI_URL::parse(XML_PARSER& xp) {
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("/gui_url")) return 0;
         if (xp.match_tag("/gui_urls")) break;
         if (xp.parse_string("name", name)) continue;
         if (xp.parse_string("description", description)) continue;
         if (xp.parse_string("url", url)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -349,6 +353,7 @@ int PROJECT::parse(XML_PARSER& xp) {
         if (xp.parse_int("njobs_error", njobs_error)) continue;
         if (xp.parse_double("elapsed_time", elapsed_time)) continue;
         if (xp.parse_str("external_cpid", external_cpid, sizeof(external_cpid))) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -420,6 +425,7 @@ int APP::parse(XML_PARSER& xp) {
         if (xp.match_tag("/app")) return 0;
         if (xp.parse_str("name", name, sizeof(name))) continue;
         if (xp.parse_str("user_friendly_name", user_friendly_name, sizeof(user_friendly_name))) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -441,6 +447,7 @@ int APP_VERSION::parse_coproc(XML_PARSER& xp) {
         }
         if (xp.parse_int("gpu_type", gpu_type)) continue;
         if (xp.parse_double("gpu_usage", gpu_usage)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -457,6 +464,7 @@ int APP_VERSION::parse_file_ref(XML_PARSER& xp) {
         }
         if (xp.parse_str("file_name", buf, sizeof(buf))) continue;
         if (xp.parse_bool("main_program", is_main)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -480,6 +488,7 @@ int APP_VERSION::parse(XML_PARSER& xp) {
             parse_file_ref(xp);
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -507,6 +516,7 @@ int WORKUNIT::parse(XML_PARSER& xp) {
             job_keywords.parse(xp);
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -608,6 +618,7 @@ int RESULT::parse(XML_PARSER& xp) {
         if (xp.parse_str("remote_desktop_addr", remote_desktop_addr, sizeof(remote_desktop_addr))) continue;
         if (xp.parse_str("slot_path", slot_path, sizeof(slot_path))) continue;
         if (xp.parse_str("resources", resources, sizeof(resources))) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -708,6 +719,7 @@ int FILE_TRANSFER::parse(XML_PARSER& xp) {
         if (xp.parse_double("xfer_speed", xfer_speed)) continue;
         if (xp.parse_string("hostname", hostname)) continue;
         if (xp.parse_double("project_backoff", project_backoff)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -749,6 +761,7 @@ int MESSAGE::parse(XML_PARSER& xp) {
         if (xp.parse_int("pri", priority)) continue;
         if (xp.parse_int("time", timestamp)) continue;
         if (xp.parse_int("seqno", seqno)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -784,6 +797,7 @@ int GR_PROXY_INFO::parse(XML_PARSER& xp) {
         if (xp.parse_bool("use_socks_proxy", use_socks_proxy)) continue;
         if (xp.parse_bool("use_http_auth", use_http_authentication)) continue;
 		if (xp.parse_string("no_proxy", noproxy_hosts)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -933,6 +947,7 @@ int CC_STATE::parse(XML_PARSER& xp) {
         }
         if (xp.parse_bool("have_cuda", have_nvidia)) continue;
         if (xp.parse_bool("have_ati", have_ati)) continue;
+        xp.skip_unexpected();
     }
     return 0;
 }
@@ -1131,6 +1146,7 @@ int ACCT_MGR_INFO::parse(XML_PARSER& xp) {
         if (xp.parse_string("acct_mgr_name", acct_mgr_name)) continue;
         if (xp.parse_string("acct_mgr_url", acct_mgr_url)) continue;
         if (xp.parse_bool("have_credentials", have_credentials)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -1155,6 +1171,7 @@ int ACCT_MGR_RPC_REPLY::parse(XML_PARSER& xp) {
             messages.push_back(msg);
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -1178,6 +1195,7 @@ int PROJECT_ATTACH_REPLY::parse(XML_PARSER& xp) {
             messages.push_back(msg);
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -1199,6 +1217,7 @@ int PROJECT_INIT_STATUS::parse(XML_PARSER& xp) {
         if (xp.parse_string("team_name", team_name)) continue;
         if (xp.parse_bool("has_account_key", has_account_key)) continue;
         if (xp.parse_bool("embedded", embedded)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -1253,6 +1272,7 @@ int PROJECT_CONFIG::parse(XML_PARSER& xp) {
             continue;
         }
         if (xp.parse_bool("ldap_auth", ldap_auth)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -1302,6 +1322,7 @@ int ACCOUNT_OUT::parse(XML_PARSER& xp) {
         if (xp.parse_int("error_num", error_num)) continue;
         if (xp.parse_string("error_msg", error_msg)) continue;
         if (xp.parse_string("authenticator", authenticator)) continue;
+        xp.skip_unexpected();
     }
     return 0;
 }
@@ -1337,6 +1358,7 @@ int CC_STATUS::parse(XML_PARSER& xp) {
         if (xp.parse_bool("disallow_attach", disallow_attach)) continue;
         if (xp.parse_bool("simple_gui_only", simple_gui_only)) continue;
         if (xp.parse_int("max_event_log_lines", max_event_log_lines)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -1595,6 +1617,7 @@ int DAILY_STATS::parse(XML_PARSER& xp) {
         if (xp.parse_double("user_expavg_credit", user_expavg_credit)) continue;
         if (xp.parse_double("host_total_credit", host_total_credit)) continue;
         if (xp.parse_double("host_expavg_credit", host_expavg_credit)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -2034,7 +2057,7 @@ int RPC_CLIENT::get_messages(int seqno, MESSAGES& msgs, bool translatable) {
             }
             if (rpc.xp.match_tag("boinc_gui_rpc_reply")) continue;
             if (rpc.xp.match_tag("msgs")) continue;
-            //fprintf(stderr, "bad tag %s\n", buf);
+            rpc.xp.skip_unexpected();
         }
     }
     return retval;
@@ -2624,6 +2647,7 @@ int RPC_CLIENT::get_app_config(const char* url, APP_CONFIGS& config) {
             printf("get_app_config error: %s\n", buf);
             return -1;
         }
+        rpc.xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -2650,7 +2674,6 @@ static int parse_notices(XML_PARSER& xp, NOTICES& notices) {
     int retval;
 
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("notice")) {
             NOTICE* np = new NOTICE();
             retval = np->parse(xp);
@@ -2665,7 +2688,9 @@ static int parse_notices(XML_PARSER& xp, NOTICES& notices) {
             } else {
                 delete np;
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     return 0;
 }

@@ -53,7 +53,9 @@ int SCHED_CONFIG::parse_aux(FILE* f) {
         }
         if (xp.match_tag("max_jobs_in_progress")) {
             max_jobs_in_progress.parse(xp, "/max_jobs_in_progress");
+            continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

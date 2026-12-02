@@ -60,6 +60,7 @@ int OUTPUT_FILE_INFO::parse(XML_PARSER& xp) {
         }
         if (xp.parse_bool("optional", optional)) continue;
         if (xp.parse_bool("no_validate", no_validate)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -94,6 +95,7 @@ int get_output_file_info(RESULT const& result, OUTPUT_FILE_INFO& fi) {
             fi.path = path;
             return 0;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -129,7 +131,9 @@ int get_output_file_infos(RESULT const& result, vector<OUTPUT_FILE_INFO>& fis) {
             }
 			fi.path = path;
             fis.push_back(fi);
+            continue;
         }
+        xp.skip_unexpected();
     }
     return 0;
 }
@@ -184,6 +188,7 @@ struct FILE_REF {
             }
             if (xp.parse_str("file_name", file_name, sizeof(file_name))) continue;
             if (xp.parse_str("open_name", open_name, sizeof(open_name))) continue;
+            xp.skip_unexpected();
         }
         return ERR_XML_PARSE;
     }
@@ -216,7 +221,7 @@ int get_logical_name(RESULT& result, const string& path, string& name) {
             }
             continue;
         }
-        xp.skip_unexpected(false, 0);
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

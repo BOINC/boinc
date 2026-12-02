@@ -45,6 +45,7 @@ int PROXY_INFO::parse(XML_PARSER& xp) {
         if (xp.parse_str("http_user_passwd", http_user_passwd,sizeof(http_user_passwd))) continue;
         if (xp.parse_str("no_proxy", noproxy_hosts, sizeof(noproxy_hosts))) continue;
         if (xp.parse_bool("no_autodetect", no_autodetect)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

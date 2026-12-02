@@ -112,6 +112,7 @@ static void handle_exchange_versions(GUI_RPC_CONN& grc) {
         if (grc.xp.parse_int("minor", grc.client_api.minor)) continue;
         if (grc.xp.parse_int("release", grc.client_api.release)) continue;
         if (grc.xp.parse_string("name", grc.client_name)) continue;
+        grc.xp.skip_unexpected();
     }
     if (log_flags.gui_rpc_debug) {
         msg_printf(NULL, MSG_INFO, "[gui_rpc] RPC client: %s; API %d.%d.%d",
@@ -201,6 +202,7 @@ static PROJECT* get_project_parse(GUI_RPC_CONN& grc) {
     string url;
     while (!grc.xp.get_tag()) {
         if (grc.xp.parse_string("project_url", url)) continue;
+        grc.xp.skip_unexpected();
     }
     return get_project(grc, url);
 }
@@ -325,6 +327,7 @@ static void handle_set_run_mode(GUI_RPC_CONN& grc) {
             mode = RUN_MODE_RESTORE;
             continue;
         }
+        grc.xp.skip_unexpected();
     }
     if (mode < 0) {
         grc.mfout.printf("<error>Missing mode</error>\n");
@@ -356,6 +359,7 @@ static void handle_set_gpu_mode(GUI_RPC_CONN& grc) {
             mode = RUN_MODE_RESTORE;
             continue;
         }
+        grc.xp.skip_unexpected();
     }
     if (mode < 0) {
         grc.mfout.printf("<error>Missing mode</error>\n");
@@ -407,6 +411,7 @@ static void handle_set_host_info(GUI_RPC_CONN& grc) {
             gstate.set_client_state_dirty("set_host_info RPC");
             return;
         }
+        grc.xp.skip_unexpected();
     }
     grc.mfout.printf("<error>Missing host_info</error>\n");
 }
@@ -433,6 +438,7 @@ static void handle_set_network_mode(GUI_RPC_CONN& grc) {
             mode = RUN_MODE_RESTORE;
             continue;
         }
+        grc.xp.skip_unexpected();
     }
     if (mode < 0) {
         grc.mfout.printf("<error>Missing mode</error>\n");
@@ -478,6 +484,7 @@ static void handle_get_messages(GUI_RPC_CONN& grc) {
     while (!grc.xp.get_tag()) {
         if (grc.xp.parse_int("seqno", seqno)) continue;
         if (grc.xp.parse_bool("translatable", translatable)) continue;
+        grc.xp.skip_unexpected();
     }
     message_descs.write(seqno, grc.mfout, translatable);
 }
@@ -497,6 +504,7 @@ static void handle_file_transfer_op(GUI_RPC_CONN& grc, const char* op) {
     while (!grc.xp.get_tag()) {
         if (grc.xp.parse_string("filename", filename)) continue;
         if (grc.xp.parse_string("project_url", project_url)) continue;
+        grc.xp.skip_unexpected();
     }
     PROJECT* p = get_project(grc, project_url);
     if (!p) return;
@@ -551,6 +559,7 @@ static void handle_result_op(GUI_RPC_CONN& grc, const char* op) {
     while (!grc.xp.get_tag()) {
         if (grc.xp.parse_str("name", result_name, sizeof(result_name))) continue;
         if (grc.xp.parse_string("project_url", project_url)) continue;
+        grc.xp.skip_unexpected();
     }
     PROJECT* p = get_project(grc, project_url);
     if (!p) return;
@@ -754,6 +763,7 @@ void handle_get_project_config(GUI_RPC_CONN& grc) {
 
     while (!grc.xp.get_tag()) {
         if (grc.xp.parse_string("url", url)) continue;
+        grc.xp.skip_unexpected();
     }
     if (url.empty()) {
         grc.mfout.printf("<error>no url</error>\n");
@@ -850,6 +860,7 @@ static void handle_project_attach(GUI_RPC_CONN& grc) {
         if (grc.xp.parse_string("authenticator", authenticator)) continue;
         if (grc.xp.parse_string("project_name", project_name)) continue;
         if (grc.xp.parse_string("email_addr", email_addr)) continue;
+        grc.xp.skip_unexpected();
     }
 
     // Get URL/auth from project_init.xml?
@@ -972,6 +983,7 @@ static void handle_acct_mgr_rpc(GUI_RPC_CONN& grc) {
             continue;
         }
         if (grc.xp.parse_bool("use_config_file", use_config_file)) continue;
+        grc.xp.skip_unexpected();
     }
     if (use_config_file) {
         // really means: use current AM
@@ -1136,6 +1148,7 @@ static void handle_get_app_config(GUI_RPC_CONN& grc) {
     char path[MAXPATHLEN];
     while (!grc.xp.get_tag()) {
         if (grc.xp.parse_string("url", url)) continue;
+        grc.xp.skip_unexpected();
     }
     PROJECT* p = gstate.lookup_project(url.c_str());
     if (!p) {
@@ -1192,6 +1205,7 @@ static void handle_set_app_config(GUI_RPC_CONN& grc) {
         } else if (grc.xp.parse_string("url", url)) {
             continue;
         }
+        grc.xp.skip_unexpected();
     }
     if (parse_retval) {
         grc.mfout.printf("<error>XML parse failed</error>\n");
@@ -1225,6 +1239,7 @@ static void handle_get_notices(GUI_RPC_CONN& grc) {
     int seqno = 0;
     while (!grc.xp.get_tag()) {
         if (grc.xp.parse_int("seqno", seqno)) continue;
+        grc.xp.skip_unexpected();
     }
     notices.write(seqno, grc, false);
 }
@@ -1233,6 +1248,7 @@ static void handle_get_notices_public(GUI_RPC_CONN& grc) {
     int seqno = 0;
     while (!grc.xp.get_tag()) {
         if (grc.xp.parse_int("seqno", seqno)) continue;
+        grc.xp.skip_unexpected();
     }
     notices.write(seqno, grc, true);
 }
@@ -1245,6 +1261,7 @@ static void handle_get_results(GUI_RPC_CONN& grc) {
     bool active_only = false;
     while (!grc.xp.get_tag()) {
         if (grc.xp.parse_bool("active_only", active_only)) continue;
+        grc.xp.skip_unexpected();
     }
     grc.mfout.printf("<results>\n");
     gstate.write_tasks_gui(grc.mfout, active_only);
@@ -1398,6 +1415,7 @@ static void handle_run_graphics_app(GUI_RPC_CONN& grc) {
         if (grc.xp.parse_bool("test", test)) continue;
         if (grc.xp.parse_int("graphics_pid", thePID)) continue;
         if (grc.xp.parse_string("ScreensaverLoginUser", theScreensaverLoginUser)) continue;
+        grc.xp.skip_unexpected();
     }
 
     if (stop) {
@@ -1666,6 +1684,7 @@ static void handle_set_language(GUI_RPC_CONN& grc) {
             grc.mfout.printf("<success/>\n");
             return;
         }
+        grc.xp.skip_unexpected();
     }
     grc.mfout.printf("<error>no language found</error>\n");
 }
@@ -1715,6 +1734,7 @@ static void handle_report_device_status(GUI_RPC_CONN& grc) {
                 return;
             }
         }
+        grc.xp.skip_unexpected();
     }
     grc.mfout.printf("<error/>\n");
 }
@@ -1732,6 +1752,7 @@ int DEVICE_STATUS::parse(XML_PARSER& xp) {
         if (xp.parse_bool("wifi_online", wifi_online)) continue;
         if (xp.parse_bool("user_active", user_active)) continue;
         if (xp.parse_str("device_name", device_name, sizeof(device_name))) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

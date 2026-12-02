@@ -128,7 +128,9 @@ int WSL_DISTRO::parse(XML_PARSER& xp) {
             if (wg.parse(xp) == 0) {
                 wsl_gpus.push_back(wg);
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -162,12 +164,13 @@ int WSL_DISTROS::parse(XML_PARSER& xp) {
         if (xp.match_tag("/wsl")) {
             return 0;
         }
-        if (xp.match_tag("distro"))
-        {
+        if (xp.match_tag("distro")) {
             WSL_DISTRO wd;
             wd.parse(xp);
             distros.push_back(wd);
+            continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -247,11 +250,12 @@ int WSL_GPU::parse(XML_PARSER &xp) {
     while (!xp.get_tag()) {
         if (xp.match_tag("/wsl_gpu")) {
             if (name.empty()) return -1;
-            break;
+            return 0;
         }
         if (xp.parse_string("name", name)) continue;
         if (xp.parse_bool("has_cuda", has_cuda)) continue;
         if (xp.parse_bool("has_opencl", has_opencl)) continue;
+        xp.skip_unexpected();
     }
-    return 0;
+    return ERR_XML_PARSE;
 }

@@ -58,6 +58,7 @@ void ACCOUNT_IN::parse(XML_PARSER& xp) {
         if (xp.parse_bool("ldap_auth", ldap_auth)) continue;
         if (xp.parse_bool("server_assigned_cookie", server_assigned_cookie)) continue;
         if (xp.parse_bool("consented_to_terms", consented_to_terms)) continue;
+        xp.skip_unexpected();
     }
     canonicalize_master_url(url);
 }
@@ -437,6 +438,7 @@ void LOOKUP_LOGIN_TOKEN_OP::handle_reply(int http_op_retval) {
         } else if (xp.parse_string("error_msg", error_msg)) {
             continue;
         }
+        xp.skip_unexpected();
     }
     fclose(f);
 

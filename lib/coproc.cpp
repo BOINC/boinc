@@ -59,6 +59,7 @@ int COPROC_REQ::parse(XML_PARSER& xp) {
         }
         if (xp.parse_str("type", type, sizeof(type))) continue;
         if (xp.parse_double("count", count)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -73,6 +74,7 @@ int PCI_INFO::parse(XML_PARSER& xp) {
         if (xp.parse_int("bus_id", bus_id)) continue;
         if (xp.parse_int("device_id", device_id)) continue;
         if (xp.parse_int("domain_id", domain_id)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -159,6 +161,7 @@ int COPROC::parse(XML_PARSER& xp) {
             continue;
         }
         if (xp.parse_bool("non_gpu", non_gpu)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -241,7 +244,9 @@ int COPROCS::parse(XML_PARSER& xp) {
                     coprocs[n_rsc++] = cp;
                 }
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -485,12 +490,14 @@ int COPROC_NVIDIA::parse(XML_PARSER& xp) {
             if (ipci < MAX_COPROC_INSTANCES) {
                 pci_infos[ipci++] = p;
             }
+            continue;
         }
         if (xp.match_tag("coproc_opencl")) {
             retval = opencl_prop.parse(xp, "/coproc_opencl");
             if (retval) return retval;
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -817,6 +824,7 @@ int COPROC_ATI::parse(XML_PARSER& xp) {
             if (retval) return retval;
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -949,6 +957,7 @@ int COPROC_INTEL::parse(XML_PARSER& xp) {
             if (retval) return retval;
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -1058,6 +1067,7 @@ int COPROC_APPLE::parse(XML_PARSER& xp) {
             if (retval) return retval;
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

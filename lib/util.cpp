@@ -925,8 +925,9 @@ int PROJECT_LIST_ENTRY::parse(XML_PARSER& xp) {
                     platforms.push_back(platform);
                 }
             }
+            continue;
         }
-        xp.skip_unexpected(false, "");
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -979,8 +980,7 @@ int ALL_PROJECTS_LIST::parse(XML_PARSER &xp) {
     while (!xp.get_tag()) {
         if (xp.match_tag("/projects")) {
             return 0;
-        }
-        else if (xp.match_tag("project")) {
+        } else if (xp.match_tag("project")) {
             entry = new PROJECT_LIST_ENTRY();
             retval = entry->parse(xp);
             if (!retval) {
@@ -1001,6 +1001,7 @@ int ALL_PROJECTS_LIST::parse(XML_PARSER &xp) {
             }
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

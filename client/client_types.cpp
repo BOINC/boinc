@@ -411,6 +411,7 @@ int FILE_INFO::parse(XML_PARSER& xp) {
         if (xp.match_tag("file_xfer")) {
             while (!xp.get_tag()) {
                 if (xp.match_tag("/file_xfer")) break;
+                xp.skip_unexpected();
             }
             continue;
         }
@@ -1477,6 +1478,7 @@ int USER_CPID::parse(XML_PARSER& xp) {
         if (xp.parse_str("email_hash", email_hash, sizeof(email_hash))) continue;
         if (xp.parse_str("cpid", cpid, sizeof(cpid))) continue;
         if (xp.parse_double("time", time)) continue;
+        xp.skip_unexpected();
     }
     return 0;
 }
@@ -1503,7 +1505,9 @@ int USER_CPIDS::parse(XML_PARSER& xp) {
             int retval = uc.parse(xp);
             if (retval) continue;
             cpids.push_back(uc);
+            continue;
         }
+        xp.skip_unexpected();
     }
     return 0;
 }

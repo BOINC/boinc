@@ -331,13 +331,6 @@ int parse_init_data_file(FILE* f, APP_INIT_DATA& ai) {
     ai.fraction_done_end = 1;
 
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            fprintf(stderr,
-                "%s: unexpected text in init_data.xml: %s\n",
-                time_to_string(dtime()), xp.parsed_tag
-            );
-            continue;
-        }
         if (xp.match_tag("/app_init_data")) return 0;
         if (xp.match_tag("project_preferences")) {
             retval = dup_element(f, "project_preferences", &ai.project_preferences);

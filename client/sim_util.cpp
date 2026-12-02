@@ -206,10 +206,9 @@ int RANDOM_PROCESS::parse(XML_PARSER& xp, const char* end_tag) {
         else if (xp.match_tag(end_tag)) {
             init(frac, lambda);
             return 0;
-        } else {
-            printf("unrecognized: %s\n", xp.parsed_tag);
-            return ERR_XML_PARSE;
         }
+        printf("unrecognized: %s\n", xp.parsed_tag);
+        return ERR_XML_PARSE;
     }
     return ERR_XML_PARSE;
 }

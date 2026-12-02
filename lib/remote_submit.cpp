@@ -66,6 +66,7 @@ struct RS_ERROR {
             if (xp.parse_str("type", type, sizeof(type))) continue;
             if (xp.parse_str("file", file, sizeof(file))) continue;
             if (xp.parse_str("line", line, sizeof(line))) continue;
+            xp.skip_unexpected();
         }
     }
 };
@@ -199,8 +200,11 @@ int query_files(
                 if (xp.match_tag("/absent_files")) break;
                 if (xp.parse_int("file", x)) {
                     absent_files.push_back(x);
+                    continue;
                 }
+                xp.skip_unexpected();
             }
+            continue;
         } else if (xp.match_tag("error")) {
             RS_ERROR error;
             error.parse(xp);
@@ -208,7 +212,9 @@ int query_files(
                 retval = error.error_num;
                 error_msg = error.error_msg;
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     fclose(reply);
     return retval;
@@ -259,7 +265,9 @@ int upload_files (
                 retval = error.error_num;
                 error_msg = error.error_msg;
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     fclose(reply);
     return retval;
@@ -312,7 +320,9 @@ int create_batch(
                 retval = error.error_num;
                 error_msg = error.error_msg;
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     fclose(reply);
     return retval;
@@ -370,7 +380,9 @@ int estimate_batch(
                 retval = error.error_num;
                 error_msg = error.error_msg;
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     fclose(reply);
     return retval;
@@ -499,7 +511,9 @@ int submit_jobs_params(
                 retval = error.error_num;
                 error_msg = error.error_msg;
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     fclose(reply);
     return retval;
@@ -572,7 +586,9 @@ int query_batch_set(
                 retval = error.error_num;
                 error_msg = error.error_msg;
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     fclose(reply);
     return retval;
@@ -597,6 +613,7 @@ int BATCH_STATUS::parse(XML_PARSER& xp) {
         if (xp.parse_double("completion_time", completion_time)) continue;
         if (xp.parse_double("credit_estimate", credit_estimate)) continue;
         if (xp.parse_double("credit_canonical", credit_canonical)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -681,7 +698,9 @@ int query_batches(
                 retval = error.error_num;
                 error_msg = error.error_msg;
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     fclose(reply);
     return retval;
@@ -698,6 +717,7 @@ int JOB_STATE::parse(XML_PARSER& xp) {
         if (xp.parse_str("name", name, sizeof(name))) continue;
         if (xp.parse_int("canonical_instance_id", canonical_instance_id)) continue;
         if (xp.parse_int("n_outfiles", n_outfiles)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -756,7 +776,7 @@ int query_batch(
             }
             continue;
         }
-
+        xp.skip_unexpected();
     }
     fclose(reply);
     return retval;
@@ -804,7 +824,9 @@ int abort_jobs(
                 retval = error.error_num;
                 error_msg = error.error_msg;
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     fclose(reply);
     return retval;
@@ -854,7 +876,9 @@ int get_templates(
                 retval = error.error_num;
                 error_msg = error.error_msg;
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     fclose(reply);
     return retval;
@@ -876,9 +900,13 @@ int TEMPLATE_DESC::parse(XML_PARSER& xp) {
                 if (xp.match_tag("/output_template")) break;
                 if (xp.parse_string("open_name", s)) {
                     output_files.push_back(s);
+                    continue;
                 }
+                xp.skip_unexpected();
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     return 0;
 }
@@ -902,6 +930,7 @@ int COMPLETED_JOB_DESC::parse(XML_PARSER& xp) {
             xml_unescape(stderr_out);
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -968,7 +997,9 @@ int query_completed_job(
                 retval = error.error_num;
                 error_msg = error.error_msg;
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     fclose(reply);
     return retval;
@@ -1014,7 +1045,9 @@ int retire_batch(
                 retval = error.error_num;
                 error_msg = error.error_msg;
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     fclose(reply);
     return retval;
@@ -1063,7 +1096,9 @@ int set_expire_time(
                 retval = error.error_num;
                 error_msg = error.error_msg;
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     fclose(reply);
     return retval;
@@ -1105,7 +1140,9 @@ int ping_server(
                 retval = error.error_num;
                 error_msg = error.error_msg;
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     fclose(reply);
     return retval;

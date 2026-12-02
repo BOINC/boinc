@@ -201,6 +201,7 @@ static bool parse_version(XML_PARSER &xp, char* new_version, int len) {
         }
         if (xp.parse_str("dbplatform", buf2, sizeof(buf2))) {
             same_platform = (strcmp(buf2, gstate.get_primary_platform())==0);
+            continue;
         }
         if (xp.parse_str("version_num", buf2, sizeof(buf2))) {
             newer_version_exists = is_version_newer(
@@ -210,14 +211,18 @@ static bool parse_version(XML_PARSER &xp, char* new_version, int len) {
                 gstate.core_client_version.release
             );
             strlcpy(new_version, buf2, len);
+            continue;
         }
 #ifdef __APPLE__
         if (xp.parse_int("min_os_version", val)) {
             min_macos_OK = (val <= macOS_version);
+            continue;
         }
         if (xp.parse_int("max_os_version", val)) {
             max_macos_OK = (val >= macOS_version);
+            continue;
         }
+        xp.skip_unexpected();
 #endif
     }
     return false;
@@ -275,11 +280,14 @@ void GET_CURRENT_VERSION_OP::handle_reply(int http_op_retval) {
                     sscanf(newest_version, "%d.%d.%d", &maj, &min, &rel);
                 }
             }
+            continue;
 #ifdef _WIN32
         } else if (xp.parse_int("boinc_buda_runner_version", bbrv)) {
             gstate.latest_boinc_buda_runner_version = bbrv;
+            continue;
 #endif
         }
+        xp.skip_unexpected();
     }
     fclose(f);
 

@@ -116,12 +116,11 @@ int CERT_SIGS::parse(XML_PARSER &xp) {
                 }
                 continue;
             }
-        } else {
-            if (strstr(xp.parsed_tag, "entry")) {
-                in_entry = true;
-                continue;
-            }
+        } else if (strstr(xp.parsed_tag, "entry")) {
+            in_entry = true;
+            continue;
         }
+        xp.skip_unexpected();
 
     }
     return false;

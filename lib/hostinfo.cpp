@@ -184,6 +184,7 @@ int HOST_INFO::parse(XML_PARSER& xp, bool static_items_only) {
             }
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

@@ -927,14 +927,14 @@ int SCHEDULER_REPLY::parse(FILE* in, PROJECT* project) {
             continue;
         } else if (xp.parse_double("desired_disk_usage", project->desired_disk_usage)) {
             continue;
-        } else {
-            if (log_flags.unparsed_xml) {
-                msg_printf(project, MSG_INFO,
-                    "[unparsed_xml] SCHEDULER_REPLY::parse(): unrecognized %s\n",
-                    xp.parsed_tag
-                );
-            }
         }
+        if (log_flags.unparsed_xml) {
+            msg_printf(project, MSG_INFO,
+                "[unparsed_xml] SCHEDULER_REPLY::parse(): unrecognized %s\n",
+                xp.parsed_tag
+            );
+        }
+        xp.skip_unexpected();
     }
     if (found_start_tag) {
         msg_printf(project, MSG_INTERNAL_ERROR, "No close tag in scheduler reply");

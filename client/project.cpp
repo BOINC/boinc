@@ -175,7 +175,9 @@ static bool parse_rsc_param(XML_PARSER& xp, const char* end_tag, int& rsc_type, 
         }
         if (xp.parse_double("rsc_type", value)) {
             val_found = true;
+            continue;
         }
+        xp.skip_unexpected();
     }
     return false;
 }

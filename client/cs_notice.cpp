@@ -76,7 +76,9 @@ int parse_rss_feed_descs(XML_PARSER& xp, vector<RSS_FEED>& feeds) {
             } else {
                 feeds.push_back(rf);
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -225,6 +227,7 @@ int NOTICE::parse_rss(XML_PARSER& xp) {
             create_time = parse_rss_time(buf);
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -484,7 +487,9 @@ int NOTICES::read_archive_file(const char* path, RSS_FEED* rfp) {
                 }
                 append(n);
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     if (log_flags.notice_debug) {
         msg_printf(0, MSG_INFO, "[notice] archive parse error");
@@ -657,6 +662,7 @@ int RSS_FEED::parse_desc(XML_PARSER& xp) {
         }
         if (xp.parse_double("poll_interval", poll_interval)) continue;
         if (xp.parse_double("next_poll_time", next_poll_time)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -734,6 +740,7 @@ int RSS_FEED::parse_items(XML_PARSER& xp, int& nitems) {
             }
             return retval;
         }
+        xp.skip_unexpected();
     }
 
     //  sort new notices by increasing create time, and append them

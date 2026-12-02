@@ -679,6 +679,7 @@ int COPROCS::read_coproc_info_file(vector<string> &warnings) {
             warnings.push_back(s);
             continue;
         }
+        xp.skip_unexpected();
 
         // TODO: parse OpenCL info for CPU when implemented:
         //  gstate.host_info.have_cpu_opencl

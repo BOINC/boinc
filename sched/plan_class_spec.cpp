@@ -1386,6 +1386,7 @@ int PLAN_CLASS_SPEC::parse(XML_PARSER& xp) {
         if (xp.parse_long("max_wu_id", max_wu_id)) {wu_restricted_plan_class = true; continue;}
         if (xp.parse_long("min_batch", min_batch)) {wu_restricted_plan_class = true; continue;}
         if (xp.parse_long("max_batch", max_batch)) {wu_restricted_plan_class = true; continue;}
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -1404,7 +1405,9 @@ int PLAN_CLASS_SPECS::parse_specs(FILE* f) {
             int retval = pc.parse(xp);
             if (retval) return retval;
             classes.push_back(pc);
+            continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

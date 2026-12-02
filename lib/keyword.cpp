@@ -38,7 +38,7 @@ int KEYWORD::parse(XML_PARSER& xp) {
         if (xp.parse_int("parent", parent)) continue;
         if (xp.parse_int("level", level)) continue;
         if (xp.parse_int("category", category)) continue;
-        xp.skip_unexpected(false, "");
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -73,6 +73,7 @@ int KEYWORDS::parse(XML_PARSER& xp) {
             keywords[kw.id] = kw;
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -88,6 +89,8 @@ int USER_KEYWORDS::parse(XML_PARSER& xp) {
             yes.push_back(x);
         } else if (xp.parse_int("no", x)) {
             no.push_back(x);
+        } else {
+            xp.skip_unexpected();
         }
     }
     return ERR_XML_PARSE;
@@ -154,9 +157,12 @@ int JOB_KEYWORDS::parse(XML_PARSER& xp) {
         if (xp.match_tag("keyword")) {
             KEYWORD kw;
             int retval = kw.parse(xp);
-            if (retval) return retval;
-            keywords.push_back(kw);
+            if (!retval) {
+                keywords.push_back(kw);
+            }
+            continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

@@ -305,7 +305,9 @@ int parse_trickle_up_urls(XML_PARSER& xp, vector<string>& urls) {
         }
         if (xp.parse_string("url", s)) {
             urls.push_back(s);
+            continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

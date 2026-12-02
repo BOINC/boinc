@@ -64,6 +64,7 @@ int PROJECT_INIT::init() {
             continue;
         }
         else if (xp.parse_bool("embedded", embedded)) continue;
+        xp.skip_unexpected();
     }
     fclose(f);
 

@@ -451,6 +451,7 @@ int CLIENT_TIME_STATS::parse(XML_PARSER& xp) {
                 xp.parsed_tag
             );
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

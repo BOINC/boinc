@@ -966,10 +966,11 @@ int CLIENT_STATE::parse_app_info(PROJECT* p, FILE* in) {
         }
         if (log_flags.unparsed_xml) {
             msg_printf(p, MSG_INFO,
-                "Unparsed line in app_info.xml: %s",
+                "Unparsed tag in app_info.xml: %s",
                 xp.parsed_tag
             );
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

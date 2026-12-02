@@ -40,7 +40,9 @@ int PROJECT_LIST_ITEM::parse(XML_PARSER& xp, bool is_am) {
                     break;
                 }
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -77,7 +79,9 @@ int PROJECT_LIST::read_file() {
             if (!retval) {
                 items.push_back(p);
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     fclose(f);
     return ERR_XML_PARSE;

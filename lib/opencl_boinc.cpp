@@ -216,6 +216,7 @@ int OPENCL_DEVICE_PROP::parse(XML_PARSER& xp, const char* end_tag) {
             continue;
         }
         if (xp.parse_bool("warn_bad_cuda", warn_bad_cuda)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -335,6 +336,7 @@ int OPENCL_CPU_PROP::parse(XML_PARSER& xp) {
             if (retval) return retval;
             continue;
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

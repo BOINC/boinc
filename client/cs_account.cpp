@@ -101,7 +101,7 @@ static void handle_no_rsc_pref(PROJECT* p, const char* name) {
 int PROJECT::parse_account(FILE* in) {
     char buf2[256];
     int retval;
-    bool in_project_prefs = false, btemp;
+    bool btemp;
     double dtemp;
 
     for (int i=0; i<coprocs.n_rsc; i++) {
@@ -116,11 +116,7 @@ int PROJECT::parse_account(FILE* in) {
     while (!xp.get_tag()) {
         if (xp.match_tag("account")) continue;
         if (xp.match_tag("project_preferences")) {
-            in_project_prefs = true;
-            continue;
-        }
-        if (xp.match_tag("/project_preferences")) {
-            in_project_prefs = false;
+            xp.skip_unexpected();
             continue;
         }
         if (xp.match_tag("/account")) {
@@ -178,9 +174,8 @@ int PROJECT::parse_account(FILE* in) {
             );
             if (retval) return retval;
             continue;
-        } else {
-            xp.skip_unexpected(true, "account file");
         }
+        xp.skip_unexpected(true, "account file");
     }
     return ERR_XML_PARSE;
 }
@@ -248,8 +243,7 @@ int PROJECT::parse_account_file_venue() {
                 resource_share = dtemp;
             }
             continue;
-        }
-        else if (xp.parse_bool("no_cpu", btemp)) {
+        } else if (xp.parse_bool("no_cpu", btemp)) {
             if (btemp) handle_no_rsc_pref(this, "CPU");
             continue;
         }
@@ -258,25 +252,17 @@ int PROJECT::parse_account_file_venue() {
         else if (xp.parse_bool("no_cuda", btemp)) {
             if (btemp) handle_no_rsc_pref(this, GPU_TYPE_NVIDIA);
             continue;
-        }
-        else if (xp.parse_bool("no_ati", btemp)) {
+        } else if (xp.parse_bool("no_ati", btemp)) {
             if (btemp) handle_no_rsc_pref(this, GPU_TYPE_ATI);
             continue;
-        }
-        else if (xp.parse_bool("no_intel_gpu", btemp)) {
+        } else if (xp.parse_bool("no_intel_gpu", btemp)) {
             if (btemp) handle_no_rsc_pref(this, GPU_TYPE_INTEL);
             continue;
-        }
-
-        else if (xp.parse_str("no_rsc", buf2, sizeof(buf2))) {
+        } else if (xp.parse_str("no_rsc", buf2, sizeof(buf2))) {
             handle_no_rsc_pref(this, buf2);
             continue;
         }
-        else {
-            // skip project preferences the client doesn't know about
-            //
-            xp.skip_unexpected();
-        }
+        xp.skip_unexpected();
     }
     fclose(in);
     return ERR_XML_PARSE;
@@ -400,6 +386,7 @@ int DAILY_STATS::parse(FILE* in) {
         else if (xp.parse_double("user_expavg_credit", user_expavg_credit)) continue;
         else if (xp.parse_double("host_total_credit", host_total_credit)) continue;
         else if (xp.parse_double("host_expavg_credit", host_expavg_credit)) continue;
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }
@@ -441,6 +428,7 @@ int PROJECT::parse_statistics(FILE* in) {
                 xp.parsed_tag
             );
         }
+        xp.skip_unexpected();
     }
     return ERR_XML_PARSE;
 }

@@ -226,7 +226,9 @@ int wu_delete_files(WORKUNIT& wu) {
                     }
                 }
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
     log_messages.printf(MSG_DEBUG,
         "[WU#%lu] deleted %d file(s)\n", wu.id, count_deleted
@@ -304,7 +306,9 @@ int result_delete_files(RESULT& result) {
                     }
                 }
             }
+            continue;
         }
+        xp.skip_unexpected();
     }
 
     log_messages.printf(MSG_DEBUG,
