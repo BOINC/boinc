@@ -123,7 +123,10 @@ int HOST_INFO::parse(XML_PARSER& xp, bool static_items_only) {
         if (xp.parse_str("domain_name", domain_name, sizeof(domain_name))) continue;
 #endif
 
-        if (static_items_only) continue;
+        if (static_items_only) {
+            xp.skip_unexpected();
+            continue;
+        }
 
         // Items after here are determined dynamically at startup,
         // so don't parse them from the state file

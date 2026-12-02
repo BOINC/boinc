@@ -224,7 +224,10 @@ int PROJECT::parse_account_file_venue() {
             }
             continue;
         }
-        if (!in_right_venue) continue;
+        if (!in_right_venue) {
+            xp.skip_unexpected();
+            continue;
+        }
         if (xp.match_tag("/venue")) {
             in_right_venue = false;
             continue;
