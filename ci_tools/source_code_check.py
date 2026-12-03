@@ -81,7 +81,7 @@ exclude_files = [
     os.path.join(directory, "client", "switcher"),
     os.path.join(directory, "clientgui", "BOINCBaseView.cpp"),
     os.path.join(directory, "clientscr", "progress", "simt"),
-    os.path.join(directory, "html", "inc", "GeoIP.dat"),
+    os.path.join(directory, "html", "inc", "htmLawed.php"),
     os.path.join(directory, "mac_installer", "BOINC.pmproj"),
     os.path.join(directory, "mac_build", "boinc.xcodeproj", "project.pbxproj"),
     os.path.join(directory, "stage", "usr", "local", "bin", "boinc_client"),
