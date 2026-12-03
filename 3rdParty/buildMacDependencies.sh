@@ -119,8 +119,8 @@ download_and_build() {
         # skip binary check for header-only libraries (e.g. nlohmann-json) which don't have a PRODUCTNAME
         if [ "x${PRODUCTNAME}" != "x" ]; then
             missing=0
-            for arch in "${ARCHS[@]}"; do
-              if ! lipo "$BINARY" -verify_arch "$arch"; then
+            for arch in "${ARCHS}"; do
+              if ! lipo "${PREFIX}/lib/${PRODUCTNAME}" -verify_arch "$arch"; then
                 missing=1
                 echo "Missing architecture: $arch"
               fi
