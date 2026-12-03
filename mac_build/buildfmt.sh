@@ -171,8 +171,6 @@ if [ -d "${libPath}" ]; then
     if [ $? -ne 0 ]; then return 1; fi
 fi
 
-# Build for x86_64 architecture
-
 ## The "-Werror=unguarded-availability" compiler flag generates an error if
 ## there is an unguarded API not available in our Deployment Target. This
 ## helps ensure fmt won't try to use unavailable APIs on older Mac
@@ -181,15 +179,15 @@ fi
 #
 export CC="${GCCPATH}";export CXX="${GPPPATH}"
 export CPPFLAGS=""
-export LDFLAGS="-Wl,-syslibroot,${SDKPATH},-arch,x86_64"
-export CXXFLAGS="-isysroot ${SDKPATH} -Werror=unguarded-availability -arch x86_64 -mmacosx-version-min=${targetOSVers} -stdlib=libc++ -DMAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION -DMAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION -DMACOSX_DEPLOYMENT_TARGET=${targetOSVers}"
-export CFLAGS="-isysroot ${SDKPATH} -Werror=unguarded-availability -mmacosx-version-min=${targetOSVers} -arch x86_64 -DMAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION -DMAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION -DMACOSX_DEPLOYMENT_TARGET=${targetOSVers}"
+export LDFLAGS="-Wl,-syslibroot,${SDKPATH}"
+export CXXFLAGS="-isysroot ${SDKPATH} -Werror=unguarded-availability -mmacosx-version-min=${targetOSVers} -stdlib=libc++ -DMAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION -DMAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION -DMACOSX_DEPLOYMENT_TARGET=${targetOSVers}"
+export CFLAGS="-isysroot ${SDKPATH} -Werror=unguarded-availability -mmacosx-version-min=${targetOSVers} -DMAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION -DMAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION -DMACOSX_DEPLOYMENT_TARGET=${targetOSVers}"
 export SDKROOT="${SDKPATH}"
 export MACOSX_DEPLOYMENT_TARGET=${targetOSVers}
 export MAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION
 export MAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION
 
-cmake --fresh -B . -S . -DCMAKE_INSTALL_PREFIX=${lprefix} -DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DFMT_TEST=OFF -DFMT_DOC=OFF
+cmake --fresh -B . -S . -DCMAKE_INSTALL_PREFIX=${lprefix} -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DFMT_TEST=OFF -DFMT_DOC=OFF
 if [ $? -ne 0 ]; then return 1; fi
 
 if [ "${doclean}" = "yes" ]; then
@@ -200,51 +198,6 @@ make 1>$stdout_target
 if [ $? -ne 0 ]; then return 1; fi
 make install 1>$stdout_target
 if [ $? -ne 0 ]; then return 1; fi
-
-# Now see if we can build for arm64
-# Note: Some versions of Xcode 12 don't support building for arm64
-if [ $GCC_can_build_arm64 = "yes" ]; then
-
-    export CC="${GCCPATH}";export CXX="${GPPPATH}"
-    export CPPFLAGS=""
-    export LDFLAGS="-Wl,-syslibroot,${SDKPATH},-arch,arm64"
-    export CXXFLAGS="-isysroot ${SDKPATH} -Werror=unguarded-availability -target arm64-apple-macos${targetOSVers} -mmacosx-version-min=${targetOSVers} -stdlib=libc++ -DMAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION -DMAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION -DMACOSX_DEPLOYMENT_TARGET=${targetOSVers}"
-    export CFLAGS="-isysroot ${SDKPATH} -Werror=unguarded-availability -mmacosx-version-min=${targetOSVers} -target arm64-apple-macos${targetOSVers} -DMAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION -DMAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION -DMACOSX_DEPLOYMENT_TARGET=${targetOSVers}"
-    export SDKROOT="${SDKPATH}"
-    export MACOSX_DEPLOYMENT_TARGET=${targetOSVers}
-    export MAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION
-    export MAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION
-
-    cmake --fresh -B . -S . -DCMAKE_INSTALL_PREFIX=${lprefix} -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DFMT_TEST=OFF -DFMT_DOC=OFF
-    if [ $? -ne 0 ]; then
-        echo "              ******"
-        echo "fmt: x86_64 build succeeded but could not build for arm64."
-        echo "              ******"
-    else
-
-        mv -f ./libfmt.a ./libfmt_x86_64.a
-
-        # Build for arm64 architecture
-        make clean 1>$stdout_target
-
-        make 1>$stdout_target
-        if [ $? -ne 0 ]; then
-            rm -f ./libfmt_x86_64.a
-            return 1
-        fi
-
-        mv -f ./libfmt.a ./libfmt_arm64.a
-
-        # combine x86_64 and arm libraries
-        lipo -create ./libfmt_x86_64.a ./libfmt_arm64.a -output "./libfmt.a"
-        if [ $? -ne 0 ]; then
-            rm -f ./libfmt_x86_64.a ./libfmt_arm64.a
-            return 1
-         fi
-
-        rm -f ./libfmt_x86_64.a ./libfmt_arm64.a
-    fi
-fi
 
 # Installing is perhaps redundant (at least for local [non-CI]
 # builds) because the library is available at fmt-x.y.z/libfmt.a

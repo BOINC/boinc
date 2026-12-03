@@ -42,7 +42,7 @@
 # Updated 6/25/23 to download inflate libraries if needed
 # Updated 9/25/25 for libzip-1.11.4
 # Updated 10/11/26 for nlohmann-json 3.12.0
-## Updated 12/2/26 for libfmt-12.2.0
+## Updated 12/3/26 for libfmt-12.2.0
 
 # Download these nine packages and place them in a common parent directory
 # with the BOINC source tree.
@@ -107,7 +107,7 @@ do
             echo `pwd`"/""${fileName}"" already present"
         else
             echo "Downloading ""${fileName}"" to "`pwd`"/"
-            curl -L -O "${URLString}"
+            curl -L -o ${fileName} "${URLString}"
             echo
         fi
             echo "Expanding ""${fileName}"" to ""${dirName}" in `pwd`"/"
@@ -219,7 +219,8 @@ fi
 
 cd "${SCRIPT_DIR}"
 
-if command -v cmake >/dev/null 2>&1; then    echo ""
+if command -v cmake >/dev/null 2>&1; then
+    echo ""
     echo "----------------------------------"
     echo "----------- BUILD ZIP -----------"
     echo "----------------------------------"
@@ -279,7 +280,7 @@ if [ "${caresOK}" = "NO" ]; then
     echo "-----------------------------------"
     echo ""
 
-    finalResult=$[ finalResult | 1 ]
+    finalResult=$(( finalResult | 1 ))
 fi
 
 if [ "${curlOK}" = "NO" ]; then
@@ -291,7 +292,7 @@ if [ "${curlOK}" = "NO" ]; then
     echo "-----------------------------------"
     echo ""
 
-    finalResult=$[ finalResult | 2 ]
+    finalResult=$(( finalResult | 2 ))
 fi
 
 if [ "${opensslOK}" = "NO" ]; then
@@ -303,7 +304,7 @@ if [ "${opensslOK}" = "NO" ]; then
     echo "----------------------------------"
     echo ""
 
-    finalResult=$[ finalResult | 4 ]
+    finalResult=$(( finalResult | 4 ))
 fi
 
 if [ "${wxWidgetsOK}" = "NO" ]; then
@@ -315,7 +316,7 @@ if [ "${wxWidgetsOK}" = "NO" ]; then
     echo "-----------------------------------"
     echo ""
 
-    finalResult=$[ finalResult | 8 ]
+    finalResult=$(( finalResult | 8 ))
 fi
 
 if [ "${freetypeOK}" = "NO" ]; then
@@ -327,7 +328,7 @@ if [ "${freetypeOK}" = "NO" ]; then
     echo "-----------------------------------"
     echo ""
 
-    finalResult=$[ finalResult | 16 ]
+    finalResult=$(( finalResult | 16 ))
 fi
 
 if [ "${ftglOK}" = "NO" ]; then
@@ -339,7 +340,7 @@ if [ "${ftglOK}" = "NO" ]; then
     echo "-----------------------------------"
     echo ""
 
-    finalResult=$[ finalResult | 32 ]
+    finalResult=$(( finalResult | 32 ))
 fi
 
 if [ "${zipOK}" = "NO" ]; then
@@ -351,7 +352,7 @@ if [ "${zipOK}" = "NO" ]; then
     echo "-----------------------------------"
     echo ""
 
-    finalResult=$[ finalResult | 64 ]
+    finalResult=$(( finalResult | 64 ))
 fi
 
 if [ "${fmtOK}" = "NO" ]; then
@@ -363,7 +364,7 @@ if [ "${fmtOK}" = "NO" ]; then
     echo "-----------------------------------"
     echo ""
 
-    finalResult=$[ finalResult | 128 ]
+    finalResult=$(( finalResult | 128 ))
 fi
 
 echo ""
