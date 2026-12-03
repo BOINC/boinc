@@ -47,7 +47,6 @@ int OUTPUT_FILE_INFO::parse(XML_PARSER& xp) {
     optional = false;
     no_validate = false;
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("/file_ref")) {
             if (phys_name.empty()) return ERR_XML_PARSE;
             if (logical_name.empty()) return ERR_XML_PARSE;
@@ -72,7 +71,6 @@ int get_output_file_info(RESULT const& result, OUTPUT_FILE_INFO& fi) {
     mf.init_buf_read(result.xml_doc_in);
     XML_PARSER xp(&mf);
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("file_ref")) {
             int retval = fi.parse(xp);
             if (retval) {
@@ -108,7 +106,6 @@ int get_output_file_infos(RESULT const& result, vector<OUTPUT_FILE_INFO>& fis) {
     XML_PARSER xp(&mf);
     fis.clear();
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("file_ref")) {
             OUTPUT_FILE_INFO fi;
             int retval =  fi.parse(xp);
@@ -182,7 +179,6 @@ struct FILE_REF {
         strcpy(file_name, "");
         strcpy(open_name, "");
         while (!xp.get_tag()) {
-            if (!xp.is_tag) continue;
             if (xp.match_tag("/file_ref")) {
                 return 0;
             }
@@ -209,7 +205,6 @@ int get_logical_name(RESULT& result, const string& path, string& name) {
     safe_strcpy(phys_name, p+1);
 
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("result")) continue;
         if (xp.match_tag("file_ref")) {
             FILE_REF fr;

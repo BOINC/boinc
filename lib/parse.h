@@ -100,8 +100,11 @@ struct XML_PARSER {
     }
 
     inline bool get_tag(char* ab=0, int al=0) {
-        if (get(parsed_tag, sizeof(parsed_tag), is_tag, ab, al)) {
-            return true;
+        while (1) {
+            if (get(parsed_tag, sizeof(parsed_tag), is_tag, ab, al)) {
+                return true;
+            }
+            if (is_tag) break;
         }
         if (strlen(parsed_tag) > TAG_BUF_LEN-10) {
             parsed_tag[TAG_BUF_LEN-10] = 0;

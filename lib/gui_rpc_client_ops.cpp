@@ -124,7 +124,6 @@ int DAILY_XFER::parse(XML_PARSER& xp) {
 
 int DAILY_XFER_HISTORY::parse(XML_PARSER& xp) {
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("dx")) {
             DAILY_XFER dx;
             int retval = dx.parse(xp);
@@ -138,7 +137,6 @@ int DAILY_XFER_HISTORY::parse(XML_PARSER& xp) {
 
 int GUI_URL::parse(XML_PARSER& xp) {
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("/gui_url")) return 0;
         if (xp.match_tag("/gui_urls")) break;
         if (xp.parse_string("name", name)) continue;
@@ -2650,7 +2648,6 @@ static int parse_notices(XML_PARSER& xp, NOTICES& notices) {
     int retval;
 
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("notice")) {
             NOTICE* np = new NOTICE();
             retval = np->parse(xp);

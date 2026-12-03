@@ -47,9 +47,6 @@ void LOG_FLAGS::init() {
 int LOG_FLAGS::parse(XML_PARSER& xp) {
     init();
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            continue;
-        }
         if (xp.match_tag("/log_flags")) return 0;
         if (xp.parse_bool("file_xfer", file_xfer)) continue;
         if (xp.parse_bool("sched_ops", sched_ops)) continue;
@@ -281,7 +278,6 @@ int EXCLUDE_GPU::parse(XML_PARSER& xp) {
     appname = "";
     device_num = -1;
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("/exclude_gpu")) {
             if (!found_url) return ERR_XML_PARSE;
             if (device_num >= MAX_COPROC_INSTANCES) {
@@ -323,9 +319,6 @@ int CC_CONFIG::parse_options(XML_PARSER& xp) {
     ignore_tty.clear();
 
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            continue;
-        }
         if (xp.match_tag("/options")) {
             return 0;
         }
@@ -476,9 +469,6 @@ int CC_CONFIG::parse_options(XML_PARSER& xp) {
 
 int CC_CONFIG::parse(XML_PARSER& xp, LOG_FLAGS& log_flags) {
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            continue;
-        }
         if (xp.match_tag("/cc_config")) return 0;
         if (xp.match_tag("log_flags")) {
             log_flags.parse(xp);
@@ -823,11 +813,6 @@ int APP_VERSION_CONFIG::parse(
     *this = init;
 
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            snprintf(buf, sizeof(buf), "unexpected text '%.128s' in app_config.xml", xp.parsed_tag);
-            mv.push_back(string(buf));
-            return ERR_XML_PARSE;
-        }
         if (xp.match_tag("/app_version")) return 0;
         if (xp.parse_str("app_name", app_name, 256)) continue;
         if (xp.parse_str("plan_class", plan_class, 256)) continue;
@@ -849,11 +834,6 @@ int APP_CONFIGS::parse(XML_PARSER& xp, MSG_VEC& mv, LOG_FLAGS& log_flags) {
     int n;
     clear();
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            snprintf(buf, sizeof(buf), "unexpected text '%.128s' in app_config.xml", xp.parsed_tag);
-            mv.push_back(string(buf));
-            return ERR_XML_PARSE;
-        }
         if (xp.match_tag("/app_config")) return 0;
         if (xp.match_tag("app")) {
             APP_CONFIG ac;

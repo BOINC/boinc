@@ -48,13 +48,6 @@ int SCHED_CONFIG::parse_aux(FILE* f) {
     mf.init_file(f);
     if (!xp.parse_start("config")) return ERR_XML_PARSE;
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            boinc::fprintf(stderr,
-                "SCHED_CONFIG::parse(): unexpected text %s\n",
-                xp.parsed_tag
-            );
-            continue;
-        }
         if (xp.match_tag("/config")) {
             return 0;
         }
@@ -99,13 +92,6 @@ int SCHED_CONFIG::parse(FILE* f) {
     if (!xp.parse_start("boinc")) return ERR_XML_PARSE;
     if (!xp.parse_start("config")) return ERR_XML_PARSE;
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            boinc::fprintf(stderr,
-                "SCHED_CONFIG::parse(): unexpected text %s\n",
-                xp.parsed_tag
-            );
-            continue;
-        }
         if (xp.match_tag("/config")) {
             if (batch_accel && size_classes) {
                 boinc::fprintf(stderr,
