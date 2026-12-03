@@ -259,8 +259,6 @@ function show_host($host, $user, $ipprivate) {
 // the following is used for list of top hosts
 //
 function top_host_table_start($sort_by) {
-    global $host_sites;
-    shuffle($host_sites);
     start_table('table-striped');
     $x = array(
         tra("Info"),
