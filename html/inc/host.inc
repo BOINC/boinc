@@ -64,9 +64,8 @@ function location_form($host) {
 }
 
 function cross_project_links($host) {
-    global $host_sites;
     $x = "";
-    foreach ($host_sites as $h) {
+    foreach (get_host_sites() as $h) {
         $url = $h[0];
         $name = $h[1];
         $img = $h[2];
@@ -260,8 +259,6 @@ function show_host($host, $user, $ipprivate) {
 // the following is used for list of top hosts
 //
 function top_host_table_start($sort_by) {
-    global $host_sites;
-    shuffle($host_sites);
     start_table('table-striped');
     $x = array(
         tra("Info"),

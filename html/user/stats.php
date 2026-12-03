@@ -24,10 +24,8 @@ check_get_args(array());
 
 $credit_by_app = project_config_bool("credit_by_app");
 
-start_table();
+echo tra("Leader boards for %1",PROJECT);
 echo "
-    <tr><td>"
-    . tra("Leader boards for %1",PROJECT).":
     <ul>
     <li><a href=\"top_users.php\">" . tra("Participants")."</a>
 ";
@@ -49,18 +47,14 @@ echo "
 <li><a href=\"host_stats.php?boinc_version=1\">" . tra("BOINC versions")."</a>
 </ul>
 
-<p>".
-tra("More detailed statistics for %1 and other BOINC-based projects are available at several web sites:", PROJECT);
-shuffle($stats_sites);
-site_list($stats_sites);
-echo tra("You can also get your current statistics in the form of a \"signature image\":");
-shuffle($sig_sites);
-site_list($sig_sites);
-echo tra("Additionally you can get your individual statistics summed across all BOINC projects from several sites; see your %1 home page %2.",
-    sprintf('<a href="%s">', HOME_PAGE), "</a>"
+<p>";
+
+echo tra(
+    "%1 Other web sites %2 have credit data for %3 and other BOINC projects.",
+    '<a href=https://github.com/BOINC/boinc/wiki/Web-Resources>',
+    '</a>',
+    PROJECT
 );
 
-echo "</td></tr>";
-end_table();
 page_tail();
 ?>

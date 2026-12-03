@@ -144,8 +144,6 @@ exclude_files = [
     os.path.join(directory, "client", "boinc"),
     os.path.join(directory, "client", "switcher"),
     os.path.join(directory, "clientscr", "progress", "simt"),
-    os.path.join(directory, "html", "inc", "GeoIP.dat"),
-    os.path.join(directory, "html", "inc", "geoip.inc"),
     os.path.join(directory, "html", "inc", "htmLawed.php"),
     os.path.join(directory, "html", "inc", "recaptcha_loader.php"),
     os.path.join(directory, "samples", "vboxwrapper", "x86_64", "vboxwrapper"),

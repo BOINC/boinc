@@ -63,7 +63,6 @@ static void project_feed_list_file_name(PROJ_AM* p, char* buf, int len) {
 int parse_rss_feed_descs(XML_PARSER& xp, vector<RSS_FEED>& feeds) {
     int retval;
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("/rss_feeds")) return 0;
         if (xp.match_tag("rss_feed")) {
             RSS_FEED rf;
@@ -217,7 +216,6 @@ int NOTICE::parse_rss(XML_PARSER& xp) {
 
     clear();
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("/item")) return 0;
         if (xp.parse_str("title", title, sizeof(title))) continue;
         if (xp.parse_str("link", link, sizeof(link))) continue;
@@ -466,7 +464,6 @@ int NOTICES::read_archive_file(const char* path, RSS_FEED* rfp) {
     fin.init_file(f);
     XML_PARSER xp(&fin);
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("/notices")) {
             fclose(f);
             return 0;
@@ -641,7 +638,6 @@ int RSS_FEED::parse_desc(XML_PARSER& xp) {
     poll_interval = 0;
     next_poll_time = 0;
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("/rss_feed")) {
             if (!poll_interval || !strlen(url)) {
                 if (log_flags.notice_debug) {
@@ -696,7 +692,6 @@ int RSS_FEED::parse_items(XML_PARSER& xp, int& nitems) {
     notices.clear_keep();
 
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("/rss")) {
             if (log_flags.notice_debug) {
                 msg_printf(0, MSG_INFO,

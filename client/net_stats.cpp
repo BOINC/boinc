@@ -347,7 +347,6 @@ void DAILY_XFER_HISTORY::init() {
         return;
     }
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("dx")) {
             DAILY_XFER dx;
             int retval = dx.parse(xp);

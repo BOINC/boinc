@@ -61,9 +61,6 @@ int PROJECT_LIST::read_file() {
         return ERR_XML_PARSE;
     }
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            continue;
-        }
         if (xp.match_tag("/projects")) {
             fclose(f);
             return 0;

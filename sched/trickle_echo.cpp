@@ -26,12 +26,17 @@
 // host.lookup_id(mfh.hostid);
 // user.lookup_id(host.userid);
 
+#include <ctime>
+#include <string>
+#include <fmt/format.h>
+
+using std::string;
+using fmt::format;
+
 #include "error_numbers.h"
 #include "str_replace.h"
 
 #include "trickle_handler.h"
-
-#include <ctime>
 
 int handle_trickle_init(int, char**) {
     return 0;
@@ -50,15 +55,20 @@ int handle_trickle(MSG_FROM_HOST& mfh) {
     mth.hostid = mfh.hostid;
     safe_strcpy(mth.variety, mfh.variety);
     mth.handled = false;
-    sprintf(mth.xml,
+    string buf = format(
         "<trickle_down>\n"
-        "%s"
+        "{}"
         "</trickle_down>\n",
         mfh.xml
     );
+    int n = snprintf(mth.xml, sizeof(mth.xml), "%s", buf.c_str());
+    if ((size_t)n >= sizeof(mth.xml)) {
+        fprintf(stderr, "too long: %s\n", buf.c_str());
+        return ERR_BUFFER_OVERFLOW;
+    }
     retval = mth.insert();
     if (retval) {
-        printf("insert failed: %s\n", boincerror(retval));
+        fprintf(stderr, "insert failed: %s\n", boincerror(retval));
     }
     return 0;
 }

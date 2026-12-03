@@ -337,15 +337,6 @@ int CC_CONFIG::parse_options_client(XML_PARSER& xp) {
     ignore_tty.clear();
 
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            msg_printf_notice(NULL, false,
-                "https://boinc.berkeley.edu/manager_links.php?target=notice&controlid=config",
-                "%s: %s",
-                _("Unexpected text in cc_config.xml"),
-                xp.parsed_tag
-            );
-            continue;
-        }
         if (xp.match_tag("/options")) {
             return 0;
         }
@@ -531,15 +522,6 @@ int CC_CONFIG::parse_client(FILE* f) {
         return ERR_XML_PARSE;
     }
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            msg_printf_notice(NULL, false,
-                "https://boinc.berkeley.edu/manager_links.php?target=notice&controlid=config",
-                "%s: %s",
-                _("Unexpected text in cc_config.xml"),
-                xp.parsed_tag
-            );
-            continue;
-        }
         if (xp.match_tag("/cc_config")) {
             notices.remove_notices(NULL, REMOVE_CONFIG_MSG);
             return 0;

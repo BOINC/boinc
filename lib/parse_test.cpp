@@ -26,16 +26,13 @@ void parse(FILE* f) {
     strcpy(foo, "xxx");
     while (!xp.get_tag()) {
         printf("get_tag(): is_tag %d text %s\n", xp.is_tag, xp.parsed_tag);
-        if (!xp.is_tag) {
-            printf("unexpected text: %s\n", xp.parsed_tag);
-            continue;
-        }
         if (xp.match_tag("/blah")) {
             printf("success\n");
             return;
         } else if (xp.parse_str("str", name, 64)) {
+            printf("got str: [%s]\n", name);
         //} else if (xp.parse_string("str", s)) {
-            printf("got str: [%s]\n", s.c_str());
+        //    printf("got str: [%s]\n", s.c_str());
         } else if (xp.parse_int("int", val)) {
             printf("got int: %d\n", val);
         } else if (xp.parse_double("double", x)) {

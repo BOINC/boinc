@@ -29,6 +29,10 @@
 #include <stdlib.h>
 #include <sys/time.h>
 #include <unistd.h>
+#include <fmt/format.h>
+
+using std::string;
+using fmt::format;
 
 #include "error_numbers.h"
 #include "parse.h"
@@ -542,15 +546,13 @@ static int insert_after(char* buffer, const char* after, const char* text) {
 // in preparation for sending it to a client
 //
 static int insert_wu_tags(WORKUNIT& wu, APP& app) {
-    char buf[BLOB_SIZE];
-
-    sprintf(buf,
-        "    <rsc_fpops_est>%f</rsc_fpops_est>\n"
-        "    <rsc_fpops_bound>%f</rsc_fpops_bound>\n"
-        "    <rsc_memory_bound>%f</rsc_memory_bound>\n"
-        "    <rsc_disk_bound>%f</rsc_disk_bound>\n"
-        "    <name>%s</name>\n"
-        "    <app_name>%s</app_name>\n",
+    string xml = format(
+        "    <rsc_fpops_est>{}</rsc_fpops_est>\n"
+        "    <rsc_fpops_bound>{}</rsc_fpops_bound>\n"
+        "    <rsc_memory_bound>{}</rsc_memory_bound>\n"
+        "    <rsc_disk_bound>{}</rsc_disk_bound>\n"
+        "    <name>{}</name>\n"
+        "    <app_name>{}</app_name>\n",
         wu.rsc_fpops_est,
         wu.rsc_fpops_bound,
         wu.rsc_memory_bound,
@@ -559,55 +561,50 @@ static int insert_wu_tags(WORKUNIT& wu, APP& app) {
         app.name
     );
     if (!empty(wu.keywords)) {
-        char buf2[1024];
-        sprintf(buf2,
-            "    <job_keyword_ids>%s</job_keyword_ids>\n",
+        xml += format(
+            "    <job_keyword_ids>{}</job_keyword_ids>\n",
             wu.keywords
         );
-        strcat(buf, buf2);
         if (config.debug_keyword) {
             log_messages.printf(MSG_NORMAL,
                 "[keyword] keywords: %s\n", wu.keywords
             );
         }
     }
-    return insert_after(wu.xml_doc, "<workunit>\n", buf);
+    return insert_after(wu.xml_doc, "<workunit>\n", xml.c_str());
 }
 
 // add host usage into to WU's xml_doc (for BUDA jobs)
 //
 static int add_usage_to_wu(WORKUNIT &wu, HOST_USAGE &hu) {
-    char buf[2048], buf2[2048];
-    snprintf(buf, sizeof(buf),
-        "   <avg_ncpus>%f</avg_ncpus>\n"
-        "   <flops>%f</flops>\n",
+    string xml = format(
+        "   <avg_ncpus>{}</avg_ncpus>\n"
+        "   <flops>{}</flops>\n",
         hu.avg_ncpus,
         hu.projected_flops
     );
     if (hu.proc_type != PROC_TYPE_CPU) {
-        snprintf(buf2, sizeof(buf2),
+        xml += format(
             "   <coproc>\n"
-            "        <type>%s</type>\n"
-            "        <count>%f</count>\n"
+            "        <type>{}</type>\n"
+            "        <count>{}</count>\n"
             "    </coproc>\n",
             proc_type_name_xml(hu.proc_type),
             hu.gpu_usage
         );
-        strcat(buf, buf2);
     }
     if (strlen(hu.cmdline)) {
-        snprintf(buf2, sizeof(buf2),
-            "   <cmdline>%s</cmdline>\n",
+        xml += format(
+            "   <cmdline>{}</cmdline>\n",
             hu.cmdline
         );
-        strcat(buf, buf2);
     }
 
     char *p = wu.xml_doc;
-    if (strlen(p) + strlen(buf) + 10 > sizeof(wu.xml_doc)) {
+    if (strlen(p) + xml.length() + 10 > sizeof(wu.xml_doc)) {
         log_messages.printf(MSG_CRITICAL,
             "add_usage_to_wu(): field too small: %ld %ld %ld\n",
-            strlen(p), strlen(buf), sizeof(wu.xml_doc)
+            strlen(p), xml.length(), sizeof(wu.xml_doc)
         );
         return -1;
     }
@@ -616,7 +613,7 @@ static int add_usage_to_wu(WORKUNIT &wu, HOST_USAGE &hu) {
         log_messages.printf(MSG_CRITICAL, "add_usage_to_wu(): no end tag\n");
         return -1;
     }
-    strcpy(p, buf);
+    strcpy(p, xml.c_str());
     strcat(p, "</workunit>");
     return 0;
 }
@@ -698,22 +695,23 @@ static int add_wu_to_reply(
 // add <name> tags to result's xml_doc_in
 //
 static int insert_name_tags(RESULT& result, WORKUNIT const& wu) {
-    char buf[256];
     int retval;
 
-    sprintf(buf, "<name>%s</name>\n", result.name);
-    retval = insert_after(result.xml_doc_in, "<result>\n", buf);
+    string xml = format("<name>{}</name>\n", result.name);
+    retval = insert_after(result.xml_doc_in, "<result>\n", xml.c_str());
     if (retval) return retval;
-    sprintf(buf, "<wu_name>%s</wu_name>\n", wu.name);
-    retval = insert_after(result.xml_doc_in, "<result>\n", buf);
+    xml = format("<wu_name>{}</wu_name>\n", wu.name);
+    retval = insert_after(result.xml_doc_in, "<result>\n", xml.c_str());
     if (retval) return retval;
     return 0;
 }
 
 static int insert_deadline_tag(RESULT& result) {
-    char buf[256];
-    sprintf(buf, "<report_deadline>%d</report_deadline>\n", result.report_deadline);
-    int retval = insert_after(result.xml_doc_in, "<result>\n", buf);
+    string xml = format(
+        "<report_deadline>{}</report_deadline>\n",
+        result.report_deadline
+    );
+    int retval = insert_after(result.xml_doc_in, "<result>\n", xml.c_str());
     if (retval) return retval;
     return 0;
 }
@@ -732,36 +730,35 @@ static int insert_deadline_tag(RESULT& result) {
 //
 int update_wu_on_send(WORKUNIT& wu, time_t x, APP& app, BEST_APP_VERSION& bav) {
     DB_WORKUNIT dbwu;
-    char buf[256], buf2[256], where_clause[256];
+    string where_clause;
     int retval;
 
     dbwu.id = wu.id;
 
     // SQL note: can't use min() here
     //
-    sprintf(buf,
-        "transition_time=if(transition_time<%d, transition_time, %d), n_sent=n_sent+1",
+    string clause = format(
+        "transition_time=if(transition_time<{}, transition_time, {}), n_sent=n_sent+1",
         (int)x, (int)x
     );
-    strcpy(where_clause, "");
     if (app.homogeneous_app_version) {
-        sprintf(buf2, ", app_version_id=%lu", bav.avp->id);
-        strcat(buf, buf2);
-        sprintf(where_clause,
-            "(app_version_id=0 or app_version_id=%lu)", bav.avp->id
+        clause += format(", app_version_id={}", bav.avp->id);
+        where_clause = format(
+            "(app_version_id=0 or app_version_id={})", bav.avp->id
         );
     }
     if (app_hr_type(app)) {
         int host_hr_class = hr_class(g_request->host, app_hr_type(app));
-        sprintf(buf2, ", hr_class=%d", host_hr_class);
-        strcat(buf, buf2);
-        if (strlen(where_clause)) {
-            strcat(where_clause, " and ");
+        clause += format(", hr_class={}", host_hr_class);
+        if (!where_clause.empty()) {
+            where_clause += " and ";
         }
-        sprintf(buf2, "(hr_class=0 or hr_class=%d)", host_hr_class);
-        strcat(where_clause, buf2);
+        where_clause += format("(hr_class=0 or hr_class={})", host_hr_class);
     }
-    retval = dbwu.update_field(buf, strlen(where_clause)?where_clause:NULL);
+    retval = dbwu.update_field(
+        clause.c_str(),
+        where_clause.empty()?NULL:where_clause.c_str()
+    );
     if (retval) {
         log_messages.printf(MSG_NORMAL,
             "[WU%ld] update failed update_wu_on_send(): %d\n",
@@ -905,21 +902,20 @@ bool work_needed(bool locality_sched) {
 
 #if 0
     if (config.debug_send) {
-        char buf[256], buf2[256];
-        strcpy(buf, "");
+        string buf;
         for (int i=0; i<NPROC_TYPES; i++) {
-            sprintf(buf2, " %s (%.2f, %.2f)",
+            buf += format(
+                " {} ({:.2f}, {:.2f})",
                 proc_type_name(i),
                 g_wreq->req_secs[i],
                 g_wreq->req_instances[i]
             );
-            strcat(buf, buf2);
         }
         log_messages.printf(MSG_NORMAL,
             "[send] work_needed: spec req %d sec to fill %.2f; %s\n",
             g_wreq->rsc_spec_request,
             g_wreq->seconds_to_fill,
-            buf
+            buf.c_str()
         );
     }
 #endif
@@ -958,11 +954,17 @@ int add_result_to_reply(
     BUDA_VARIANT *bvp,
     bool locality_scheduling
 ) {
+    (void) locality_scheduling;
+
     int retval;
     bool resent_result = false;
     APP* app = ssp->lookup_app(wu.appid);
-
-    (void) locality_scheduling;
+    if (!app) {
+        log_messages.printf(MSG_CRITICAL,
+            "[WU#%lu] add_result_to_reply(): app not found\n", wu.id
+        );
+        return ERR_NULL;
+    }
 
     result.hostid = g_reply->host.id;
     result.userid = g_reply->user.id;
@@ -995,11 +997,9 @@ int add_result_to_reply(
     // If the WU is part of a batch, update batch.n_in_progress
     //
     if (wu.batch > 0 && wu.n_sent == 0) {
-        char buf[256];
         DB_BATCH batch;
         batch.id = wu.batch;
-        sprintf(buf, "n_in_progress=n_in_progress+1");
-        retval = batch.update_field(buf);
+        retval = batch.update_field("n_in_progress=n_in_progress+1");
         if (retval) {
             log_messages.printf(MSG_CRITICAL,
                 "[BATCH%d] add_result_to_reply(): batch update failed: %d\n",
@@ -1155,16 +1155,15 @@ int add_result_to_reply(
     //
     if (mark_jobs_done) {
         DB_WORKUNIT dbwu;
-        char buf[256];
-        sprintf(buf,
-            "server_state=%d outcome=%d",
+        string buf = format(
+            "server_state={} outcome={}",
             RESULT_SERVER_STATE_OVER, RESULT_OUTCOME_SUCCESS
         );
-        result.update_field(buf);
+        result.update_field(buf.c_str());
 
         dbwu.id = wu.id;
-        sprintf(buf, "transition_time=%ld", time(0));
-        dbwu.update_field(buf);
+        buf = format("transition_time={}", time(0));
+        dbwu.update_field(buf.c_str());
 
     }
 
@@ -1180,9 +1179,8 @@ int add_result_to_reply(
             }
         } else {
             DB_WORKUNIT dbwu;
-            char buf[256];
-            sprintf(buf,
-                "target_nresults=%d, min_quorum=%d, transition_time=%ld",
+            string buf = format(
+                "target_nresults={}, min_quorum={}, transition_time={}",
                 app->target_nresults, app->target_nresults, time(0)
             );
             dbwu.id = wu.id;
@@ -1191,7 +1189,7 @@ int add_result_to_reply(
                     "[send] [WU#%lu] sending to untrusted host, replicating\n", wu.id
                 );
             }
-            retval = dbwu.update_field(buf);
+            retval = dbwu.update_field(buf.c_str());
             if (retval) {
                 log_messages.printf(MSG_CRITICAL,
                     "WU update failed: %s", boincerror(retval)
@@ -1218,31 +1216,31 @@ int add_result_to_reply(
 static void send_gpu_property_messages(
     GPU_REQUIREMENTS& req, double ram, int version, const char* rsc_name
 ) {
-    char buf[256];
+    string msg;
     if (ram < req.min_ram) {
-        sprintf(buf,
-            "A minimum of %d MB (preferably %d MB) of video RAM is needed to process tasks using your computer's %s",
+        msg = format(
+            "A minimum of {} MB (preferably {} MB) of video RAM is needed to process tasks using your computer's {}",
             (int) (req.min_ram/MEGA),
             (int) (req.opt_ram/MEGA),
             rsc_name
         );
-        g_reply->insert_message(buf, "low");
+        g_reply->insert_message(msg.c_str(), "low");
     } else {
         if (version) {
             if (version < req.min_driver_version) {
-                sprintf(buf,
-                    "%s: %s",
+                msg = format(
+                    "{}: {}",
                     rsc_name,
                     _("Upgrade to the latest driver to process tasks using your computer's GPU")
                 );
-                g_reply->insert_message(buf, "notice");
+                g_reply->insert_message(msg.c_str(), "notice");
             } else if (version < req.opt_driver_version) {
-                sprintf(buf,
-                    "%s: %s",
+                msg = format(
+                    "{}: {}",
                     rsc_name,
                     _("Upgrade to the latest driver to use all of this project's GPU applications")
                 );
-                g_reply->insert_message(buf, "low");
+                g_reply->insert_message(msg.c_str(), "low");
             }
         }
     }
@@ -1281,22 +1279,20 @@ void send_gpu_messages() {
         && have_gpu_apps
         && !usable_gpu
     ) {
-        char buf[256];
-        strcpy(buf, "");
+        string buf;
         for (int i=1; i<NPROC_TYPES; i++) {
             if (ssp->have_apps_for_proc_type[i]) {
-                if (strlen(buf)) {
-                    strcat(buf, " or ");
+                if (!buf.empty()) {
+                    buf += " or ";
                 }
-                strcat(buf, proc_type_name(i));
+                buf += proc_type_name(i);
             }
         }
-        char msg[1024];
-        sprintf(msg,
-            _("An %s GPU is required to run tasks for this project"),
+        string msg = format(
+            _("An {} GPU is required to run tasks for this project"),
             buf
         );
-        g_reply->insert_message(msg, "notice");
+        g_reply->insert_message(msg.c_str(), "notice");
     }
 
     if (g_request->coprocs.nvidia.count && ssp->have_apps_for_proc_type[PROC_TYPE_NVIDIA_GPU]) {
@@ -1333,8 +1329,6 @@ void send_gpu_messages() {
 // recommendations for GPU driver upgrades, etc.
 //
 static void send_user_messages() {
-    char buf[512];
-
     // GPU messages aren't relevant if anonymous platform
     //
     if (!g_wreq->anonymous_platform) {
@@ -1364,12 +1358,11 @@ static void send_user_messages() {
                     // don't write message if the app is deprecated
                     //
                     if (app) {
-                        char explanation[256];
-                        sprintf(explanation,
-                            "No tasks are available for %s",
+                        string x = format(
+                            "No tasks are available for {}",
                             find_user_friendly_name(ai.appid)
                         );
-                        g_reply->insert_message( explanation, "low");
+                        g_reply->insert_message(x.c_str(), "low");
                     }
                 }
             }
@@ -1402,10 +1395,11 @@ static void send_user_messages() {
                 APP* app = ssp->lookup_app(ai.appid);
                 // don't write message if the app is deprecated
                 if (app != NULL) {
-                    sprintf(buf, "No tasks are available for %s",
+                    string x = format(
+                        "No tasks are available for {}",
                         find_user_friendly_name(ai.appid)
                     );
-                    g_reply->insert_message(buf, "low");
+                    g_reply->insert_message(x.c_str(), "low");
                 }
             }
         }
@@ -1421,18 +1415,19 @@ static void send_user_messages() {
             );
         }
         if (g_wreq->speed.insufficient) {
+            string msg;
             if (g_request->core_client_version>41900) {
-                sprintf(buf,
-                    "Tasks won't finish in time: BOINC runs %.1f%% of the time; computation is enabled %.1f%% of that",
+                msg = format(
+                    "Tasks won't finish in time: BOINC runs {:.1f}% of the time; computation is enabled {:.1f}% of that",
                     100*g_reply->host.on_frac, 100*g_reply->host.active_frac
                 );
             } else {
-                sprintf(buf,
-                    "Tasks won't finish in time: Computer available %.1f%% of the time",
+                msg = format(
+                    "Tasks won't finish in time: Computer available {:.1f}% of the time",
                     100*g_reply->host.on_frac
                 );
             }
-            g_reply->insert_message(buf, "low");
+            g_reply->insert_message(msg.c_str(), "low");
         }
         if (g_wreq->hr_reject_temp) {
             g_reply->insert_message(
@@ -1458,19 +1453,20 @@ static void send_user_messages() {
         }
         for (int i=0; i<NPROC_TYPES; i++) {
             if (g_wreq->project_prefs.dont_use_proc_type[i] && ssp->have_apps_for_proc_type[i]) {
-                sprintf(buf,
-                    _("Tasks for %s are available, but your preferences are set to not accept them"),
+                string msg = format(
+                    _("Tasks for {} are available, but your preferences are set to not accept them"),
                     proc_type_name(i)
                 );
-                g_reply->insert_message(buf, "low");
+                g_reply->insert_message(msg.c_str(), "low");
             }
         }
         DB_HOST_APP_VERSION* havp = quota_exceeded_version();
         if (havp) {
-            sprintf(buf, "This computer has finished a daily quota of %d tasks",
+            string msg = format(
+                "This computer has finished a daily quota of {} tasks",
                 havp->max_jobs_per_day
             );
-            g_reply->insert_message(buf, "low");
+            g_reply->insert_message(msg.c_str(), "low");
             if (config.debug_quota) {
                 log_messages.printf(MSG_NORMAL,
                     "[quota] Daily quota %d exceeded for app version %lu\n",
@@ -1480,8 +1476,10 @@ static void send_user_messages() {
             g_reply->set_delay(DELAY_NO_WORK_CACHE);
         }
         if (g_wreq->max_jobs_exceeded()) {
-            sprintf(buf, "This computer has reached a limit on tasks in progress");
-            g_reply->insert_message(buf, "low");
+            g_reply->insert_message(
+                "This computer has reached a limit on tasks in progress",
+                "low"
+            );
             g_reply->set_delay(DELAY_NO_WORK_CACHE);
         }
     }
@@ -1624,11 +1622,10 @@ void send_work_setup() {
                 "[send] Anonymous platform app versions:\n"
             );
             for (const CLIENT_APP_VERSION& cav: g_request->client_app_versions) {
-                char buf[256];
-                strcpy(buf, "");
+                string buf;
                 int pt = cav.host_usage.proc_type;
                 if (pt) {
-                    sprintf(buf, " %.2f %s GPU",
+                    buf = format(" {:.2f} {} GPU",
                         cav.host_usage.gpu_usage,
                         proc_type_name(pt)
                     );
@@ -1639,7 +1636,7 @@ void send_work_setup() {
                     cav.app_name,
                     cav.version_num,
                     cav.host_usage.avg_ncpus,
-                    buf,
+                    buf.c_str(),
                     cav.host_usage.projected_flops/1e9
                 );
             }
