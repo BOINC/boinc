@@ -64,9 +64,8 @@ function location_form($host) {
 }
 
 function cross_project_links($host) {
-    global $host_sites;
     $x = "";
-    foreach ($host_sites as $h) {
+    foreach (get_host_sites() as $h) {
         $url = $h[0];
         $name = $h[1];
         $img = $h[2];
