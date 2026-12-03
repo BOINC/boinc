@@ -30,7 +30,12 @@ if [ ! -z "$1" ]; then
     TRIPLET="$1"
 fi
 
-echo TRIPLET=$TRIPLET
+MANIFEST="linux"
+if [ ! -z "$2" ]; then
+    MANIFEST="$2"
+fi
+
+echo TRIPLET=$TRIPLET MANIFEST=$MANIFEST
 
 . $PWD/3rdParty/vcpkg_ports/vcpkg_link.sh
 BUILD_DIR="$PWD/3rdParty/linux"
@@ -44,4 +49,4 @@ fi
 
 git -C $VCPKG_ROOT pull
 $VCPKG_ROOT/bootstrap-vcpkg.sh
-$VCPKG_ROOT/vcpkg install --x-manifest-root=3rdParty/vcpkg_ports/configs/apps/linux/ --x-install-root=$VCPKG_ROOT/installed/ --overlay-ports=$VCPKG_PORTS/ports --overlay-triplets=$VCPKG_PORTS/triplets/ci --triplet=$TRIPLET --clean-after-build
+$VCPKG_ROOT/vcpkg install --x-manifest-root=3rdParty/vcpkg_ports/configs/apps/$MANIFEST/ --x-install-root=$VCPKG_ROOT/installed/ --overlay-ports=$VCPKG_PORTS/ports --overlay-triplets=$VCPKG_PORTS/triplets/ci --triplet=$TRIPLET --clean-after-build
