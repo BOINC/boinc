@@ -120,7 +120,8 @@ download_and_build() {
         if [ "x${PRODUCTNAME}" != "x" ]; then
             missing=0
             for arch in "${ARCHS}"; do
-              if ! lipo "${PREFIX}/lib/${PRODUCTNAME}" -verify_arch "$arch"; then
+                lipo "${PREFIX}/lib/${PRODUCTNAME}" -verify_arch "$arch"
+                if [ $? -ne 0 ]; then
                 missing=1
                 echo "Missing architecture: $arch"
               fi
