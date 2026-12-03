@@ -196,8 +196,6 @@ fi
 
 make 1>$stdout_target
 if [ $? -ne 0 ]; then return 1; fi
-make install 1>$stdout_target
-if [ $? -ne 0 ]; then return 1; fi
 
 # Installing is perhaps redundant (at least for local [non-CI]
 # builds) because the library is available at fmt-x.y.z/libfmt.a

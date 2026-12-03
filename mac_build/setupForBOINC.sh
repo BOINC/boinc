@@ -42,7 +42,7 @@
 # Updated 6/25/23 to download inflate libraries if needed
 # Updated 9/25/25 for libzip-1.11.4
 # Updated 10/11/26 for nlohmann-json 3.12.0
-## Updated 12/3/26 for libfmt-12.2.0
+## Updated 12/3/26 for libfmt-12.2.1
 
 # Download these nine packages and place them in a common parent directory
 # with the BOINC source tree.
@@ -107,7 +107,7 @@ do
             echo `pwd`"/""${fileName}"" already present"
         else
             echo "Downloading ""${fileName}"" to "`pwd`"/"
-            curl -L -o ${fileName} "${URLString}"
+            curl -L -o "${fileName}" "${URLString}"
             echo
         fi
             echo "Expanding ""${fileName}"" to ""${dirName}" in `pwd`"/"
