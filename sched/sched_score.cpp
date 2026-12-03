@@ -247,6 +247,8 @@ void send_work_score_type(int rt) {
             log_messages.printf(MSG_CRITICAL,
                 "[WU#%lu] app %lu not found\n", wu.id, wu.appid
             );
+            // limit the rate of above message
+            wu_result.state = WR_STATE_EMPTY;
             continue;
         }
         if (job.app->non_cpu_intensive) {
