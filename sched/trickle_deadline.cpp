@@ -32,6 +32,12 @@
 // --extension_timeframe X  extend only if deadline is within the next X seconds
 //
 
+#include <string>
+#include <fmt/format.h>
+
+using std::string;
+using fmt::format;
+
 #include "util.h"
 #include "sched_msgs.h"
 #include "trickle_handler.h"
@@ -71,7 +77,6 @@ int handle_trickle_init(int argc, char** argv) {
 
 int handle_trickle(MSG_FROM_HOST& mfh) {
     char task_name[256];
-    char buf[256];
     int cpu_time = 0; // not needed but parsed to limit unexpected tag warnings
 
     //printf("got trickle-up \n%s\n\n", mfh.xml);
@@ -98,8 +103,10 @@ int handle_trickle(MSG_FROM_HOST& mfh) {
     }
 
     DB_RESULT task;
-    sprintf(buf, " where name='%s' and hostid=%lu", task_name, mfh.hostid);
-    int retval = task.lookup(buf);
+    string clause = format(
+        " where name='{}' and hostid={}", task_name, mfh.hostid
+    );
+    int retval = task.lookup(clause.c_str());
     if (retval) {
         log_messages.printf(MSG_CRITICAL,
             "[HOST#%lu] error while looking for result_name: %s\n",
