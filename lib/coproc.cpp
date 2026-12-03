@@ -141,6 +141,7 @@ int COPROC::parse(XML_PARSER& xp) {
         }
         if (xp.match_tag("coproc_opencl")) {
             opencl_prop.parse(xp, "/coproc_opencl");
+            have_opencl = true;
             continue;
         }
         if (xp.parse_str("type", type, sizeof(type))) continue;
