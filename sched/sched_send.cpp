@@ -961,6 +961,12 @@ int add_result_to_reply(
     int retval;
     bool resent_result = false;
     APP* app = ssp->lookup_app(wu.appid);
+    if (!app) {
+        log_messages.printf(MSG_CRITICAL,
+            "[WU#%lu] app %lu not found\n", wu.id, wu.appid
+        );
+        return ERR_NULL;
+    }
 
     (void) locality_scheduling;
 
