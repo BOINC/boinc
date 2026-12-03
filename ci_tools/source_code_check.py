@@ -2,7 +2,7 @@
 
 # This file is part of BOINC.
 # https://boinc.berkeley.edu
-# Copyright (C) 2025 University of California
+# Copyright (C) 2026 University of California
 #
 # BOINC is free software; you can redistribute it and/or modify it
 # under the terms of the GNU Lesser General Public License
@@ -81,7 +81,6 @@ exclude_files = [
     os.path.join(directory, "client", "switcher"),
     os.path.join(directory, "clientgui", "BOINCBaseView.cpp"),
     os.path.join(directory, "clientscr", "progress", "simt"),
-    os.path.join(directory, "html", "inc", "GeoIP.dat"),
     os.path.join(directory, "mac_installer", "BOINC.pmproj"),
     os.path.join(directory, "mac_build", "boinc.xcodeproj", "project.pbxproj"),
     os.path.join(directory, "stage", "usr", "local", "bin", "boinc_client"),
