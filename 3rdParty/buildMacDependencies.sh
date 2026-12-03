@@ -119,7 +119,7 @@ download_and_build() {
         # skip binary check for header-only libraries (e.g. nlohmann-json) which don't have a PRODUCTNAME
         if [ "x${PRODUCTNAME}" != "x" ]; then
             missing=0
-            for arch in "${ARCHS}"; do
+            for arch in ${ARCHS}; do    ## Note: do not enclose ${ARCHS} in quotes
                 lipo "${PREFIX}/lib/${PRODUCTNAME}" -verify_arch "$arch"
                 if [ $? -ne 0 ]; then
                 missing=1
