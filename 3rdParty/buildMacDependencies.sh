@@ -118,8 +118,14 @@ download_and_build() {
     if [ -e "${FLAGFILE}" ]; then
         # skip binary check for header-only libraries (e.g. nlohmann-json) which don't have a PRODUCTNAME
         if [ "x${PRODUCTNAME}" != "x" ]; then
-            lipo "${PREFIX}/lib/${PRODUCTNAME}" -verify_arch ${ARCHS}
-            if [ $? -eq 0 ]; then
+            missing=0
+            for arch in "${ARCHS[@]}"; do
+              if ! lipo "$BINARY" -verify_arch "$arch"; then
+                missing=1
+                echo "Missing architecture: $arch"
+              fi
+            done
+            if [ $missing -eq 0 ]; then
                 echo "${DIRNAME} seems already to be present in ${PREFIX}"
                 return 0
             else

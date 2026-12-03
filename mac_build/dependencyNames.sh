@@ -72,10 +72,10 @@ zipBaseName="libzip"
 zipFileName="libzip-1.11.4.tar.gz"
 zipURL="https://libzip.org/download/libzip-1.11.4.tar.gz"
 
-fmtDirName="fmt-12.2.0"
+fmtDirName="fmt-12.2.1"
 fmtBaseName="fmt"
-fmtFileName="fmt-12.2.0.tar.gz"
-fmtURL="https://github.com/fmtlib/fmt/archive/refs/tags/12.2.0.tar.gz"
+fmtFileName="fmt-12.2.1.tar.gz"
+fmtURL="https://github.com/fmtlib/fmt/archive/refs/tags/12.2.1.tar.gz"
 
 nlohmannJsonDirName="json"
 nlohmannJsonBaseName="nlohmann-json"
