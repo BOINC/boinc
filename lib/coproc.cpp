@@ -133,7 +133,6 @@ int COPROC::parse(XML_PARSER& xp) {
         device_nums[i] = i;
     }
     while (!xp.get_tag()) {
-        if (!xp.is_tag) continue;
         if (xp.match_tag("/coproc")) {
             if (!strlen(type)) return ERR_XML_PARSE;
             check_count("generic");
@@ -142,6 +141,7 @@ int COPROC::parse(XML_PARSER& xp) {
         }
         if (xp.match_tag("coproc_opencl")) {
             opencl_prop.parse(xp, "/coproc_opencl");
+            have_opencl = true;
             continue;
         }
         if (xp.parse_str("type", type, sizeof(type))) continue;

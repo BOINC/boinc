@@ -26,6 +26,7 @@
 #include <unistd.h>
 #include <vector>
 #include <sys/resource.h>
+#include <fmt/format.h>
 
 #include "boinc_db.h"
 #include "error_numbers.h"
@@ -39,6 +40,7 @@
 
 using std::vector;
 using std::string;
+using fmt::format;
 
 int assimilate_handler_init(int, char**) {
     return 0;
@@ -56,7 +58,7 @@ int assimilate_handler(
     WORKUNIT& wu, vector<RESULT>& /*results*/, RESULT& canonical_result
 ) {
     int retval;
-    char buf[1024], filename[MAXPATHLEN], job_dir[MAXPATHLEN], job_dir_file[MAXPATHLEN];
+    char buf[1024], job_dir[MAXPATHLEN], job_dir_file[MAXPATHLEN];
 
     // delete the template files
     //
@@ -65,9 +67,9 @@ int assimilate_handler(
 
     // read and delete the job directory file
     //
-    sprintf(filename, "sj_%lu", wu.id);
+    string filename = format("sj_{}", wu.id);
     dir_hier_path(
-        filename, config.upload_dir, config.uldl_dir_fanout, job_dir_file
+        filename.c_str(), config.upload_dir, config.uldl_dir_fanout, job_dir_file
     );
     FILE* f = fopen(job_dir_file, "r");
     if (!f) {
@@ -99,10 +101,12 @@ int assimilate_handler(
 
     // Create a job summary file
     //
-    sprintf(filename, "%s/job_summary_%lu", job_dir, wu.id);
-    f = fopen(filename, "w");
+    filename = format("{}/job_summary_{}", job_dir, wu.id);
+    f = fopen(filename.c_str(), "w");
     if (!f) {
-        log_messages.printf(MSG_CRITICAL, "Can't open job summary file %s\n", filename);
+        log_messages.printf(MSG_CRITICAL,
+            "Can't open job summary file %s\n", filename.c_str()
+        );
         return ERR_FOPEN;
     }
 
@@ -116,7 +120,6 @@ int assimilate_handler(
             canonical_result.cpu_time
         );
         vector<OUTPUT_FILE_INFO> output_files;
-        char copy_path[MAXPATHLEN];
         get_output_file_infos(canonical_result, output_files);
         for (const OUTPUT_FILE_INFO& fi: output_files) {
             string logical_name;
@@ -128,8 +131,8 @@ int assimilate_handler(
                 );
                 continue;
             }
-            sprintf(copy_path, "%s/%s", job_dir, logical_name.c_str());
-            retval = boinc_copy(fi.path.c_str() , copy_path);
+            string copy_path = format("{}/{}", job_dir, logical_name);
+            retval = boinc_copy(fi.path.c_str() , copy_path.c_str());
             if (retval) {
                 fprintf(f,
                     "Output file %s not present.\n", logical_name.c_str()
