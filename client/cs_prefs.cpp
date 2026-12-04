@@ -116,23 +116,6 @@ int CLIENT_STATE::get_disk_usages() {
         total_disk_usage += size;
     }
 
-#ifdef _WIN64
-    // Win: if using boinc-buda-runner WSL distro,
-    // include its disk image size
-    //
-    WSL_DISTRO *wd = host_info.wsl_distros.find_docker();
-    if (wd
-        && wd->distro_name == BOINC_WSL_DISTRO_NAME
-        && !wd->base_path.empty()
-    ) {
-        retval = dir_size_alloc(wd->base_path.c_str(), size);
-        if (!retval) {
-            client_disk_usage += size;
-            total_disk_usage += size;
-        }
-    }
-#endif
-
     return 0;
 }
 
