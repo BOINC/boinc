@@ -111,6 +111,16 @@ LIBS = ../lib/boinc.a libsched.a \
 cgi: $(OBJ)
 	$(CC) $(OBJ) $(LIBS) -o cgi
 
+PC_TEST_OBJS = plan_class_test.o \
+    plan_class_spec.o \
+    sched_config.o \
+    sched_customize.o \
+    sched_types.o \
+    time_stats_log.o
+
+plan_class_test: $(PC_TEST_OBJS)
+	$(CC) $(PC_TEST_OBJS)  $(LIBS) -o plan_class_test
+
 dependencies: $(SRC)
 	$(CC) -M $(SRC) > dependencies
 
