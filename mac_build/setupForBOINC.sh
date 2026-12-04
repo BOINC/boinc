@@ -41,9 +41,10 @@
 # Updated 9/10/16 for c-ares 1.11.0, curl 7.50.2, openssl 1.1.0
 # Updated 6/25/23 to download inflate libraries if needed
 # Updated 9/25/25 for libzip-1.11.4
-## Updated 10/11/26 for nlohmann-json 3.12.0
+# Updated 10/11/26 for nlohmann-json 3.12.0
+## Updated 12/3/26 for libfmt-12.2.1
 
-# Download these seven packages and place them in a common parent directory
+# Download these nine packages and place them in a common parent directory
 # with the BOINC source tree.
 #
 ## In Terminal, cd to the mac_build directory of the boinc tree; for
@@ -70,6 +71,7 @@ wxWidgetsOK="NO"
 freetypeOK="NO"
 ftglOK="NO"
 zipOK="NO"
+fmtOK="NO"
 finalResult=0
 
 SCRIPT_DIR=`pwd`
@@ -78,7 +80,7 @@ SCRIPT_DIR=`pwd`
 source "${SCRIPT_DIR}/dependencyNames.sh"
 
 # Dowload and expand libraries if needed
-for rootName in "openssl" "cares" "curl" "wxWidgets" "freetype" "ftgl" "zip" "nlohmannJson"
+for rootName in "openssl" "cares" "curl" "wxWidgets" "freetype" "ftgl" "zip" "fmt" "nlohmannJson"
 do
     dirVar="${rootName}DirName"
     fileVar="${rootName}FileName"
@@ -105,7 +107,7 @@ do
             echo `pwd`"/""${fileName}"" already present"
         else
             echo "Downloading ""${fileName}"" to "`pwd`"/"
-            curl -L -O "${URLString}"
+            curl -L -o "${fileName}" "${URLString}"
             echo
         fi
             echo "Expanding ""${fileName}"" to ""${dirName}" in `pwd`"/"
@@ -217,7 +219,7 @@ fi
 
 cd "${SCRIPT_DIR}"
 
-if [ -x /usr/local/bin/ccmake ]; then
+if command -v cmake >/dev/null 2>&1; then
     echo ""
     echo "----------------------------------"
     echo "----------- BUILD ZIP -----------"
@@ -242,6 +244,33 @@ else
     echo ""
 fi
 
+cd "${SCRIPT_DIR}"
+
+if command -v cmake >/dev/null 2>&1; then
+    echo ""
+    echo "----------------------------------"
+    echo "----------- BUILD FMT -----------"
+    echo "----------------------------------"
+    echo ""
+
+    cd "../../${fmtDirName}"
+    if [  $? -eq 0 ]; then
+        source "${SCRIPT_DIR}/buildfmt.sh" ${cleanit}
+        if [  $? -eq 0 ]; then
+            fmtOK="YES"
+        fi
+    fi
+
+    cd "${SCRIPT_DIR}"
+else
+    echo ""
+    echo "----------------------------------"
+    echo "--- TO BUILD FMT PLEASE INSTALL --"
+    echo "----  CMAKE COMMAND-LINE TOOLS ----"
+    echo "----------------------------------"
+    echo ""
+fi
+
 if [ "${caresOK}" = "NO" ]; then
     echo ""
     echo "-----------------------------------"
@@ -251,7 +280,7 @@ if [ "${caresOK}" = "NO" ]; then
     echo "-----------------------------------"
     echo ""
 
-    finalResult=$[ finalResult | 1 ]
+    finalResult=$(( finalResult | 1 ))
 fi
 
 if [ "${curlOK}" = "NO" ]; then
@@ -263,7 +292,7 @@ if [ "${curlOK}" = "NO" ]; then
     echo "-----------------------------------"
     echo ""
 
-    finalResult=$[ finalResult | 2 ]
+    finalResult=$(( finalResult | 2 ))
 fi
 
 if [ "${opensslOK}" = "NO" ]; then
@@ -275,7 +304,7 @@ if [ "${opensslOK}" = "NO" ]; then
     echo "----------------------------------"
     echo ""
 
-    finalResult=$[ finalResult | 4 ]
+    finalResult=$(( finalResult | 4 ))
 fi
 
 if [ "${wxWidgetsOK}" = "NO" ]; then
@@ -287,7 +316,7 @@ if [ "${wxWidgetsOK}" = "NO" ]; then
     echo "-----------------------------------"
     echo ""
 
-    finalResult=$[ finalResult | 8 ]
+    finalResult=$(( finalResult | 8 ))
 fi
 
 if [ "${freetypeOK}" = "NO" ]; then
@@ -299,7 +328,7 @@ if [ "${freetypeOK}" = "NO" ]; then
     echo "-----------------------------------"
     echo ""
 
-    finalResult=$[ finalResult | 32 ]
+    finalResult=$(( finalResult | 16 ))
 fi
 
 if [ "${ftglOK}" = "NO" ]; then
@@ -311,7 +340,7 @@ if [ "${ftglOK}" = "NO" ]; then
     echo "-----------------------------------"
     echo ""
 
-    finalResult=$[ finalResult | 64 ]
+    finalResult=$(( finalResult | 32 ))
 fi
 
 if [ "${zipOK}" = "NO" ]; then
@@ -323,7 +352,19 @@ if [ "${zipOK}" = "NO" ]; then
     echo "-----------------------------------"
     echo ""
 
-    finalResult=$[ finalResult | 128 ]
+    finalResult=$(( finalResult | 64 ))
+fi
+
+if [ "${fmtOK}" = "NO" ]; then
+    echo ""
+    echo "-----------------------------------"
+    echo "------------ WARNING --------------"
+    echo "------------         --------------"
+    echo "- COULD NOT BUILD ${fmtDirName} --"
+    echo "-----------------------------------"
+    echo ""
+
+    finalResult=$(( finalResult | 128 ))
 fi
 
 echo ""
