@@ -62,8 +62,6 @@ xml_header();
 $retval = db_init_xml();
 if ($retval) xml_error($retval);
 
-$config = get_config();
-
 $auth = post_str("account_key", true);
 if ($auth) {
     $name = post_str("name", true);

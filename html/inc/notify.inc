@@ -29,6 +29,9 @@ function notify_rss_url($user) {
 }
 
 function show_notify_rss_item($notify) {
+    $msg = null;
+    $url = null;
+    $title = null;
     switch ($notify->type) {
     case NOTIFY_FRIEND_REQ:
         friend_req_rss($notify, $title, $msg, $url);

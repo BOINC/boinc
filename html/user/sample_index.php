@@ -156,7 +156,9 @@ function left(){
 function right() {
     panel(tra('News'),
         function() {
-            include("motd.php");
+            if (file_exists('motd.php')) {
+                include("motd.php");
+            }
             if (!web_stopped()) {
                 show_news(0, 5);
             }

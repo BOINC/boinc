@@ -21,7 +21,7 @@
 // increases at least every X seconds (X = crontab period)
 
 $cli_only = true;
-include_once("util_ops.inc");
+include_once("../inc/util_ops.inc");
 
 function fail($x) {
     $f = fopen("error_log", "a");

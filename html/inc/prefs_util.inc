@@ -388,6 +388,7 @@ class PREF_NUM extends PREF {
     }
     function parse_form(&$prefs, &$error) {
         $tag = $this->tag;
+        $e = null;
         $this->num_spec->form_convert(get_str($tag, true), $prefs->$tag, $e);
         if ($e) $error->$tag = true;
     }
@@ -476,6 +477,7 @@ class PREF_OPT_NUM extends PREF {
     }
     function parse_form(&$prefs, &$error) {
         $tag = $this->tag;
+        $e = null;
         $this->num_spec->form_convert(get_str($tag, true), $prefs->$tag, $e);
         if ($e) $error->$tag = true;
     }
@@ -549,6 +551,7 @@ class PREF_NUM2 extends PREF {
     function parse_form(&$prefs, &$error) {
         $tag = $this->tag;
         $tag2 = $this->tag2;
+        $e = null;
         $this->num_spec1->form_convert(get_str($tag, true), $prefs->$tag, $e);
         if ($e) $error->$tag = true;
         $this->num_spec2->form_convert(get_str($tag2, true), $prefs->$tag2, $e);
@@ -715,9 +718,7 @@ function row_field($value, $type) {
         echo $value ?tra("no"):tra("yes");
         break;
     case "limit":
-        $x = max_bytes_display_mode($value);
-        $y = "$x " . BYTE_ABBR;
-        echo $x ? "$y" : tra("no limit");
+        echo $value ? size_string($value) : tra("no limit");
         break;
     case "minutes":
         if ($value) {

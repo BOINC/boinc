@@ -58,7 +58,7 @@ function _mysql_fetch_assoc($r) {
     return mysqli_fetch_assoc($r);
 }
 function _mysql_free_result($r) {
-    return mysqli_free_result($r);
+    mysqli_free_result($r);
 }
 function _mysql_insert_id() {
     global $mysqli;
@@ -117,19 +117,8 @@ function db_init_aux($try_replica=false) {
     if (is_blank($host)) {
         $host = "localhost";
     }
-    if (1) {
-        if (!_mysql_connect($host, $user, $pass, $db_name)) {
-            return 1;
-        }
-    } else {
-        $link = mysql_pconnect($host, $user, $pass);
-        if (!$link) {
-            return 1;
-        }
-        if (!mysql_select_db($db_name, $link)) {
-            echo "selecting $db_name\n";
-            return 2;
-        }
+    if (!_mysql_connect($host, $user, $pass, $db_name)) {
+        return 1;
     }
 
     return 0;

@@ -51,6 +51,7 @@ admin_page_head("Send mass email");
 
 if ($receiver > 0) {
     db_init();
+    $query = null;
     switch ($receiver) {
     case 1:
         // all users

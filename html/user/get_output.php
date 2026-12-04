@@ -81,7 +81,7 @@ function get_batch_output_files($auth_str) {
     } else {
         $batch_name = get_int('batch_name');
         $batch_name = BoincDb::escape_string($batch_name);
-        $batch = BoincBatch::lookup("name='$batch_name'");
+        $batch = BoincBatch::lookup_name($batch_name);
         if (!$batch) {
             return_error("no batch $batch_name");
         }

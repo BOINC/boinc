@@ -92,7 +92,7 @@ function delete_results() {
         }
         $result = BoincResult::lookup_id($resid);
         if (!$result) {
-            echo "no result $resultid\n";
+            echo "no result $resid\n";
             continue;
         }
         $wu = BoincWorkunit::lookup_id($result->workunitid);

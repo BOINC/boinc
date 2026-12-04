@@ -47,6 +47,7 @@ require_once('../inc/util_ops.inc');
 db_init();
 set_time_limit(0);
 
+$globals = new StdClass;
 $globals->send = false;
 $globals->explain = false;
 $globals->userid = 0;

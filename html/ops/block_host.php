@@ -28,9 +28,8 @@ include_once( "../inc/prefs.inc" );
 
 db_init();
 
-if (get_int('hostid')) {
-    $hostid = get_int( 'hostid' );
-} else {
+$hostid = get_int('hostid', true);
+if (!$hostid) {
     error_page("no hostid");
 }
 
@@ -39,7 +38,7 @@ $title = "host ".$hostid." max_results_day set to 1 at ".$timestr;
 
 admin_page_head($title);
 
-if($hostid > 0) {
+if ($hostid > 0) {
     $result = _mysql_query("UPDATE host SET max_results_day=1 WHERE id=".$hostid);
 }
 

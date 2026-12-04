@@ -22,6 +22,7 @@ require_once("../inc/common_defs.inc");
 
 #[AllowDynamicProperties]
 class BoincBatch {
+    public $id;
     static function lookup_id($id) {
         $db = BoincDb::get();
         return $db->lookup_id($id, 'batch', 'BoincBatch');
@@ -65,6 +66,7 @@ class BoincBatch {
 
 #[AllowDynamicProperties]
 class BoincUserSubmit {
+    public $user_id;
     static function enum($clause) {
         $db = BoincDb::get();
         return $db->enum('user_submit', 'BoincUserSubmit', $clause);
@@ -97,6 +99,8 @@ class BoincUserSubmit {
 
 #[AllowDynamicProperties]
 class BoincUserSubmitApp {
+    public $user_id;
+    public $app_id;
     static function enum($clause) {
         $db = BoincDb::get();
         return $db->enum('user_submit_app', 'BoincUserSubmitApp', $clause);
@@ -145,6 +149,8 @@ class BoincJobFile {
 
 #[AllowDynamicProperties]
 class BoincBatchFileAssoc {
+    public $job_file_id;
+    public $batch_id;
     static function insert($clause) {
         $db = BoincDb::get();
         $ret = $db->insert('batch_file_assoc', $clause);

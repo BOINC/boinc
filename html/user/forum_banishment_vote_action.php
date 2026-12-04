@@ -35,6 +35,7 @@ if (!$logged_in_user->prefs->privilege(S_MODERATOR)) {
 
 // See if "action" is provided - either through post or get
 //
+$action = '';
 if (!post_str('action', true)) {
     if (!get_str('action', true)){
 	    error_page(tra("You must specify an action"));
@@ -49,7 +50,7 @@ $userid = post_int('userid');
 $user = BoincUser::lookup_id($userid);
 if (!$user) error_page('No such user');
 
-if ($action!="start"){
+if ($action != "start") {
     error_page("Unknown action");
 }
 

@@ -68,6 +68,8 @@ function get_inputs($form_desc) {
         case 'file_select_multi':
             [$val, $err] = get_multi($field);
             break;
+        default:
+            error_page('unknown field type');
         }
         if ($err) {
             $errs[] = [$field->title, $err];

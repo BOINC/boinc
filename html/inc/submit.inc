@@ -31,7 +31,7 @@
 //      boinc_submit_batch(): submit a batch
 //      boinc_set_timeout($x): set RPC timeout to X seconds
 //
-//  See https://github.com/BOINC/boinc/wiki/RemoteJobs#php-interface
+//  See https://github.com/BOINC/boinc/wiki/Remote-job-submission-RPCs#php-binding
 
 //// Implementation stuff follows
 
@@ -387,111 +387,4 @@ function boinc_retire_batch($req) {
     return array(true, null);
 }
 
-//// example usage follows
-if (0) {
-    $req = new StdClass;
-    $req->project = "http://isaac.ssl.berkeley.edu/test/";
-    $req->authenticator = trim(file_get_contents("test_auth"));
-    $req->app_name = "uppercase";
-    $req->batch_name = "batch_name_12";
-    $req->app_version_num = 710;
-    $req->jobs = array();
-
-
-    $f = new StdClass;
-    $f->mode = "remote";
-    $f->url = "http://isaac.ssl.berkeley.edu/validate_logic.txt";
-    $f->md5 = "eec5a142cea5202c9ab2e4575a8aaaa7";
-    $f->nbytes = 4250;
-
-if (0) {
-    $f = new StdClass;
-    $f->mode = "local";
-    $f->source = "foobar";
-    //$job->input_files[] = $f;
-}
-
-    $it = "
-<input_template>
-    <file_info>
-    </file_info>
-    <workunit>
-        <file_ref>
-            <open_name>in</open_name>
-        </file_ref>
-        <target_nresults>1</target_nresults>
-        <min_quorum>1</min_quorum>
-        <rsc_fpops_est>   60e9  </rsc_fpops_est>
-        <rsc_fpops_bound> 60e12 </rsc_fpops_bound>
-        <rsc_disk_bound>2e6</rsc_disk_bound>
-        <rsc_memory_bound>1e6</rsc_memory_bound>
-        <delay_bound>3600</delay_bound>
-        <credit>1</credit>
-    </workunit>
-</input_template>
-";
-    $ot = "
-<output_template>
-    <file_info>
-        <name><OUTFILE_0/></name>
-        <generated_locally/>
-        <upload_when_present/>
-        <max_nbytes>6000000</max_nbytes>
-        <url><UPLOAD_URL/></url>
-    </file_info>
-    <result>
-        <file_ref>
-            <file_name><OUTFILE_0/></file_name>
-            <open_name>out</open_name>
-        </file_ref>
-    </result>
-</output_template>
-";
-    for ($i=0; $i<2; $i++) {
-        $job = new StdClass;
-        $job->input_files = array();
-        $job->input_files[] = $f;
-        $job->name = $req->batch_name."_$i";
-        //$job->rsc_fpops_est = $i*1e9;
-        $job->command_line = "--t $i";
-        $job->input_template = $it;
-        $job->output_template = $ot;
-        $req->jobs[] = $job;
-    }
-
-    if (0) {
-        list($e, $errmsg) = boinc_estimate_batch($req);
-        if ($errmsg) {
-            echo "Error from server: $errmsg\n";
-        } else {
-            echo "Batch completion estimate: $e seconds\n";
-        }
-    } else {
-        list($id, $errmsg) = boinc_submit_batch($req);
-        if ($errmsg) {
-            echo "Error from server: $errmsg\n";
-        } else {
-            echo "Batch ID: $id\n";
-        }
-    }
-}
-
-if (0) {
-    list($batches, $errmsg) = boinc_query_batches($req);
-    if ($errmsg) {
-        echo "Error: $errmsg\n";
-    } else {
-        print_r($batches);
-    }
-}
-
-if (0) {
-    $req->batch_id = 20;
-    list($jobs, $errmsg) = boinc_query_batch($req);
-    if ($errmsg) {
-        echo "Error: $errmsg\n";
-    } else {
-        print_r($jobs);
-    }
-}
 ?>

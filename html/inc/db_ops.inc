@@ -24,6 +24,7 @@
 require_once("../inc/util_basic.inc");
 require_once("../inc/util_ops.inc");
 require_once("../inc/result.inc");
+require_once("../inc/user.inc");
 require_once("../inc/boinc_db.inc");
 
 class BoincAssignment {
@@ -517,51 +518,54 @@ FROM result WHERE true
     $db = BoincDb::get(true);
     $result = $db->do_query($main_query);
 
-    // echo "Main query was $main_query<br/>";
-
-    if ($result) {
-
-        $res = $result->fetch_object();
-        $ntotal          = $res->nTotal;
-
-        $server_state[1] = $res->serverstate_inactive;
-        $server_state[2] = $res->serverstate_unset;
-        $server_state[3] = $res->serverstate_unset_seq;
-        $server_state[4] = $res->serverstate_inprogress;
-        $server_state[5] = $res->serverstate_over;
-
-        $outcome[0]      = $res->outcome_init;
-        $outcome[1]      = $res->outcome_success;
-        $outcome[2]      = $res->outcome_couldntsend;
-        $outcome[3]      = $res->outcome_failure;
-        $outcome[4]      = $res->outcome_noreply;
-        $outcome[5]      = $res->outcome_didntneed;
-        $outcome[6]      = $res->outcome_validateerror;
-        $outcome[7]      = $res->outcome_clientdetached;
-
-        $client_state[1] = $res->clientstate_downloading;
-        $client_state[2] = $res->clientstate_downloaded;
-        $client_state[3] = $res->clientstate_computedone;
-        $client_state[4] = $res->clientstate_uploading;
-        $client_state[5] = $res->clientstate_uploaded;
-        $client_state[6] = $res->clientstate_aborted;
-
-        $validate_state[0] = $res->validate_init;
-        $validate_state[1] = $res->validate_valid;
-        $validate_state[2] = $res->validate_invalid;
-        $validate_state[3] = $res->validate_nocheck;
-        $validate_state[4] = $res->validate_inconclusive;
-        $validate_state[5] = $res->validate_too_late;
-
-        $file_delete[0]  = $res->filedeletestate_init;
-        $file_delete[1]  = $res->filedeletestate_ready;
-        $file_delete[2]  = $res->filedeletestate_done;
-        $file_delete[3]  = $res->filedeletestate_error;
-
-        $nfile_deleted   = $res->filedeletestate_ready + $res->filedeletestate_done + $res->filedeletestate_error;
-        $result->free();
+    if (!$result) {
+        error_page("Query failed: $main_query");
     }
 
+    $res = $result->fetch_object();
+    $ntotal          = $res->nTotal;
+
+    $server_state = [];
+    $server_state[1] = $res->serverstate_inactive;
+    $server_state[2] = $res->serverstate_unset;
+    $server_state[3] = $res->serverstate_unset_seq;
+    $server_state[4] = $res->serverstate_inprogress;
+    $server_state[5] = $res->serverstate_over;
+
+    $outcome = [];
+    $outcome[0]      = $res->outcome_init;
+    $outcome[1]      = $res->outcome_success;
+    $outcome[2]      = $res->outcome_couldntsend;
+    $outcome[3]      = $res->outcome_failure;
+    $outcome[4]      = $res->outcome_noreply;
+    $outcome[5]      = $res->outcome_didntneed;
+    $outcome[6]      = $res->outcome_validateerror;
+    $outcome[7]      = $res->outcome_clientdetached;
+
+    $client_state = [];
+    $client_state[1] = $res->clientstate_downloading;
+    $client_state[2] = $res->clientstate_downloaded;
+    $client_state[3] = $res->clientstate_computedone;
+    $client_state[4] = $res->clientstate_uploading;
+    $client_state[5] = $res->clientstate_uploaded;
+    $client_state[6] = $res->clientstate_aborted;
+
+    $validate_state = [];
+    $validate_state[0] = $res->validate_init;
+    $validate_state[1] = $res->validate_valid;
+    $validate_state[2] = $res->validate_invalid;
+    $validate_state[3] = $res->validate_nocheck;
+    $validate_state[4] = $res->validate_inconclusive;
+    $validate_state[5] = $res->validate_too_late;
+
+    $file_delete = [];
+    $file_delete[0]  = $res->filedeletestate_init;
+    $file_delete[1]  = $res->filedeletestate_ready;
+    $file_delete[2]  = $res->filedeletestate_done;
+    $file_delete[3]  = $res->filedeletestate_error;
+
+    $nfile_deleted   = $res->filedeletestate_ready + $res->filedeletestate_done + $res->filedeletestate_error;
+    $result->free();
 
     start_table();
     echo "<tr valign=\"top\">";
@@ -1321,7 +1325,7 @@ function admin_show_user_summary($maxuser) {
     echo "<td><table border=\"2\">\n";
     echo "<tr><th>User</th><th># posts</th></tr>\n";
     foreach ($top10poster as $user) {
-        row2_plain(user_links_ops($user), $user->posts);
+        row2_plain(user_links($user), $user->posts);
     }
     echo "</table></td>";
     echo "<td><table border=\"2\">\n";

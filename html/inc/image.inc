@@ -25,6 +25,8 @@ function intelligently_scale_image($sourcefile, $fw, $fh) {
     preg_match('/(\d).(\d).(\d)/', $gd_info['GD Version'], $match);
     $newGD = ($match[1]>=2);
 
+    $srcImage = null;
+
     list($ow, $oh, $from_type) = getimagesize($sourcefile);
     switch($from_type) {
     case 1: // GIF
@@ -36,6 +38,12 @@ function intelligently_scale_image($sourcefile, $fw, $fh) {
     case 3: // PNG
         $srcImage = imageCreateFromPng($sourcefile);
         break;
+    default:
+        error_page('Unknown image type');
+        break;
+    }
+    if (!$srcImage) {
+        error_page("Can't get image");
     }
 
     $tempw = $fw;

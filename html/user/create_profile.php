@@ -123,6 +123,7 @@ function getImages($fileName) {
 
     // Determine if the filetype uploaded is supported.
     // TODO: Change these to constants.
+    $image = null;
     switch($size[2]) {
     case '2':    // JPEG
         $image = imageCreateFromJPEG($fileName);
@@ -132,6 +133,9 @@ function getImages($fileName) {
         break;
     default:
         error_page(tra("The format of your uploaded image is not supported."));
+    }
+    if (!$image) {
+        error_page("can't load image");
     }
 
     $width = $size[0];

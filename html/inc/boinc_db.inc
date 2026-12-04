@@ -167,6 +167,7 @@ class BoincDb {
 #[AllowDynamicProperties]
 class BoincUser {
     public $prefs;
+    public $id;
     static $cache;
     static function lookup($clause) {
         $db = BoincDb::get();
@@ -507,6 +508,7 @@ class BoincAppVersion {
 
 #[AllowDynamicProperties]
 class BoincProfile {
+    public $userid;
     static function lookup_fields($fields, $clause) {
         $db = BoincDb::get();
         return $db->lookup_fields('profile', 'BoincProfile', $fields, $clause);
@@ -800,7 +802,7 @@ class BoincCreditUser {
         $db->delete_aux('credit_user', "userid=$user->id");
     }
     static function get_list($where_clause, $order_clause, $limit) {
-        $db = BoincDB::get();
+        $db = BoincDb::get();
         return $db->get_list('user', 'credit_user', 'id', 'userid', 'BoincCreditUser', '*', $where_clause, $order_clause, $limit);
     }
 }
@@ -824,7 +826,7 @@ class BoincCreditTeam {
         return $db->update_aux('credit_team', $clause);
     }
     static function get_list($where_clause, $order_clause, $limit) {
-        $db = BoincDB::get();
+        $db = BoincDb::get();
         return $db->get_list('team', 'credit_team', 'id', 'teamid', 'BoincCreditTeam', '*', $where_clause, $order_clause, $limit);
     }
 }
@@ -856,7 +858,7 @@ class BoincToken {
     }
 
     static function get_list($where_clause, $order_clause, $limit) {
-        $db = BoincDB::get();
+        $db = BoincDb::get();
         return $db->get_list('token', 'userid', 'type', 'create_time', 'expire_time', 'BoincToken', '*', $where_clause, $order_clause, $limit);
     }
 

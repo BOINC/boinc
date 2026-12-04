@@ -50,10 +50,12 @@ function show_form($all) {
         echo "<a href=manage_app_versions.php?all=1>Show deprecated app versions</a>\n";
     }
     $_platforms = BoincPlatform::enum("");
+    $platforms = [];
     foreach ($_platforms as $platform) {
         $platforms[$platform->id] = $platform;
     }
 
+    $apps = [];
     $_apps = BoincApp::enum("");
     foreach ($_apps as $app) {
         $apps[$app->id] = $app;

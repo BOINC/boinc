@@ -42,7 +42,7 @@ if (!$confirmed) {
     if ($retval) {
         error_page("Couldn't restore default preferences.");
     } else {
-        Header("Location: prefs.php?subset=global&defaults=1$c");
+        Header("Location: prefs.php?subset=global&defaults=1");
     }
 }
 

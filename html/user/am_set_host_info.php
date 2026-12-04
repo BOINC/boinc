@@ -26,7 +26,7 @@ check_get_args(array("hostid", "account_key", "venue"));
 xml_header();
 
 $db = BoincDb::get();
-if (!$db) xml_error($retval);
+if (!$db) xml_error(ERR_DB_CANT_CONNECT);
 
 $auth = BoincDb::escape_string(get_str("account_key"));
 $user = BoincUser::lookup("authenticator='$auth'");

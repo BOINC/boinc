@@ -28,6 +28,8 @@ if (REQUIRE_LOGIN_FORUM) {
 }
 
 function show_forum_summary($forum) {
+    $t = '';
+    $d = '';
     switch ($forum->parent_type) {
     case 0:
         $t = $forum->title;
@@ -40,6 +42,8 @@ function show_forum_summary($forum) {
         $d = $forum->description;
         if (!strlen($d)) $d = tra("Discussion among members of %1", $team->name);
         break;
+    default:
+        error_page('bad type');
     }
     echo "
         <tr>

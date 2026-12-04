@@ -358,7 +358,7 @@ function create_jobs(
                 $d = lookup_file($log_name, $job->file_descs);
             }
             if (!$d) {
-                error_path("can't find $log_name in file descs");
+                error_page("can't find $log_name in file descs");
             }
             if ($d->sticky) {
                 if (!empty($d->url)) {

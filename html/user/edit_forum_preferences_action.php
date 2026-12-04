@@ -64,7 +64,10 @@ $avatar_type = post_int("avatar_select");
 $newfile=IMAGE_PATH.$user->id."_avatar.jpg";
 
 // Update the user avatar
-if ($avatar_type<0 or $avatar_type>3) $avatar_type=0;
+if ($avatar_type<0 or $avatar_type>3) {
+    $avatar_type=0;
+}
+$avatar_url = '';
 if ($avatar_type == 0){
     if (file_exists($newfile)){
         // Delete the file on the server if the user
@@ -152,7 +155,7 @@ for ($i=0;$i<sizeof($ignored_users);$i++){
     if (isset($_POST[$remove]) && $_POST[$remove]!=""){
         $other_user = BoincUser::lookup_id($ignored_users[$i]);
         if (!$other_user) {
-            echo tra("No such user:")." ".$ignored_users[$j];
+            echo tra("No such user:")." ".$ignored_users[$i];
         } else {
             remove_ignored_user($user, $other_user);
         }

@@ -74,7 +74,7 @@ if ($content && $title && (!$preview)){
             }
             header('Location: forum_thread.php?id=' . $thread->id);
         } else {
-            error_page("Can't create thread.  $forum_error");
+            error_page("Can't create thread: $forum_error");
         }
     }
 }

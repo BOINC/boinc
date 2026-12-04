@@ -16,6 +16,9 @@
 // You should have received a copy of the GNU Lesser General Public License
 // along with BOINC.  If not, see <http://www.gnu.org/licenses/>.
 
+// WHAT IS THIS??
+die('deprecated');
+
 require_once("../inc/util.inc");
 db_init();
 
@@ -23,11 +26,12 @@ db_init();
 $req = 'cmd=_notify-validate';
 
 foreach ($_POST as $key => $value) {
-    $value = urlencode(undo_magic_quotes($value));
+    $value = urlencode($value);
     $req .= "&$key=$value";
 }
 
 // post back to PayPal system to validate
+$header = '';
 $header .= "POST /cgi-bin/webscr HTTP/1.0\r\n";
 $header .= "Content-Type: application/x-www-form-urlencoded\r\n";
 $header .= "Content-Length: " . strlen($req) . "\r\n\r\n";
@@ -45,7 +49,7 @@ $receiver_email = $_POST['receiver_email'];
 $payer_email = $_POST['payer_email'];
 $payer_name = $_POST['first_name']." ".$_POST['last_name'];
 $ip = $_SERVER['REMOTE_ADDR'];
-$agent = strtolower($_SERVER[HTTP_USER_AGENT]);
+$agent = strtolower($_SERVER['HTTP_USER_AGENT']);
 
 if (!$fp) {
     // HTTP ERROR, might want to do additional handling here
