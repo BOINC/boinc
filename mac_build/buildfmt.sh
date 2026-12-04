@@ -200,10 +200,8 @@ if [ $? -ne 0 ]; then return 1; fi
 # Installing is perhaps redundant (at least for local [non-CI]
 # builds) because the library is available at fmt-x.y.z/libfmt.a
 # and the headers are available in fmt-x.y.z/include/fmt/
-if [ "x${lprefix}" != "x" ]; then
-    make install 1>$stdout_target
-    if [ $? -ne 0 ]; then return 1; fi
-fi
+make install 1>$stdout_target
+if [ $? -ne 0 ]; then return 1; fi
 
 lprefix=""
 export CC="";export CXX=""

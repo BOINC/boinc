@@ -1,5 +1,5 @@
 {\rtf1\ansi\ansicpg1252\cocoartf2908
-\cocoascreenfonts1\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica-Bold;\f1\fswiss\fcharset0 Helvetica;\f2\fmodern\fcharset0 Courier;
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica-Bold;\f1\fswiss\fcharset0 Helvetica;\f2\fmodern\fcharset0 Courier;
 \f3\fswiss\fcharset0 Arial-BoldMT;\f4\fmodern\fcharset0 Courier-Oblique;\f5\fnil\fcharset0 Menlo-Regular;
 \f6\fswiss\fcharset0 Helvetica-Oblique;\f7\fnil\fcharset0 LucidaGrande;}
 {\colortbl;\red255\green255\blue255;\red5\green68\blue254;\red186\green0\blue0;\red255\green255\blue255;
@@ -19,7 +19,7 @@
 \f1\b0\fs24 \cf0 \
 \pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\qc\partightenfactor0
 \cf0 Written by Charlie Fenton\
-Last updated 12/1/2026\
+Last updated 12/3/2026\
 \pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\partightenfactor0
 \cf0 \
 This document applies to BOINC version 8.2.16 and later. It has instructions for building the BOINC Client, Manager, installer and associated software for the Macintosh. Information for building science project applications to run under BOINC on Macintosh can be found {\field{\*\fldinst{HYPERLINK "https://github.com/BOINC/boinc/wiki/BuildMacApp"}}{\fldrslt \cf2 here}} and {\field{\*\fldinst{HYPERLINK "https://github.com/BOINC/boinc/wiki/ProjectMain"}}{\fldrslt here}}.\
@@ -440,15 +440,15 @@ source mac_installer/release_boinc.sh x y z\
 
 \f1\fs24 \cf0 \
 \pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\partightenfactor0
-\cf0 Substitute the 3 parts of the BOINC version number for x y and z in the above. For example, to build the installer for BOINC version 8.2.6, the command would be\
+\cf0 Substitute the 3 parts of the BOINC version number for x y and z in the above. For example, to build the installer for BOINC version 8.2.16, the command would be\
 \pard\pardeftab720\partightenfactor0
 
-\f2\fs26 \cf0 source mac_installer/release_boinc.sh 8 2 6\
+\f2\fs26 \cf0 source mac_installer/release_boinc.sh 8 2 16\
 \pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\partightenfactor0
 
-\f1\fs24 \cf0 This will create a directory "BOINC_Installer/New_Release_8_2_6" in the BOINC_dev directory, and the installer will be located in the directory: 
+\f1\fs24 \cf0 This will create a directory "BOINC_Installer/New_Release_8_2_16" in the BOINC_dev directory, and the installer will be located in the directory: 
 \f6\i "\{path\}
-\f1\i0 /BOINC_dev/BOINC_Installer/New_Release_8_2_6/boinc_8.2.6_macOSX_universal/"\
+\f1\i0 /BOINC_dev/BOINC_Installer/New_Release_8_2_16/boinc_8.2.16_macOSX_universal/"\
 \
 The installer script uses the deployment (release) build of BOINC; it won't work with a development (debug) build.\
 You can find the current version number in the file 
