@@ -100,6 +100,7 @@ function retrieve_credit_team($data) {
     $x = 1;
     $c = 0;
 
+    $store= [];
     foreach ($data as $item) {
         $team = BoincTeam::lookup_id($item->teamid);
         if (is_object($team)) {

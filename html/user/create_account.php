@@ -43,11 +43,12 @@ if (project_config_bool("disable_account_creation_rpc")) {
     }
 }
 
+$invite_code = '';
 if (defined('INVITE_CODES_RPC')) {
-        $invite_code = get_str("invite_code");
-        if (!preg_match(INVITE_CODES_RPC, $invite_code)) {
-            xml_error(-1, "Invalid invitation code");
-        }
+    $invite_code = get_str("invite_code");
+    if (!preg_match(INVITE_CODES_RPC, $invite_code)) {
+        xml_error(-1, "Invalid invitation code");
+    }
 } else {
     if (defined('INVITE_CODES')) {
         $invite_code = get_str("invite_code");

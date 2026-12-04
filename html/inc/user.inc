@@ -311,6 +311,7 @@ function show_user_info_private($user) {
         );
 
         require_once("../inc/account_ownership.inc");
+        global $account_ownership_private_key_file_path;
         if (file_exists($account_ownership_private_key_file_path)) {
           // If the server has keys configured show the account ownership form
           row2(

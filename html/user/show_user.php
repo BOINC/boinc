@@ -32,13 +32,13 @@ require_once("../inc/user.inc");
 require_once("../inc/forum.inc");
 require_once("../project/project.inc");
 
-$auth = get_str("auth", true);
-if (!$auth) {
-    $id = get_int("userid");
-}
 $format = get_str("format", true);
 
 if ($format=="xml"){
+    $auth = get_str("auth", true);
+    if (!$auth) {
+        $id = get_int("userid");
+    }
     // don't do caching for XML
     xml_header();
     $retval = db_init_xml();
@@ -54,6 +54,7 @@ if ($format=="xml"){
 
     show_user_xml($user, $show_hosts);
 } else {
+    $id = get_int("userid");
     if (REQUIRE_LOGIN) {
         get_logged_in_user();
     }

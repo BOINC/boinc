@@ -392,6 +392,7 @@ function cpu_desc($host) {
 //
 function show_host_row($host, $i, $private, $show_owner, $any_product_name) {
     $anonymous = false;
+    $user = null;
     if (!$private) {
         if ($show_owner) {
             $user = BoincUser::lookup_id($host->userid);
@@ -646,10 +647,10 @@ function host_update_credit($hostid) {
     // do a final decay
     //
     $now = time();
-    update_average(now, 0, 0, $avg, $avg_time);
+    update_average($now, 0, 0, $avg, $avg_time);
 
     $host = new BoincHost();
-    $host->id = hostid;
+    $host->id = $hostid;
     $host->update("total_credit=$total, expavg_credit=$avg, expavg_time=$now");
 }
 

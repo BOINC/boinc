@@ -61,29 +61,36 @@ if ($comment) {
     $explanation .= "Moderator comment: $comment\n";
 }
 
+$action_name = '';
 switch ($action) {
 case "hide":
     $result = hide_thread($thread, $forum);
+    if (!$result) error_page('hide failed');
     $action_name = "hidden";
     break;
 case "unhide":
     $result = unhide_thread($thread, $forum);
+    if (!$result) error_page('unhide failed');
     $action_name = "unhidden";
     break;
 case "sticky":
     $result = $thread->update("sticky=1");
+    if (!$result) error_page('thread update failed');
     $action_name = "made sticky";
     break;
 case "desticky":
     $result = $thread->update("sticky=0");
+    if (!$result) error_page('thread update failed');
     $action_name = "made non-sticky";
     break;
 case "lock":
     $result = $thread->update("locked=1");
+    if (!$result) error_page('thread update failed');
     $action_name = "locked";
     break;
 case "unlock":
     $result = $thread->update("locked=0");
+    if (!$result) error_page('thread update failed');
     $action_name = "unlocked";
     break;
 case "move":
@@ -91,12 +98,14 @@ case "move":
     $fid = post_int('forumid');
     $new_forum = BoincForum::lookup_id($fid);
     $result = move_thread($thread, $forum, $new_forum);
+    if (!$result) error_page('move failed');
     $action_name = "moved from $forum->title to $new_forum->title";
     break;
 case "title":
     $new_title = post_str('newtitle');
     $title = BoincDb::escape_string($new_title);
     $result = $thread->update("title='$title'");
+    if (!$result) error_page('thread update failed');
     $action_name = "renamed from '$thread->title' to '$new_title'";
     break;
 case "delete":
@@ -112,12 +121,10 @@ default:
     error_page("Unknown action");
 }
 
-if (!$result) {
-    error_page("Moderation failed");
-}
-
 $reason = post_str('reason', true);
-if (!$reason) $reason = "None given";
+if (!$reason) {
+    $reason = "None given";
+}
 ob_start();
 $email_success = send_thread_moderation_email(
     $forum, $thread, $reason, $action_name, $explanation

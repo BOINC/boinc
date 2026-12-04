@@ -49,7 +49,7 @@ $hosts = [];
 // compute normalized TT for hosts w/ jobs
 // classify apps as accelerable or not
 //
-function do_batch($batch) {
+function do_batch_stats($batch) {
     echo "processing batch $batch->id\n";
     $results = BoincResult::enum_fields(
         'sent_time, received_time, hostid',
@@ -198,7 +198,7 @@ function main() {
         )
     );
     foreach($batches as $batch) {
-        do_batch($batch);
+        do_batch_stats($batch);
     }
     update_db();
     echo sprintf("finished batch_stats: %s\n", time_str(time()));

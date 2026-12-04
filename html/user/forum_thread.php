@@ -108,6 +108,8 @@ page_head("Thread '$title'", 'onload="jumpToUnread();"');
 $is_subscribed = $logged_in_user && BoincSubscription::lookup($logged_in_user->id, $thread->id);
 
 echo "<p>";
+
+$category = null;
 switch ($forum->parent_type) {
 case 0:
     $category = BoincCategory::lookup_id($forum->category);

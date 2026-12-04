@@ -217,6 +217,7 @@ function validate_post_make_user() {
         $project_prefs = "";
     }
 
+    $invite_code = '';
     if (defined('INVITE_CODES')) {
         $invite_code = post_str("invite_code");
         if (strlen($invite_code) == 0) {

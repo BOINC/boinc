@@ -304,6 +304,7 @@ function build_alpha_pages() {
 
     $letters = array_keys($members);
 
+    $letters_used = [];
     foreach ($letters as $letter) {
         // NOTE: Array indexing is case sensitive.
         $filePath = PROFILE_PATH;

@@ -116,6 +116,7 @@ define('S_SCIENTIST', 6);
 define('S_HELP_DESK_EXPERT', 7);
 define('S_NFLAGS', 8);
 
+$special_user_bitfield = [];
 $special_user_bitfield[S_MODERATOR] = tra("Volunteer moderator");
 $special_user_bitfield[S_ADMIN] = tra("Project administrator");
 $special_user_bitfield[S_DEV] = tra("Project developer");
@@ -740,7 +741,7 @@ function show_post(
             show_image(REPORT_POST_IMAGE, tra("Report this post as offensive"), tra("Report as offensive"), REPORT_POST_IMAGE_HEIGHT);
             echo "</a>";
         } else {
-            $rating = $post->rating();
+            $rating = $post->score*$post->votes;
             echo " &middot; ".tra("Rating: %1", $rating)." &middot; ".tra("rate: ")."
                 <a href=\"forum_rate.php?post=".$post->id."&amp;choice=p$tokens\">
             ";

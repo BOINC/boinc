@@ -71,6 +71,7 @@ require_once("../inc/email.inc");
 db_init();
 set_time_limit(0);
 
+$globals = new StdClass;
 $globals->start_interval = 14*86400;
 $globals->email_interval = 200*86400;
 $globals->lapsed_interval = 60*86400;

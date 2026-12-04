@@ -43,6 +43,8 @@ function show_assign($asgn) {
         }
         $x = "$y<a href=db_action.php?table=team&id=$asgn->target_id>Team $asgn->target_id</a>";
         break;
+    default:
+        error_page('bad target type');
     }
     echo "<tr>
         <td>$asgn->id (created $when)</td>

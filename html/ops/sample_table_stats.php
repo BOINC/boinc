@@ -61,4 +61,3 @@ admin_page_head("MySQL Table Stats");
 showTableStatus();
 admin_page_tail();
 ?>
-

@@ -61,6 +61,7 @@ if (!is_moderator($user, $forum)) {
 }
 
 // See if "action" is provided - either through post or get
+$action = '';
 if (!post_str('action', true)) {
     if (!get_str('action', true)){
         error_page(tra("You must specify an action..."));
@@ -74,10 +75,12 @@ if (!post_str('action', true)) {
 $explanation = null;
 if ($action=="hide"){
     $result = hide_post($post, $thread, $forum);
+    if (!$result) error_page("Can't hide post");
     $action_name = "hidden";
     $explanation = hide_explanation();
 } elseif ($action=="unhide"){
     $result = unhide_post($post, $thread, $forum);
+    if (!$result) error_page("Can't unhide post");
     $action_name = "unhidden";
 } elseif ($action=="delete"){
     $result = delete_post($post, $thread, $forum);
@@ -110,6 +113,7 @@ if ($action=="hide"){
         }
     }
     $result = move_post($post, $thread, $forum, $new_thread, $new_forum);
+    if (!$result) error_page("Can't move post");
     $explanation = "Old thread: $thread->title
 ".secure_url_base()."forum_thread.php?id=$thread->id
 New thread: $new_thread->title
@@ -143,21 +147,14 @@ New thread: $new_thread->title
     }
     $reason = post_str("reason", true);
     $result = $bad_user->prefs->update("banished_until=$t");
+    if (!$result) error_page("Can't update user");
     page_head(tra("Banishment"));
-    if ($result) {
-        echo tra("User %1 has been banished.", $bad_user->name);
-        send_banish_email($forum, $bad_user, $t, $reason);
-    } else {
-        error_page(tra("Action failed: possible database problem"));
-    }
+    echo tra("User %1 has been banished.", $bad_user->name);
+    send_banish_email($forum, $bad_user, $t, $reason);
     page_tail();
     exit();
 } else {
     error_page("Unknown action");
-}
-
-if (!$result) {
-    error_page("Action failed: possible database problem");
 }
 
 ob_start();

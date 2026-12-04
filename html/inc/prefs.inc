@@ -596,10 +596,11 @@ function print_prefs_form(
     if ($action == "add") {
         $script = "add_venue.php";
         $submit_value = tra("Add preferences");
-    }
-    if ($action == "edit") {
+    } else if ($action == "edit") {
         $script = "prefs_edit.php";
         $submit_value = tra("Update preferences");
+    } else {
+        error_page('bad action');
     }
     echo "<form class=\"form-inline\" action=$script><input type=hidden name=subset value=$subset>
         ".form_tokens();

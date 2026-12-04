@@ -145,15 +145,14 @@ function forum_page($forum, $user, $msg=null) {
         tra('Sort'),
         tra('Sort threads')
     );
-    echo sprintf('
+    echo "
         </div>
         </td>
         </tr>
         </table>
         </form>
-        <p></p> ',
-        button_style()
-    );
+        <p></p>
+    ";
 
     show_forum_threads($forum, $start, $sort_style, $user, $subs);
 

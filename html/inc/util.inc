@@ -154,11 +154,11 @@ function is_https() {
 
 function secure_url_base() {
     if (defined('SECURE_URL_BASE')) return SECURE_URL_BASE;
-    return URL_BASE;
+    return master_url();
 }
 
 function url_base() {
-    return is_https()?secure_url_base():URL_BASE;
+    return is_https()?secure_url_base():master_url();
 }
 
 function send_cookie($name, $value, $permanent, $ops=false) {
@@ -731,14 +731,6 @@ function bbcode_info() {
     return "<br><a href=bbcode.php target=new><small>".tra("Use BBCode tags to format your text")."</small></a>\n";
 }
 
-// strip slashes if magic quotes in effect
-function undo_magic_quotes($x) {
-    if (version_compare(PHP_VERSION, '5.4.0') < 0 && get_magic_quotes_gpc()) {
-        return stripslashes($x);
-    }
-    return $x;
-}
-
 // check for bogus GET args
 //
 function check_get_args($args) {
@@ -814,7 +806,7 @@ function get_str($name, $optional=false) {
         }
         $x = null;
     }
-    return undo_magic_quotes($x);
+    return $x;
 }
 
 function post_str($name, $optional=false) {
@@ -826,7 +818,7 @@ function post_str($name, $optional=false) {
         }
         $x = null;
     }
-    return undo_magic_quotes($x);
+    return $x;
 }
 
 function post_arr($name, $optional=false) {

@@ -85,10 +85,6 @@ class BoincThread {
         $db = BoincDb::get();
         return $db->enum('thread', 'BoincThread', $clause);
     }
-
-    function rating() {
-        return $this->score*$this->votes;
-    }
     function delete() {
         $db = BoincDb::get();
         return $db->delete($this, 'thread');
@@ -123,9 +119,6 @@ class BoincPost {
         $db = BoincDb::get();
         return $db->enum_general('BoincPost', $query);
     }
-    function rating() {
-        return $this->score*$this->votes;
-    }
     function delete() {
         $db = BoincDb::get();
         return $db->delete($this, 'post');
@@ -138,6 +131,8 @@ class BoincPost {
 
 #[AllowDynamicProperties]
 class BoincForumPrefs {
+    public $special_user;
+    public $userid;
     static $cache;
     static function lookup_userid($id) {
         $db = BoincDb::get();
@@ -266,6 +261,8 @@ class BoincPostRating {
 
 #[AllowDynamicProperties]
 class BoincFriend {
+    public $user_src;
+    public $user_dest;
     static function insert($clause) {
         $db = BoincDb::get();
         return $db->insert('friend', $clause);

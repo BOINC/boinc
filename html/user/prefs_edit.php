@@ -84,7 +84,7 @@ if ($action) {
 
             if (!$venue) {
                 venue_parse_form($user);
-                $v = BoincDB::escape_string($user->venue);
+                $v = BoincDb::escape_string($user->venue);
                 $user->update("venue='$v'");
             }
             Header("Location: prefs.php?subset=$subset&updated=1$c");

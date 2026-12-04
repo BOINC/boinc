@@ -205,7 +205,7 @@ function upload_files($r) {
     }
 
     foreach ($_FILES as $f) {
-        $name = $f['name'];
+        $fname = $f['name'];
         if (!is_valid_filename($fname)) {
             xml_error(-1, 'bad FILES filename');
         }
