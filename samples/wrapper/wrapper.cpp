@@ -1315,6 +1315,9 @@ int main(int argc, char** argv) {
         // need to substitute macros after boinc_init_options() and boinc_get_init_data()
         tasks[i].substitute_macros();
     }
+    if (total_weight == 0) {
+        total_weight = 1;
+    }
 
     if (is_sporadic) {
         retval = boinc_sporadic_dir(".");
