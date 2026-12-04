@@ -191,18 +191,26 @@ export MAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION
 export MAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION
 
 cmake --fresh -B . -S . -DCMAKE_INSTALL_PREFIX="${lprefix}" -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DENABLE_COMMONCRYPTO=OFF -DENABLE_GNUTLS=OFF -DENABLE_MBEDTLS=OFF -DENABLE_OPENSSL=OFF -DENABLE_WINDOWS_CRYPTO=OFF -DENABLE_BZIP2=OFF -DENABLE_LZMA=OFF -DENABLE_ZSTD=OFF -DENABLE_FDOPEN=OFF -DBUILD_TOOLS=OFF -DBUILD_REGRESS=OFF -DBUILD_OSSFUZZ=OFF -DBUILD_EXAMPLES=OFF -DBUILD_DOC=OFF
-if [ $? -ne 0 ]; then return 1; fi
 
+retval=0
 
-if [ "${doclean}" = "yes" ]; then
-    make clean
+if [ $? -ne 0 ]; then
+    retval=1
+else
+    if [ "${doclean}" = "yes" ]; then
+        make clean
+    fi
+
+    make 1>$stdout_target
+    if [ $? -ne 0 ]; then
+        retval=1
+    else
+        if [ "x${lprefix}" != "x" ]; then
+            make install 1>$stdout_target
+            if [ $? -ne 0 ]; then retval=1; fi
+        fi
+     fi
 fi
-
-make 1>$stdout_target
-if [ $? -ne 0 ]; then return 1; fi
-
-make install 1>$stdout_target
-if [ $? -ne 0 ]; then return 1; fii
 
 lprefix=""
 export CC="";export CXX=""
@@ -211,4 +219,4 @@ export CXXFLAGS=""
 export CFLAGS=""
 export SDKROOT=""
 
-return 0
+return $retval

@@ -187,21 +187,28 @@ export MACOSX_DEPLOYMENT_TARGET=${targetOSVers}
 export MAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION
 export MAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION
 
-cmake --fresh -B . -S . -DCMAKE_INSTALL_PREFIX=${lprefix} -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DFMT_TEST=OFF -DFMT_DOC=OFF
-if [ $? -ne 0 ]; then return 1; fi
+cmake --fresh -B . -S . -DCMAKE_INSTALL_PREFIX="${lprefix}" -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DFMT_TEST=OFF -DFMT_DOC=OFF
 
-if [ "${doclean}" = "yes" ]; then
-    make clean
+if [ $? -ne 0 ]; then
+    retval=1
+else
+    if [ "${doclean}" = "yes" ]; then
+        make clean
+    fi
+
+    make 1>$stdout_target
+    if [ $? -ne 0 ]; then
+        retval=1
+    else
+        # Installing is perhaps redundant (at least for local [non-CI]
+        # builds) because the library is available at fmt-x.y.z/libfmt.a
+        # and the headers are available in fmt-x.y.z/include/fmt/
+        if [ "x${lprefix}" != "x" ]; then
+            make install 1>$stdout_target
+            if [ $? -ne 0 ]; then retval=1; fi
+        fi
+    fi
 fi
-
-make 1>$stdout_target
-if [ $? -ne 0 ]; then return 1; fi
-
-# Installing is perhaps redundant (at least for local [non-CI]
-# builds) because the library is available at fmt-x.y.z/libfmt.a
-# and the headers are available in fmt-x.y.z/include/fmt/
-make install 1>$stdout_target
-if [ $? -ne 0 ]; then return 1; fi
 
 lprefix=""
 export CC="";export CXX=""
@@ -210,4 +217,4 @@ export CXXFLAGS=""
 export CFLAGS=""
 export SDKROOT=""
 
-return 0
+return $retval
