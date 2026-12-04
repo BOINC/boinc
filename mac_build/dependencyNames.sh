@@ -40,7 +40,7 @@
 opensslDirName="openssl-4.0.2"
 opensslBaseName="openssl"
 opensslFileName="openssl-4.0.2.tar.gz"
-opensslURL="https://www.openssl.org/source/openssl-4.0.2.tar.gz"
+opensslURL="https://github.com/openssl/openssl/releases/download/openssl-4.0.2/openssl-4.0.2.tar.gz"
 
 caresDirName="c-ares-1.34.8"
 caresBaseName="c-ares"
@@ -65,12 +65,17 @@ freetypeURL="https://download.savannah.gnu.org/releases/freetype/freetype-2.11.0
 ftglDirName="ftgl-2.1.3~rc5"
 ftglBaseName="ftgl"
 ftglFileName="ftgl-2.1.3-rc5.tar.gz"
-ftglURL="https://sourceforge.net/projects/ftgl/files/FTGL%20Source/2.1.3%7Erc5/ftgl-2.1.3-rc5.tar.gz"
+ftglURL="https://sourceforge.net/projects/ftgl/files/FTGL%20Source/2.1.3~rc5/ftgl-2.1.3-rc5.tar.gz/download"
 
 zipDirName="libzip-1.11.4"
 zipBaseName="libzip"
 zipFileName="libzip-1.11.4.tar.gz"
 zipURL="https://libzip.org/download/libzip-1.11.4.tar.gz"
+
+fmtDirName="fmt-12.2.1"
+fmtBaseName="fmt"
+fmtFileName="fmt-12.2.1.tar.gz"
+fmtURL="https://github.com/fmtlib/fmt/archive/refs/tags/12.2.1.tar.gz"
 
 nlohmannJsonDirName="json"
 nlohmannJsonBaseName="nlohmann-json"
@@ -78,8 +83,8 @@ nlohmannJsonFileName="json.tar.xz"
 nlohmannJsonURL="https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz"
 
 # The baseNames and dirNames arrays are used by the checkDpendentVesions.sh script
-baseNames=(${opensslBaseName} ${caresBaseName} ${curlBaseName} ${wxWidgetsBaseName} ${freetypeBaseName} ${ftglBaseName} ${zipBaseName} ${nlohmannJsonBaseName})
+baseNames=(${opensslBaseName} ${caresBaseName} ${curlBaseName} ${wxWidgetsBaseName} ${freetypeBaseName} ${ftglBaseName} ${zipBaseName} ${fmtBaseName} ${nlohmannJsonBaseName})
 
-dirNames=(${opensslDirName} ${caresDirName} ${curlDirName} ${wxWidgetsDirName} ${freetypeDirName} ${ftglDirName} ${zipDirName} ${nlohmannJsonDirName})
+dirNames=(${opensslDirName} ${caresDirName} ${curlDirName} ${wxWidgetsDirName} ${freetypeDirName} ${ftglDirName} ${zipDirName} ${fmtDirName} ${nlohmannJsonDirName})
 
 return 0
