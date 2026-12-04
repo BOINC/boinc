@@ -118,8 +118,15 @@ download_and_build() {
     if [ -e "${FLAGFILE}" ]; then
         # skip binary check for header-only libraries (e.g. nlohmann-json) which don't have a PRODUCTNAME
         if [ "x${PRODUCTNAME}" != "x" ]; then
-            lipo "${PREFIX}/lib/${PRODUCTNAME}" -verify_arch ${ARCHS}
-            if [ $? -eq 0 ]; then
+            missing=0
+            for arch in ${ARCHS}; do    ## Note: do not enclose ${ARCHS} in quotes
+                lipo "${PREFIX}/lib/${PRODUCTNAME}" -verify_arch "$arch"
+                if [ $? -ne 0 ]; then
+                    missing=1
+                    echo "Missing architecture: $arch"
+                fi
+            done
+            if [ $missing -eq 0 ]; then
                 echo "${DIRNAME} seems already to be present in ${PREFIX}"
                 return 0
             else
@@ -141,7 +148,7 @@ download_and_build() {
     fi
     if [ ! -d ${DIRNAME} ]; then
         if [ ! -e ${FILENAME} ]; then
-            wget ${DLURL}
+            wget -O ${FILENAME} ${DLURL}
         fi
         tar -xf ${FILENAME}
     fi
@@ -173,6 +180,7 @@ download_and_build "${wxWidgetsDirName}" "${wxWidgetsFileName}" "${wxWidgetsURL}
 download_and_build "${freetypeDirName}" "${freetypeFileName}" "${freetypeURL}" "${ROOTDIR}/mac_build/buildfreetype.sh" "libfreetype.a" "x86_64 arm64"
 download_and_build "${ftglDirName}" "${ftglFileName}" "${ftglURL}" "${ROOTDIR}/mac_build/buildFTGL.sh" "libftgl.a" "x86_64 arm64"
 download_and_build "${zipDirName}" "${zipFileName}" "${zipURL}" "${ROOTDIR}/mac_build/buildlibzip.sh" "libzip.a" "x86_64 arm64"
+download_and_build "${fmtDirName}" "${fmtFileName}" "${fmtURL}" "${ROOTDIR}/mac_build/buildfmt.sh" "libfmt.a" "x86_64 arm64"
 # header only libraries, skip product name and archs
 download_and_build "${nlohmannJsonDirName}" "${nlohmannJsonFileName}" "${nlohmannJsonURL}" "${ROOTDIR}/mac_build/buildnlohmann-json-CI.sh" "" ""
 
