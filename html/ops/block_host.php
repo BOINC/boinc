@@ -29,7 +29,7 @@ include_once( "../inc/prefs.inc" );
 db_init();
 
 $hostid = get_int('hostid', true);
-if ($hostid) {
+if (!$hostid) {
     error_page("no hostid");
 }
 

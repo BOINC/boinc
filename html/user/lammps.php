@@ -57,7 +57,7 @@ function lammps_est() {
     system("unzip pot_files >/dev/null");
     $stime = time();
     $p = proc_open("$cmd", $descs, $pipes);
-    $test_steps = 0;
+    $test_steps = 1;
     while (1) {
         $ctime=time();
         if($ctime-$stime >=2 and ! file_exists("log.1")){

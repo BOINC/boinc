@@ -154,11 +154,11 @@ function is_https() {
 
 function secure_url_base() {
     if (defined('SECURE_URL_BASE')) return SECURE_URL_BASE;
-    return master_url();
+    return URL_BASE;
 }
 
 function url_base() {
-    return is_https()?secure_url_base():master_url();
+    return is_https()?secure_url_base():URL_BASE;
 }
 
 function send_cookie($name, $value, $permanent, $ops=false) {
