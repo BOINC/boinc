@@ -1,0 +1,10 @@
+{
+    "name": "boinc-apps",
+    "dependencies":
+    [
+        {
+          "name": "libzip",
+          "default-features": false
+        }
+    ]
+}

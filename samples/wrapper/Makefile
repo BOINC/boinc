@@ -36,7 +36,7 @@ BOINC_SOURCE_ZIP_DIR = $(BOINC_DIR)/zip
 ifdef RELEASE_ARCH
   CFLAGS += -O3 -flto
   CXXFLAGS += -O3 -flto
-  LDFLAGS += -O3 -flto -s -static-libstdc++
+  LDFLAGS += -O3 -flto -s -static-libstdc++ -static-libgcc
 else
   CFLAGS += -O0 -g
   CXXFLAGS += -O0 -g
@@ -78,6 +78,12 @@ ifdef BUILD_APPS_WITH_VCPKG
     -L$(VCPKG_DIR)/lib
 endif
 
+# libzip: configure (--enable-boinczip) sets LIBZIP_LIBS from pkg-config;
+# pass LIBZIP_LIBS to configure to link another libzip, e.g. a static one
+ifndef LIBZIP_LIBS
+  LIBZIP_LIBS = -lzip -lz
+endif
+
 PROGS = wrapper$(WRAPPER_RELEASE_SUFFIX)
 
 all: $(PROGS)
@@ -97,4 +103,4 @@ install: all
 wrapper$(WRAPPER_RELEASE_SUFFIX): wrapper.o $(MAKEFILE_STDLIB) $(BOINC_LIB_DIR)/libboinc.a $(BOINC_API_DIR)/libboinc_api.a
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $(LDFLAGS) $(MINGW_WRAPPER_FLAGS) -o wrapper$(WRAPPER_RELEASE_SUFFIX) wrapper.o \
 	$(MAKEFILE_LDFLAGS) $(BOINC_API_DIR)/libboinc_api.a $(BOINC_LIB_DIR)/libboinc.a \
-	$(BOINC_ZIP_DIR)/libboinc_zip.a -lzip -lz $(MINGW_LIBS) $(STDCPPTC)
+	$(BOINC_ZIP_DIR)/libboinc_zip.a $(LIBZIP_LIBS) $(MINGW_LIBS) $(STDCPPTC)
