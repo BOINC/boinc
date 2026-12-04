@@ -961,10 +961,13 @@ int add_result_to_reply(
     APP* app = ssp->lookup_app(wu.appid);
     if (!app) {
         log_messages.printf(MSG_CRITICAL,
-            "[WU#%lu] add_result_to_reply(): app not found\n", wu.id
+            "[WU#%lu] add_result_to_reply(): app %lu not found\n", wu.id, wu.appid
         );
         return ERR_NULL;
     }
+
+    (void) locality_scheduling;
+
 
     result.hostid = g_reply->host.id;
     result.userid = g_reply->user.id;
