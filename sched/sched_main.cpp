@@ -581,7 +581,12 @@ int main(int argc, char** argv) {
         }
         copy_stream(stdin, fout);
         boinc::fclose(fout);
-        stat(req_path, &statbuf);
+        if (stat(req_path, &statbuf) != 0) {
+            log_messages.printf(MSG_CRITICAL,
+                "can't stat request file\n"
+            );
+            exit(1);
+        }
         if (length>=0 && (statbuf.st_size != length)) {
             log_messages.printf(MSG_CRITICAL,
                 "Request length %d != CONTENT_LENGTH %d\n",
