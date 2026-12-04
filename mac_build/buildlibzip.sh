@@ -18,7 +18,7 @@
 # along with BOINC.  If not, see <http://www.gnu.org/licenses/>.
 #
 #
-# Script to build Macintosh 64-bit Intel library of libzip for
+# Script to build Macintosh 64-bit (x86_64/arm64) library of libzip for
 # use in building BOINC.
 #
 # Updated 10/4/26 for Xcode27 support
@@ -45,10 +45,10 @@
 ##   Download CMake from https://cmake.org/download/
 ##   Open the disk image file and drag the CMAKE app into the /Applications
 ##       directory
-##   Eject the disk image and open the Cmake app
+##   Eject the disk image and open the CMake app
 ##   Enter the following in Terminal:
 ##       sudo "/Applications/CMake.app/Contents/bin/cmake-gui" --install
-##   Emter your password when prompted
+##   Enter your password when prompted
 ##
 ## For detailed build instructions, see mac_build/HowToBuildBOINC_XCode.rtf
 ##
@@ -174,8 +174,6 @@ if [ -d "${libPath}" ]; then
     if [ $? -ne 0 ]; then return 1; fi
 fi
 
-# Build for x86_64 architecture
-
 ## The "-Werror=unguarded-availability" compiler flag generates an error if
 ## there is an unguarded API not available in our Deployment Target. This
 ## helps ensure libzip won't try to use unavailable APIs on older Mac
@@ -184,70 +182,16 @@ fi
 #
 export CC="${GCCPATH}";export CXX="${GPPPATH}"
 export CPPFLAGS=""
-export LDFLAGS="-Wl,-syslibroot,${SDKPATH},-arch,x86_64"
-export CXXFLAGS="-isysroot ${SDKPATH} -Werror=unguarded-availability -arch x86_64 -mmacosx-version-min=${targetOSVers} -stdlib=libc++ -DMAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION -DMAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION -DMACOSX_DEPLOYMENT_TARGET=${targetOSVers}"
-export CFLAGS="-isysroot ${SDKPATH} -Werror=unguarded-availability -mmacosx-version-min=${targetOSVers} -arch x86_64 -DMAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION -DMAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION -DMACOSX_DEPLOYMENT_TARGET=${targetOSVers}"
+export LDFLAGS="-Wl,-syslibroot,${SDKPATH}"
+export CXXFLAGS="-isysroot ${SDKPATH} -Werror=unguarded-availability -mmacosx-version-min=${targetOSVers} -stdlib=libc++ -DMAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION -DMAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION -DMACOSX_DEPLOYMENT_TARGET=${targetOSVers}"
+export CFLAGS="-isysroot ${SDKPATH} -Werror=unguarded-availability -mmacosx-version-min=${targetOSVers} -DMAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION -DMAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION -DMACOSX_DEPLOYMENT_TARGET=${targetOSVers}"
 export SDKROOT="${SDKPATH}"
 export MACOSX_DEPLOYMENT_TARGET=${targetOSVers}
 export MAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION
 export MAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION
 
-cmake --fresh -B . -S . -DCMAKE_INSTALL_PREFIX=${lprefix} -DCMAKE_OSX_ARCHITECTURES=x86_64 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DENABLE_COMMONCRYPTO=OFF -DENABLE_GNUTLS=OFF -DENABLE_MBEDTLS=OFF -DENABLE_OPENSSL=OFF -DENABLE_WINDOWS_CRYPTO=OFF -DENABLE_BZIP2=OFF -DENABLE_LZMA=OFF -DENABLE_ZSTD=OFF -DENABLE_FDOPEN=OFF -DBUILD_TOOLS=OFF -DBUILD_REGRESS=OFF -DBUILD_OSSFUZZ=OFF -DBUILD_EXAMPLES=OFF -DBUILD_DOC=OFF
+cmake --fresh -B . -S . -DCMAKE_INSTALL_PREFIX=${lprefix} -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DENABLE_COMMONCRYPTO=OFF -DENABLE_GNUTLS=OFF -DENABLE_MBEDTLS=OFF -DENABLE_OPENSSL=OFF -DENABLE_WINDOWS_CRYPTO=OFF -DENABLE_BZIP2=OFF -DENABLE_LZMA=OFF -DENABLE_ZSTD=OFF -DENABLE_FDOPEN=OFF -DBUILD_TOOLS=OFF -DBUILD_REGRESS=OFF -DBUILD_OSSFUZZ=OFF -DBUILD_EXAMPLES=OFF -DBUILD_DOC=OFF
 if [ $? -ne 0 ]; then return 1; fi
-
-if [ "${doclean}" = "yes" ]; then
-    make clean
-fi
-
-make 1>$stdout_target
-if [ $? -ne 0 ]; then return 1; fi
-make install 1>$stdout_target
-if [ $? -ne 0 ]; then return 1; fi
-
-# Now see if we can build for arm64
-# Note: Some versions of Xcode 12 don't support building for arm64
-if [ $GCC_can_build_arm64 = "yes" ]; then
-
-    export CC="${GCCPATH}";export CXX="${GPPPATH}"
-    export CPPFLAGS=""
-    export LDFLAGS="-Wl,-syslibroot,${SDKPATH},-arch,arm64"
-    export CXXFLAGS="-isysroot ${SDKPATH} -Werror=unguarded-availability -target arm64-apple-macos${targetOSVers} -mmacosx-version-min=${targetOSVers} -stdlib=libc++ -DMAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION -DMAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION -DMACOSX_DEPLOYMENT_TARGET=${targetOSVers}"
-    export CFLAGS="-isysroot ${SDKPATH} -Werror=unguarded-availability -mmacosx-version-min=${targetOSVers} -target arm64-apple-macos${targetOSVers} -DMAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION -DMAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION -DMACOSX_DEPLOYMENT_TARGET=${targetOSVers}"
-    export SDKROOT="${SDKPATH}"
-    export MACOSX_DEPLOYMENT_TARGET=${targetOSVers}
-    export MAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION
-    export MAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION
-
-    cmake --fresh -B . -S . -DCMAKE_INSTALL_PREFIX=${lprefix} -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DENABLE_COMMONCRYPTO=OFF -DENABLE_GNUTLS=OFF -DENABLE_MBEDTLS=OFF -DENABLE_OPENSSL=OFF -DENABLE_WINDOWS_CRYPTO=OFF -DENABLE_BZIP2=OFF -DENABLE_LZMA=OFF -DENABLE_ZSTD=OFF -DENABLE_FDOPEN=OFF -DBUILD_TOOLS=OFF -DBUILD_REGRESS=OFF -DBUILD_OSSFUZZ=OFF -DBUILD_EXAMPLES=OFF -DBUILD_DOC=OFF
-    if [ $? -ne 0 ]; then
-        echo "              ******"
-        echo "libzip: x86_64 build succeeded but could not build for arm64."
-        echo "              ******"
-    else
-
-        mv -f ./lib/libzip.a ./lib/libzip_x86_64.a
-
-        # Build for arm64 architecture
-        make clean 1>$stdout_target
-
-        make 1>$stdout_target
-        if [ $? -ne 0 ]; then
-            rm -f ./lib/libzip_x86_64.a
-            return 1
-        fi
-
-        mv -f ./lib/libzip.a ./lib/libzip_arm64.a
-
-        # combine x86_64 and arm libraries
-        lipo -create ./lib/libzip_x86_64.a ./lib/libzip_arm64.a -output "./lib/libzip.a"
-        if [ $? -ne 0 ]; then
-            rm -f ./lib/libzip_x86_64.a ./lib/libzip_arm64.a
-            return 1
-         fi
-
-        rm -f ./lib/libzip_x86_64.a ./lib/libzip_arm64.a
-    fi
-fi
 
 if [ "x${lprefix}" != "x" ]; then
     make install 1>$stdout_target
