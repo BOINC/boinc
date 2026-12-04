@@ -953,6 +953,10 @@ bool PLAN_CLASS_SPEC::check(
         for (int i=1; i<sreq.coprocs.n_rsc; i++) {
             if (!regexec(&(gpu_type_regex), sreq.coprocs.coprocs[i].type, 0, NULL, 0)) {
                 cpp = &sreq.coprocs.coprocs[i];
+                if (double_precision_fp && !cpp->opencl_prop.double_fp_config) {
+                    cpp = 0;
+                    continue;
+                }
                 break;
             }
         }
@@ -971,6 +975,15 @@ bool PLAN_CLASS_SPEC::check(
             if (config.debug_version_select) {
                 log_messages.printf(MSG_NORMAL,
                     "[version] plan_class_spec: No %s found\n", gpu_type
+                );
+            }
+            return false;
+        }
+        if (double_precision_fp && !cpp->opencl_prop.double_fp_config) {
+            if (config.debug_version_select) {
+                log_messages.printf(MSG_NORMAL,
+                    "[version] plan_class_spec: %s lacks double precision",
+                    cpp->type
                 );
             }
             return false;
