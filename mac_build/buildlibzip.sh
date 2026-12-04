@@ -174,6 +174,8 @@ if [ -d "${libPath}" ]; then
     if [ $? -ne 0 ]; then return 1; fi
 fi
 
+retval=0
+
 ## The "-Werror=unguarded-availability" compiler flag generates an error if
 ## there is an unguarded API not available in our Deployment Target. This
 ## helps ensure libzip won't try to use unavailable APIs on older Mac
@@ -191,8 +193,6 @@ export MAC_OS_X_VERSION_MAX_ALLOWED=$MAC_OS_VERSION
 export MAC_OS_X_VERSION_MIN_REQUIRED=$MAC_OS_VERSION
 
 cmake --fresh -B . -S . -DCMAKE_INSTALL_PREFIX="${lprefix}" -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DENABLE_COMMONCRYPTO=OFF -DENABLE_GNUTLS=OFF -DENABLE_MBEDTLS=OFF -DENABLE_OPENSSL=OFF -DENABLE_WINDOWS_CRYPTO=OFF -DENABLE_BZIP2=OFF -DENABLE_LZMA=OFF -DENABLE_ZSTD=OFF -DENABLE_FDOPEN=OFF -DBUILD_TOOLS=OFF -DBUILD_REGRESS=OFF -DBUILD_OSSFUZZ=OFF -DBUILD_EXAMPLES=OFF -DBUILD_DOC=OFF
-
-retval=0
 
 if [ $? -ne 0 ]; then
     retval=1

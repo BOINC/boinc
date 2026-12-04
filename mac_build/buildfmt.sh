@@ -171,6 +171,8 @@ if [ -d "${libPath}" ]; then
     if [ $? -ne 0 ]; then return 1; fi
 fi
 
+retval=0
+
 ## The "-Werror=unguarded-availability" compiler flag generates an error if
 ## there is an unguarded API not available in our Deployment Target. This
 ## helps ensure fmt won't try to use unavailable APIs on older Mac
