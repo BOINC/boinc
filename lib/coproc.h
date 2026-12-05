@@ -537,6 +537,6 @@ struct COPROCS {
     }
 };
 
-extern void fake_opencl_gpu(char*);
+extern void fake_opencl(OPENCL_DEVICE_PROP &op, const char* name);
 
 #endif

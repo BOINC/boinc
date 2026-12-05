@@ -58,6 +58,7 @@
 #include "cs_proxy.h"
 #include "cs_trickle.h"
 #include "file_names.h"
+#include "gpu_detect.h"
 #include "hostinfo.h"
 #include "http_curl.h"
 #include "network.h"
@@ -636,7 +637,10 @@ int CLIENT_STATE::init() {
         coprocs.intel_gpu.fake(512*MEGA, 256*MEGA, 2);
 #endif
 #if 0
-        fake_opencl_gpu("Mali-T628");
+        OPENCL_DEVICE_PROP op;
+        fake_opencl(op, "Mali-T628");
+        msg_printf(NULL, MSG_INFO, "Faking a Mali GPU");
+        other_opencls.push_back(op);
 #endif
     }
 
