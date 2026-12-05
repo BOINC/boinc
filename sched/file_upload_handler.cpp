@@ -758,7 +758,7 @@ int main(int argc, char *argv[]) {
     // check if --variety was specified and add it to config.upload_dir
     if (!variety.empty()) {
         log_messages.printf(MSG_NORMAL, "Using variety: %s\n", variety.c_str());
-        strcat(config.upload_dir, variety.c_str());
+        safe_strcat(config.upload_dir, variety.c_str());
     }
 
     log_messages.pid = getpid();

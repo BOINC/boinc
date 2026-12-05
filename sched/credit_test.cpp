@@ -333,6 +333,10 @@ int main(int argc, char** argv) {
     WORKUNIT wu;
     int retval;
     FILE* f = fopen("credit_test_unsorted", "w");
+    if (!f) {
+        printf("can't open credit_test_unsorted\n");
+        exit(1);
+    }
 
     if (argc > 1) {
         min_credit = atof(argv[1]);
