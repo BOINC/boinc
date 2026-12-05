@@ -100,7 +100,6 @@ struct PLAN_CLASS_SPEC {
     double max_gpu_peak_flops;
     bool have_gpu_type_regex;
     regex_t gpu_type_regex;
-    bool fp_double;
 
     // AMD/ATI apps
     //

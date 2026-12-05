@@ -954,6 +954,12 @@ bool PLAN_CLASS_SPEC::check(
             if (!regexec(&(gpu_type_regex), sreq.coprocs.coprocs[i].type, 0, NULL, 0)) {
                 cpp = &sreq.coprocs.coprocs[i];
                 if (double_precision_fp && !cpp->opencl_prop.double_fp_config) {
+                    if (config.debug_version_select) {
+                        log_messages.printf(MSG_NORMAL,
+                            "[version] plan_class_spec: %s lacks double precision\n",
+                            cpp->type
+                        );
+                    }
                     cpp = 0;
                     continue;
                 }
@@ -982,7 +988,7 @@ bool PLAN_CLASS_SPEC::check(
         if (double_precision_fp && !cpp->opencl_prop.double_fp_config) {
             if (config.debug_version_select) {
                 log_messages.printf(MSG_NORMAL,
-                    "[version] plan_class_spec: %s lacks double precision",
+                    "[version] plan_class_spec: %s lacks double precision\n",
                     cpp->type
                 );
             }
@@ -1395,10 +1401,23 @@ int PLAN_CLASS_SPEC::parse(XML_PARSER& xp) {
         }
         if (xp.parse_bool("vm_accel_required", vm_accel_required)) continue;
 
-        if (xp.parse_long("min_wu_id", min_wu_id)) {wu_restricted_plan_class = true; continue;}
-        if (xp.parse_long("max_wu_id", max_wu_id)) {wu_restricted_plan_class = true; continue;}
-        if (xp.parse_long("min_batch", min_batch)) {wu_restricted_plan_class = true; continue;}
-        if (xp.parse_long("max_batch", max_batch)) {wu_restricted_plan_class = true; continue;}
+        if (xp.parse_long("min_wu_id", min_wu_id)) {
+            wu_restricted_plan_class = true;
+            continue;
+        }
+        if (xp.parse_long("max_wu_id", max_wu_id)) {
+            wu_restricted_plan_class = true;
+            continue;
+        }
+        if (xp.parse_long("min_batch", min_batch)) {
+            wu_restricted_plan_class = true;
+            continue;
+        }
+        if (xp.parse_long("max_batch", max_batch)) {
+            wu_restricted_plan_class = true;
+            continue;
+        }
+        fprintf(stderr, "plan_class_spec.xml: unexpected %s\n", xp.parsed_tag);
     }
     return ERR_XML_PARSE;
 }

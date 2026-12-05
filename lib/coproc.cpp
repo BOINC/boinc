@@ -1100,6 +1100,7 @@ void fake_opencl(OPENCL_DEVICE_PROP &op, const char* type) {
     op.max_compute_units = 2;
     strcpy(op.opencl_platform_version, "OpenCL 1.2 v1.r14p0-01rel0.0fe2d25ca074016740f8ab3fb451b151");
     strcpy(op.opencl_device_version,   "OpenCL 1.2 v1.r14p0-01rel0.0fe2d25ca074016740f8ab3fb451b151");
+    op.opencl_device_version_int = 102;
     strcpy(op.opencl_driver_version, "1.2");
     op.is_used = COPROC_USED;
 }
