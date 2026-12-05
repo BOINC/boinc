@@ -122,11 +122,11 @@
     <!-- ARM GPU -->
     <plan_class>
         <name>                  arm_gpu     </name>
-        <gpu_type_regex>        Adreno.*    </gpu_type_regex>
+        <gpu_type_regex>        Mali.*      </gpu_type_regex>
     </plan_class>
     <plan_class>
         <name>                  arm_gpu_dp  </name>
-        <gpu_type_regex>        Adreno.*    </gpu_type_regex>
+        <gpu_type_regex>        Mali.*      </gpu_type_regex>
         <double_precision_fp/>
     </plan_class>
 

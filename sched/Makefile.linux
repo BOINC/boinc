@@ -118,8 +118,13 @@ PC_TEST_OBJS = plan_class_test.o \
     sched_types.o \
     time_stats_log.o
 
+LIBS2 = libsched.a \
+    -L /usr/local/lib/ \
+    -lmariadb \
+    -lcurl -lssl -lcrypto \
+    -lz
 plan_class_test: $(PC_TEST_OBJS)
-	$(CC) $(PC_TEST_OBJS)  $(LIBS) -o plan_class_test
+	$(CC) $(PC_TEST_OBJS) $(LIBS2) -L../lib -lboinc -o plan_class_test
 
 dependencies: $(SRC)
 	$(CC) -M $(SRC) > dependencies
