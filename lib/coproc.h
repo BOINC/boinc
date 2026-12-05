@@ -107,13 +107,16 @@ struct XML_PARSER;
 #define PROC_TYPE_AMD_GPU    2
 #define PROC_TYPE_INTEL_GPU  3
 #define PROC_TYPE_APPLE_GPU  4
-#define NPROC_TYPES          5
+#define PROC_TYPE_OTHER_GPU  5
+    // typically an integrated GPU reported by OpenCL
+#define NPROC_TYPES          6
 
 extern const char* proc_type_name(int);
     // user-readable name
 extern const char* proc_type_name_xml(int);
     // name used in XML and COPROC::type
 extern int coproc_type_name_to_num(const char* name);
+extern bool coproc_name_is_big4(const char* name);
 
 // deprecated, but keep for simplicity
 #define GPU_TYPE_NVIDIA proc_type_name_xml(PROC_TYPE_NVIDIA_GPU)
@@ -429,7 +432,7 @@ struct COPROCS {
         bool use_all,
         IGNORE_GPU_INSTANCE& ignore_gpu_instance
     );
-    cl_int get_opencl_info(
+    static cl_int get_opencl_info(
         OPENCL_DEVICE_PROP& prop,
         cl_uint device_index,
         std::vector<std::string>& warnings
@@ -463,6 +466,7 @@ struct COPROCS {
         nvidia.clear();
         ati.clear();
         intel_gpu.clear();
+        apple_gpu.clear();
         COPROC c;
         strcpy(c.type, "CPU");
         c.clear_usage();
@@ -522,6 +526,13 @@ struct COPROCS {
         case PROC_TYPE_AMD_GPU: return &ati;
         case PROC_TYPE_INTEL_GPU: return &intel_gpu;
         case PROC_TYPE_APPLE_GPU: return &apple_gpu;
+        case PROC_TYPE_OTHER_GPU:
+            for (int i=1; i<n_rsc; i++) {
+                COPROC* cp = &coprocs[i];
+                if (!coproc_name_is_big4(cp->type)) {
+                    return cp;
+                }
+            }
         }
         return NULL;
     }

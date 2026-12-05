@@ -1170,3 +1170,14 @@ int coproc_type_name_to_num(const char* name) {
     if (!strcmp(name, "apple_gpu")) return PROC_TYPE_APPLE_GPU;
     return -1;      // Some other type
 }
+
+// is the name one of the big 4?
+//
+bool coproc_name_is_big4(const char* name) {
+    if (!strcmp(name, "CUDA")) return true;
+    if (!strcmp(name, "NVIDIA")) return true;
+    if (!strcmp(name, "ATI")) return true;
+    if (!strcmp(name, "intel_gpu")) return true;
+    if (!strcmp(name, "apple_gpu")) return true;
+    return false;
+}

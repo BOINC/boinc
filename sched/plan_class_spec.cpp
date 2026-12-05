@@ -1148,24 +1148,16 @@ bool PLAN_CLASS_SPEC::check(
 
         if (!strcmp(gpu_type, "amd") || !strcmp(gpu_type, "ati")) {
             hu.proc_type = PROC_TYPE_AMD_GPU;
-            hu.gpu_usage = gpu_usage;
         } else if (!strcmp(gpu_type, "nvidia")) {
             hu.proc_type = PROC_TYPE_NVIDIA_GPU;
-            hu.gpu_usage = gpu_usage;
         } else if (strstr(gpu_type, "intel") == gpu_type) {
             hu.proc_type = PROC_TYPE_INTEL_GPU;
-            hu.gpu_usage = gpu_usage;
         } else if (strstr(gpu_type, "apple") == gpu_type) {
             hu.proc_type = PROC_TYPE_APPLE_GPU;
-            hu.gpu_usage = gpu_usage;
         } else {
-            if (config.debug_version_select) {
-                log_messages.printf(MSG_NORMAL,
-                    "[version] plan_class_spec: unknown GPU supplied: %s\n",
-                    gpu_type
-                );
-            }
+            hu.proc_type = PROC_TYPE_OTHER_GPU;
         }
+        hu.gpu_usage = gpu_usage;
     } else {
         // CPU only
         //
@@ -1417,7 +1409,9 @@ int PLAN_CLASS_SPEC::parse(XML_PARSER& xp) {
             wu_restricted_plan_class = true;
             continue;
         }
-        fprintf(stderr, "plan_class_spec.xml: unexpected %s\n", xp.parsed_tag);
+        log_messages.printf(MSG_NORMAL,
+            "plan_class_spec.xml: unexpected %s\n", xp.parsed_tag
+        );
     }
     return ERR_XML_PARSE;
 }
