@@ -160,7 +160,7 @@ void WORK_REQ::get_job_limits() {
         if (proc_type < 0) continue;
         n = cp.count;
         if (n > MAX_GPUS) n = MAX_GPUS;
-        ninstances[proc_type] = n;
+        ninstances[proc_type] += n;
         effective_ngpus += n;
     }
 
@@ -587,17 +587,19 @@ static int add_usage_to_wu(WORKUNIT &wu, HOST_USAGE &hu) {
         COPROC *cp = g_request->coprocs.proc_type_to_coproc(hu.proc_type);
         if (!cp) {
             log_messages.printf(MSG_CRITICAL,
-                "[WU#%ul] coproc not found for proc type %d\n",
+                "[WU#%lu] coproc not found for proc type %d\n",
                 wu.id, hu.proc_type
             );
             return -1;
         }
+        char buf[256];
+        xml_escape(cp->type, buf, sizeof(buf));
         xml += format(
             "   <coproc>\n"
             "        <type>{}</type>\n"
             "        <count>{}</count>\n"
             "    </coproc>\n",
-            cp->type,
+            buf,
             hu.gpu_usage
         );
     }

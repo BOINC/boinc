@@ -31,6 +31,7 @@ function get_app_types() {
     $t->ati = false;
     $t->intel_gpu = false;
     $t->apple_gpu = false;
+    $t->other_gpu = true;
     $t->count = 0;
 
     $avs = BoincAppVersion::enum("deprecated=0");
@@ -66,6 +67,9 @@ function do_plan_class($plan_class, &$t) {
         $t->count++;
     } else if (strstr($plan_class, "apple_gpu")) {
         $t->apple_gpu = true;
+        $t->count++;
+    } else if (strstr($plan_class, "gpu")) {
+        $t->other_gpu = true;
         $t->count++;
     } else {
         $t->cpu = true;
