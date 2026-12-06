@@ -134,6 +134,22 @@ function unzip_batch_file($user, $batch_file) {
     if ($ret) {
         error_page("unzip error: $ret");
     }
+
+    // unzip recreates symbolic links stored in the archive.
+    // The files are later read and copied to the download directory,
+    // which would follow a link to any file the web server can read.
+    //
+    $it = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator(
+            $batch_dir, FilesystemIterator::SKIP_DOTS
+        )
+    );
+    foreach ($it as $f) {
+        if ($f->isLink()) {
+            system("rm -rf ".escapeshellarg($batch_dir));
+            error_page("batch file contains a symbolic link");
+        }
+    }
     return $batch_dir_name;
 }
 
