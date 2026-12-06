@@ -27,6 +27,7 @@ $user = get_logged_in_user();
 $cmd = get_str("cmd", true);
 
 if ($cmd == "delete") {
+    check_tokens();
     $result = delete_profile($user);
     if (!$result) {
         error_page(tra("couldn't delete profile - please try again later"));
@@ -51,7 +52,7 @@ if you want another profile in the future.")."
 to remove your profile from our database.")."
     <p>
 ";
-    show_button("delete_profile.php?cmd=delete", tra("Yes"), tra("Delete my profile"));
+    show_button("delete_profile.php?cmd=delete".url_tokens(), tra("Yes"), tra("Delete my profile"));
     show_button("index.php", tra("No"), tra("Do not delete my profile"));
 page_tail();
 
