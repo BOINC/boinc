@@ -1148,6 +1148,17 @@ void handle_msgs_from_host() {
 
     for (const MSG_FROM_HOST_DESC& md: g_request->msgs_from_host) {
         g_reply->send_msg_ack = true;
+        // a message that doesn't fit in the DB field would be silently
+        // truncated; reject it instead (but ack it, so that the client
+        // doesn't send it again)
+        //
+        if (md.msg_text.size() >= sizeof(mfh.xml)) {
+            log_messages.printf(MSG_CRITICAL,
+                "[HOST#%lu] message from host too long (%lu bytes), dropped\n",
+                g_reply->host.id, (unsigned long)md.msg_text.size()
+            );
+            continue;
+        }
         mfh.clear();
         mfh.create_time = time(0);
         safe_strcpy(mfh.variety, md.variety);
