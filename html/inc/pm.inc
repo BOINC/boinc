@@ -25,6 +25,7 @@ define('PM_LH_PCT', '30%');
 function pm_header() {
     echo "<div>\n";
     echo "    <a href=\"pm.php?action=inbox\">".tra("Inbox")."</a>\n";
+    echo "    &middot; <a href=\"pm.php?action=sent\">".tra("Sent")."</a>\n";
     echo "    &middot; <a href=\"pm.php?action=new\">".tra("Write")."</a>\n";
     echo "</div>\n";
 }
