@@ -31,7 +31,7 @@ function get_app_types() {
     $t->ati = false;
     $t->intel_gpu = false;
     $t->apple_gpu = false;
-    $t->other_gpu = true;
+    $t->other_gpu = false;
     $t->count = 0;
 
     $avs = BoincAppVersion::enum("deprecated=0");
