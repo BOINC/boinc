@@ -577,7 +577,7 @@ static inline bool is_empty_string(char* parsed_tag, const char* start_tag) {
 
     // handle the archaic form <tag/>, which means empty string
     //
-    if (parsed_tag[n-1] == '/') {
+    if (n && parsed_tag[n-1] == '/') {
         strcpy(tag, parsed_tag);
         tag[n-1] = 0;
         if (!strcmp(tag, start_tag)) {
@@ -937,7 +937,7 @@ int XML_PARSER::copy_element(string& out) {
     // handle <foo/> case
     //
     size_t n = strlen(parsed_tag);
-    if (parsed_tag[n-1] == '/') {
+    if (n && parsed_tag[n-1] == '/') {
         out = "<";
         out += parsed_tag;
         out += ">";
