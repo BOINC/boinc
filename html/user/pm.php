@@ -59,6 +59,7 @@ function do_inbox($logged_in_user) {
         )
     );
 
+    pm_header();
     make_script();
     if (get_int("sent", true) == 1) {
         echo "<h3>".tra("Your message has been sent.")."</h3>\n";
@@ -154,6 +155,84 @@ function do_inbox($logged_in_user) {
         ";
         end_table();
         echo "</form>\n";
+    }
+    page_tail();
+}
+
+// show messages the user has sent.
+// Messages are stored once, in the recipient's inbox,
+// so a message disappears from this list when the recipient deletes it.
+//
+function do_sent($logged_in_user) {
+    page_head(
+        sprintf('%s: %s',
+            tra("Private messages"),
+            tra("Sent")
+        )
+    );
+    pm_header();
+
+    $options = get_output_options($logged_in_user);
+    $msgs = BoincPrivateMessage::enum(
+        "senderid=$logged_in_user->id ORDER BY date DESC"
+    );
+    $nmsgs = count($msgs);
+    if ($nmsgs == 0) {
+        echo tra("You have no sent private messages.");
+    } else {
+        $nshow = $logged_in_user->prefs->display_wrap_postcount;
+        if ($nshow < 1) $nshow = 20;
+        $offset = 0;
+        if ($nmsgs > $nshow) {
+            $offset = get_int('offset', true);
+            if (!$offset || $offset < 0 || $offset >= $nmsgs) $offset = 0;
+            echo sprintf('Showing messages %d to %d of %d',
+                $offset+1,
+                min($offset+$nshow, $nmsgs),
+                $nmsgs
+            );
+            if ($offset) {
+                echo sprintf(
+                    ' &middot; <a href=pm.php?action=sent&offset=%d>Previous %d</a>',
+                    max(0, $offset-$nshow), $nshow
+                );
+            }
+            if ($offset+$nshow < $nmsgs) {
+                echo sprintf(
+                    ' &middot; <a href=pm.php?action=sent&offset=%d>Next %d</a>',
+                    $offset+$nshow, $nshow
+                );
+            }
+        }
+
+        start_table('table-striped');
+        row_heading_array(
+            array(tra("Subject"), tra("Recipient and date"), tra("Message")),
+            array('style="width: 12em;"', 'style="width: 10em;"', "")
+        );
+        $i = 0;
+        foreach ($msgs as $msg) {
+            if ($i<$offset) {
+                $i++;
+                continue;
+            }
+            if ($i>=$offset+$nshow) break;
+            $i++;
+            $recipient = BoincUser::lookup_id($msg->userid);
+            echo "<tr>\n";
+            echo sprintf("<td valign=top>%s</td>\n",
+                htmlspecialchars($msg->subject)
+            );
+            echo "<td valign=top>";
+            if ($recipient) {
+                echo user_links($recipient, BADGE_HEIGHT_SMALL);
+            } else {
+                echo tra("Unknown user");
+            }
+            echo "<br>".time_str($msg->date)."</td>\n";
+            echo "<td valign=top>".output_transform($msg->content, $options)."</td></tr>\n";
+        }
+        end_table();
     }
     page_tail();
 }
@@ -392,6 +471,8 @@ if (!$action) {
 
 if ($action == "inbox") {
     do_inbox($logged_in_user);
+} elseif ($action == "sent") {
+    do_sent($logged_in_user);
 } elseif ($action == "new") {
     if (!$teamid) $teamid = post_int("teamid", true);
     if ($teamid) {
