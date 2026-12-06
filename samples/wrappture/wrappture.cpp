@@ -300,7 +300,7 @@ int TASK::run(int argct, char** argvt) {
         //
         argv[0] = app_path;
         strlcpy(arglist, command_line.c_str(), sizeof(arglist));
-        argc = parse_command_line(arglist, argv+1);
+        argc = parse_command_line(arglist, argv+1, (int)(sizeof(argv)/sizeof(argv[0]))-1);
         setpriority(PRIO_PROCESS, 0, PROCESS_IDLE_PRIORITY);
         retval = execv(app_path, argv);
         perror("execv() failed: ");
