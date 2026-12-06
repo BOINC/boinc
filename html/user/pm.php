@@ -173,10 +173,8 @@ function do_sent($logged_in_user) {
     pm_header();
 
     $options = get_output_options($logged_in_user);
-    $msgs = BoincPrivateMessage::enum(
-        "senderid=$logged_in_user->id ORDER BY date DESC"
-    );
-    $nmsgs = count($msgs);
+    $where = "senderid=$logged_in_user->id";
+    $nmsgs = BoincPrivateMessage::count($where);
     if ($nmsgs == 0) {
         echo tra("You have no sent private messages.");
     } else {
@@ -205,19 +203,20 @@ function do_sent($logged_in_user) {
             }
         }
 
+        // id breaks ties between messages sent in the same second
+        //
+        $msgs = BoincPrivateMessage::enum(
+            sprintf("%s ORDER BY date DESC, id DESC LIMIT %d OFFSET %d",
+                $where, $nshow, $offset
+            )
+        );
+
         start_table('table-striped');
         row_heading_array(
             array(tra("Subject"), tra("Recipient and date"), tra("Message")),
             array('style="width: 12em;"', 'style="width: 10em;"', "")
         );
-        $i = 0;
         foreach ($msgs as $msg) {
-            if ($i<$offset) {
-                $i++;
-                continue;
-            }
-            if ($i>=$offset+$nshow) break;
-            $i++;
             $recipient = BoincUser::lookup_id($msg->userid);
             echo "<tr>\n";
             echo sprintf("<td valign=top>%s</td>\n",
