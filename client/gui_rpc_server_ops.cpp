@@ -1599,6 +1599,7 @@ struct AUTH_INFO {
 };
 
 vector<AUTH_INFO> auth_infos;
+#define MAX_AUTH_INFOS  100
 
 // check HTTP authentication info
 //
@@ -1632,6 +1633,13 @@ void handle_get_auth_id(MIOFILE& fout) {
     ai.id = id++;
     ai.seqno = 0;
     make_secure_random_string(ai.salt);
+    // keep the list bounded: drop the oldest entry when full
+    // (otherwise repeated get_auth_id requests grow it without limit
+    // and slow down every valid_auth() scan)
+    //
+    if (auth_infos.size() >= MAX_AUTH_INFOS) {
+        auth_infos.erase(auth_infos.begin());
+    }
     auth_infos.push_back(ai);
     fout.printf("<auth_id>%d</auth_id>\n<auth_salt>%s</auth_salt>\n", ai.id, ai.salt);
 }
