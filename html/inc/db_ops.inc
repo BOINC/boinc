@@ -362,7 +362,7 @@ class SqlQueryString {
         $this->addeq('app_version_id');
         $this->addeq('exit_status');
         if (isset($_GET['nsecs'])) {
-            $_GET['mod_time'] = date("YmdHis",time() - $_GET['nsecs']);
+            $_GET['mod_time'] = date("YmdHis",time() - (int)$_GET['nsecs']);
         }
         $this->addgt('mod_time');
         $this->addeq_not_CHOOSE_ALL('server_state');
@@ -439,17 +439,17 @@ function admin_show_result_summary() {
     $_GET['sort_by'] = ''; // ignore sort
 
     if (isset($_GET['appid'])) {
-        $query_appid = $_GET['appid'];
+        $query_appid = (int)$_GET['appid'];
     } else {
         $query_appid = "";
     }
     $query_mod_time = 0;
     if (isset($_GET['nsecs'])) {
         //$query_mod_time = time() - $_GET['nsecs'];
-        $query_mod_time = $_GET['nsecs'];
+        $query_mod_time = (int)$_GET['nsecs'];
     }
     if (isset($_GET['workunitid'])) {
-        $query_wuid = $_GET['workunitid'];
+        $query_wuid = (int)$_GET['workunitid'];
     } else {
         $query_wuid = null;
     }
