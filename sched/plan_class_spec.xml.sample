@@ -141,7 +141,6 @@
         <double_precision_fp/>
     </plan_class>
 
-    
     <!-- VirtualBox -->
     <plan_class>
         <name>                  vbox_32     </name>
