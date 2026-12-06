@@ -109,7 +109,7 @@ function get_batch_output_files($auth_str) {
         foreach ($names as $name) {
             $path = dir_hier_path($name, $upload_dir, $fanout);
             if (is_file($path)) {
-                system(" nice -9 zip -jq $zip_basename $path");
+                system("nice -9 zip -jq ".escapeshellarg($zip_basename)." ".escapeshellarg($path));
             }
             // output file may be optional; don't complain if not there
         }
@@ -191,7 +191,7 @@ function get_wu_output_files($wu_id, $auth_str) {
     foreach ($names as $name) {
         $path = dir_hier_path($name, $upload_dir, $fanout);
         if (is_file($path)) {
-            system("nice -9 zip -jq $zip_basename $path");
+            system("nice -9 zip -jq ".escapeshellarg($zip_basename)." ".escapeshellarg($path));
         }
         // output file may be optional; don't complain if not there
         //
