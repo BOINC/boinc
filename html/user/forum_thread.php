@@ -131,7 +131,7 @@ if ($forum->parent_type == 0) {
                     // Show a "this question has been answered" to the author
                     echo "<p>";
                     show_button(
-                        "forum_thread_status.php?id=$thread->id&action=set",
+                        "forum_thread_status.php?id=$thread->id&action=set".url_tokens(),
                         tra("My question was answered"),
                         tra("Click here if your question has been adequately answered")
                     );
@@ -261,13 +261,13 @@ if (!$logged_in_user) {
     if (is_news_forum($forum) && $logged_in_user && ($logged_in_user->id == $thread->owner)) {
         if ($thread->status) {
             show_button_small(
-                "forum_thread_status.php?action=clear&amp;id=$thread->id",
+                "forum_thread_status.php?action=clear&amp;id=$thread->id".url_tokens(),
                 tra("Export as Notice"),
                 "Show this message to all volunteers in the desktop GUI.  Use this only for messages of interest or importance to all volunteers."
             );
         } else {
             show_button_small(
-                "forum_thread_status.php?action=set&amp;id=$thread->id",
+                "forum_thread_status.php?action=set&amp;id=$thread->id".url_tokens(),
                 tra("Don't export"),
                 tra("Don't export this news item as a Notice")
             );
