@@ -494,6 +494,10 @@ int main(int argc, char** argv) {
                     // things default to what was passed on cmdline
                 strcpy(jd2.wu.name, "");
                 _argc = parse_command_line(buf, _argv);
+                if (_argc < 0) {
+                    fprintf(stderr, "job line has too many fields, skipping: %s", buf);
+                    continue;
+                }
                 jd2.parse_stdin_line(_argc, _argv);
                     // get info from stdin line
                 if (!strlen(jd2.wu.name)) {
@@ -536,6 +540,10 @@ int main(int argc, char** argv) {
                 JOB_DESC jd2 = jd;
                 strcpy(jd2.wu.name, "");
                 _argc = parse_command_line(buf, _argv);
+                if (_argc < 0) {
+                    fprintf(stderr, "job line has too many fields, skipping: %s", buf);
+                    continue;
+                }
                 jd2.parse_stdin_line(_argc, _argv);
                 if (!strlen(jd2.wu.name)) {
                     snprintf(jd2.wu.name, sizeof(jd2.wu.name), "%s_%d", jd.wu.name, j);

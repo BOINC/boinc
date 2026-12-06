@@ -261,7 +261,7 @@ void nbytes_to_string(double nbytes, double total_bytes, char* str, int len) {
 #define IN_DOUBLE_QUOTED_TOKEN      2
 #define IN_UNQUOTED_TOKEN           3
 
-int parse_command_line(char* p, char** argv) {
+int parse_command_line(char* p, char** argv, int max_argc) {
     int state = NOT_IN_TOKEN;
     int argc=0;
 
@@ -270,16 +270,20 @@ int parse_command_line(char* p, char** argv) {
         case NOT_IN_TOKEN:
             if (isspace(*p)) {
             } else if (*p == '\'') {
+                // reserve argv[max_argc-1] for the terminating NULL
+                if (argc >= max_argc-1) return -1;
                 p++;
                 argv[argc++] = p;
                 state = IN_SINGLE_QUOTED_TOKEN;
                 break;
             } else if (*p == '\"') {
+                if (argc >= max_argc-1) return -1;
                 p++;
                 argv[argc++] = p;
                 state = IN_DOUBLE_QUOTED_TOKEN;
                 break;
             } else {
+                if (argc >= max_argc-1) return -1;
                 argv[argc++] = p;
                 state = IN_UNQUOTED_TOKEN;
             }

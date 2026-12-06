@@ -29,7 +29,13 @@ extern void strcpy_overlap(char*, const char*);
 extern int ndays_to_string(double x, int smallest_timescale, char *buf);
 extern void nbytes_to_string(double nbytes, double total_bytes, char* str, int len);
 extern std::string flops_to_string(double flops);
-extern int parse_command_line(char*, char**);
+// Split a line into whitespace-separated tokens (handling '' and "" quoting)
+// and store pointers to them in argv[].
+// max_argc is the capacity of argv[]; the function stops and returns -1
+// if the line has more tokens than that (leaving argv[] untouched beyond
+// what was already written), rather than writing past the array.
+//
+extern int parse_command_line(char*, char** argv, int max_argc=100);
 extern void strip_whitespace(char *str);
 extern void strip_whitespace(std::string&);
 extern void strip_quotes(char *str);
