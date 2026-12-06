@@ -28,6 +28,7 @@ function app_version_form($app) {
         <form action=manage_app.php>
         <input type=hidden name=action value=app_version_action>
         <input type=hidden name=app_id value=$app->id>
+        ".form_tokens()."
     ";
     $avs = BoincAppVersion::enum("appid=$app->id");
     start_table('table-striped');
@@ -58,6 +59,7 @@ function app_version_form($app) {
 }
 
 function app_version_action($app) {
+    check_tokens();
     $avs = BoincAppVersion::enum("appid=$app->id");
     foreach ($avs as $av) {
         $x = get_str("dep_$av->id", true);
