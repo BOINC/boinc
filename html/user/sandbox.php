@@ -592,6 +592,7 @@ case 'remove_tags_from_files':
     list_action(false);
     break;
 case 'delete_files':
+    check_tokens();
     delete_files();
     break;
 default:
