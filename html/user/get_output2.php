@@ -82,19 +82,18 @@ function do_result_aux($result, $batch, $file_num=null) {
         // make a temp dir in submit/batchid;
         // make symlinks there, and zip it
         $dir_path = "submit/$batch->id/$result->name";
-        system("rm -r $dir_path");
+        system("rm -r ".escapeshellarg($dir_path));
         mkdir($dir_path);
         for ($i=0; $i<count($phys_names); $i++) {
-            $cmd = sprintf('ln -s %s %s/%s',
-                upload_path($phys_names[$i]),
-                $dir_path,
-                $log_names[$i]
+            $cmd = sprintf('ln -s %s %s',
+                escapeshellarg(upload_path($phys_names[$i])),
+                escapeshellarg("$dir_path/$log_names[$i]")
             );
             system($cmd);
         }
         $cmd = sprintf('cd submit/%d; zip %s',
             $batch->id,
-            $result->name
+            escapeshellarg($result->name)
         );
         system($cmd);
         do_download("$dir_path.zip");
@@ -132,7 +131,7 @@ function do_batch($batch_id, $auth) {
     if (!$batch) die("no batch $batch_id");
     check_auth($auth, $batch);
     $dir_path = sprintf('submit/%d/batch_%d', $batch_id, $batch_id);
-    system("rm -r $dir_path");
+    system("rm -r ".escapeshellarg($dir_path));
     mkdir($dir_path);
 
     $wus = BoincWorkunit::enum("batch=$batch_id and canonical_resultid<>0");
@@ -141,21 +140,17 @@ function do_batch($batch_id, $auth) {
         $phys_names = get_outfile_phys_names($result);
         [$log_names,] = get_outfile_log_names($result);
         if (count($phys_names) == 1) {
-            $cmd = sprintf('ln -s %s %s/%s__%s',
-                upload_path($phys_names[0]),
-                $dir_path,
-                $result->name,
-                $log_names[0]
+            $cmd = sprintf('ln -s %s %s',
+                escapeshellarg(upload_path($phys_names[0])),
+                escapeshellarg("$dir_path/$result->name"."__".$log_names[0])
             );
             system($cmd);
         } else {
             mkdir(sprintf('%s/%s', $dir_path, $result->name));
             for ($i=0; $i<count($phys_names); $i++) {
-                $cmd = sprintf('ln -s %s %s/%s/%s',
-                    upload_path($phys_names[$i]),
-                    $dir_path,
-                    $result->name,
-                    $log_names[$i]
+                $cmd = sprintf('ln -s %s %s',
+                    escapeshellarg(upload_path($phys_names[$i])),
+                    escapeshellarg("$dir_path/$result->name/$log_names[$i]")
                 );
                 system($cmd);
             }
