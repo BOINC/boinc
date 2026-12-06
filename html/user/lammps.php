@@ -438,9 +438,23 @@ function submit_job($app, $batch_id, $info, $cmdline, $i) {
 }
 
 function submit_batch($user, $app) {
+    // the temp file was created by the previous step with tempnam();
+    // accept only such a path, not an arbitrary one from the request
+    //
     $tmpfile = get_str('tmpfile');
-    $x = file_get_contents("$tmpfile");
-    $info = unserialize($x);
+    if (!preg_match('/^\/[A-Za-z0-9_\/]*\/lammps_[A-Za-z0-9]+$/', $tmpfile)
+        || dirname(realpath($tmpfile)?:'') !== realpath("/tmp")
+    ) {
+        error_page("bad tmpfile");
+    }
+    $x = file_get_contents($tmpfile);
+    if ($x === false) {
+        error_page("can't read tmpfile");
+    }
+    $info = unserialize($x, ['allowed_classes' => ['stdClass']]);
+    if (!is_object($info)) {
+        error_page("bad tmpfile");
+    }
 
     $njobs=0;
     $cmdlines = file($info->cmdline_file_path);
