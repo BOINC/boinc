@@ -21,7 +21,7 @@
 
 require_once('../inc/forum.inc');
 
-check_get_args(array("id", "action"));
+check_get_args(array("id", "action", "tnow", "ttok"));
 
 $threadid = get_int('id');
 $thread = BoincThread::lookup_id($threadid);
@@ -36,6 +36,7 @@ if (DISABLE_FORUMS && !is_admin($logged_in_user)) {
 
 $owner = BoincUser::lookup_id($thread->owner);
 if ($logged_in_user->id == $owner->id){
+    check_tokens();
     $action = get_str("action");
     if ($action == "set") {
         $ret = $thread->update("status=1");
