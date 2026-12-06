@@ -728,7 +728,7 @@ int create_container() {
 
 //////////  JOB CONTROL  ////////////
 
-// do an operation (e.g. pause/unpause) on a container.
+// do an operation (e.g. start, kill, pause, unpause) on a container.
 // If it fails, print error msgs and return nonzero.
 //
 int container_op(const char *op) {
@@ -812,8 +812,14 @@ int poll_client_msgs() {
         }
         if (running) {
             retval = container_op("pause");
-            if (retval) return retval;
-            running = false;
+            if (retval) {
+                // don't return error here.
+                // The container might have exited,
+                // in which case the pause command will return error.
+                // Ignore this, detect exit, and finish
+            } else {
+                running = false;
+            }
         }
     } else {
         if (config.verbose == VERBOSE_ALL) {
