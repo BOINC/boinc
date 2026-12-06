@@ -1239,7 +1239,7 @@ case 'update_only_own':
     break;
 
 default:
-    error_page("no such action $action");
+    error_page("no such action ".htmlspecialchars($action));
 }
 
 ?>
