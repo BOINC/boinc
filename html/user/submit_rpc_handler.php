@@ -387,11 +387,17 @@ function xml_get_jobs($r) {
         $job = new StdClass;
         $job->input_files = array();
         $job->command_line = (string)$j->command_line;
+        // the command line is put inside double quotes on a create_work
+        // job line; a quote or a line break would end the token or the line
+        //
+        if (preg_match('/["\x00-\x1f\x7f]/', $job->command_line)) {
+            xml_error(-1, "invalid characters in command line");
+        }
         $job->target_team = (int)$j->target_team;
         $job->target_user = (int)$j->target_user;
         $job->target_host = (int)$j->target_host;
         $job->name = (string)$j->name;
-        if ($job->name && !preg_match('/^[A-Za-z0-9._-]+$/', $job->name)) {
+        if ($job->name && !preg_match('/^[A-Za-z0-9._-]+$/D', $job->name)) {
             // job name is passed unquoted on a command line to create_work;
             // restrict it to characters that can't inject options or
             // overflow its tokenizer with excess whitespace-separated
@@ -419,6 +425,14 @@ function xml_get_jobs($r) {
                 $file->url = (string)$f->url;
                 $file->nbytes = (double)$f->nbytes;
                 $file->md5 = (string)$f->md5;
+                // these are passed unquoted on a create_work job line
+                //
+                if (!preg_match('/^[^\s"\'\\\\\x00-\x1f\x7f]+$/D', $file->url)) {
+                    xml_error(-1, "invalid input file URL");
+                }
+                if (!preg_match('/^[0-9a-fA-F]{32}$/D', $file->md5)) {
+                    xml_error(-1, "invalid input file MD5");
+                }
             } else {
                 $file->source = (string)$f->source;
             }
