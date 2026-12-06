@@ -120,6 +120,7 @@
         <name>aarch64-unknown-linux-gnu</name>
         <name>aarch64-unknown-linux-gnu[cuda1291]</name>
         <name>arm64-apple-darwin</name>
+        <name>windows_arm64</name>
         <name>windows_x86_64</name>
         <name>windows_x86_64[cuda1180]</name>
         <name>windows_x86_64[cuda1291]</name>
@@ -290,6 +291,7 @@
         <name>x86_64-pc-linux-gnu[GW-cuda-580-2G]</name>
         <name>x86_64-pc-linux-gnu[GW-opencl-ati-2G]</name>
         <name>x86_64-pc-linux-gnu[GW-opencl-nvidia]</name>
+        <name>x86_64-pc-linux-gnu[GW-opencl-nvidia-2G]</name>
         <name>x86_64-pc-linux-gnu[GW-opencl-nvidia-570-2G]</name>
         <name>x86_64-pc-linux-gnu[opencl-intel_gpu]</name>
     </platforms>
@@ -552,6 +554,7 @@
         <name>arm64-apple-darwin[cpuGFN19_mt]</name>
         <name>arm64-apple-darwin[cpuGFN20_mt]</name>
         <name>arm64-apple-darwin[cpuGFN21_mt]</name>
+        <name>arm64-apple-darwin[cpuGFN22_mt]</name>
         <name>arm64-apple-darwin[opencl_Apple_M_GFN15]</name>
         <name>arm64-apple-darwin[opencl_Apple_M_GFN16]</name>
         <name>arm64-apple-darwin[opencl_Apple_M_GFN17MEGA]</name>
