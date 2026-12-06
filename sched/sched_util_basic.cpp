@@ -329,6 +329,9 @@ int plan_class_to_proc_type(const char* plan_class) {
     if (strstr(plan_class, "apple_gpu")) {
         return PROC_TYPE_APPLE_GPU;
     }
+    if (strstr(plan_class, "gpu")) {
+        return PROC_TYPE_OTHER_GPU;
+    }
     return PROC_TYPE_CPU;
 }
 

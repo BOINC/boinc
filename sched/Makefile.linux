@@ -1,4 +1,4 @@
-# Makefile for building cgi
+# Makefile for building cgi and plan_class_test
 #
 # to build:
 # 1) in boinc/, do _autosetup and configure (to generate config.h)
@@ -29,7 +29,7 @@ CC = g++ $(OPTS) -I ../ -I ../lib/ \
     -I/usr/include/mariadb/mysql -I/usr/include/mariadb \
 
 
-PROGS = cgi
+PROGS = cgi plan_class_test
 
 all: $(PROGS)
 
@@ -110,6 +110,22 @@ LIBS = ../lib/boinc.a libsched.a \
 
 cgi: $(OBJ)
 	$(CC) $(OBJ) $(LIBS) -o cgi
+
+PC_TEST_OBJS = plan_class_test.o \
+    plan_class_spec.o \
+    sched_config.o \
+    sched_customize.o \
+    sched_types.o \
+    time_stats_log.o
+
+LIBS2 = libsched.a \
+    -L /usr/local/lib/ \
+    -lmariadb \
+    -lcurl -lssl -lcrypto \
+    -lz
+# for some reason ../lib/boinc.a doesn't work; use -lboinc instead
+plan_class_test: $(PC_TEST_OBJS)
+	$(CC) $(PC_TEST_OBJS) $(LIBS2) -L../lib -lboinc -o plan_class_test
 
 dependencies: $(SRC)
 	$(CC) -M $(SRC) > dependencies

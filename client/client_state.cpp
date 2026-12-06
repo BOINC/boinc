@@ -58,6 +58,7 @@
 #include "cs_proxy.h"
 #include "cs_trickle.h"
 #include "file_names.h"
+#include "gpu_detect.h"
 #include "hostinfo.h"
 #include "http_curl.h"
 #include "network.h"
@@ -380,8 +381,11 @@ const char* rsc_name(int i) {
 // user-friendly version
 //
 const char* rsc_name_long(int i) {
-    int num = coproc_type_name_to_num(coprocs.coprocs[i].type);
-    if (num >= 0) return proc_type_name(num);   // CPU, NVIDIA GPU, AMD GPU or Intel GPU
+    int num = coproc_name_to_proc_type(coprocs.coprocs[i].type);
+    if (num >= 0) {
+        // CPU, NVIDIA GPU, AMD GPU or Intel GPU
+        return proc_type_name(num);
+    }
     return coprocs.coprocs[i].type;             // Some other type
 }
 
@@ -636,7 +640,10 @@ int CLIENT_STATE::init() {
         coprocs.intel_gpu.fake(512*MEGA, 256*MEGA, 2);
 #endif
 #if 0
-        fake_opencl_gpu("Mali-T628");
+        OPENCL_DEVICE_PROP op;
+        fake_opencl(op, "Mali-T628");
+        msg_printf(NULL, MSG_INFO, "Faking a Mali GPU");
+        other_opencls.push_back(op);
 #endif
     }
 

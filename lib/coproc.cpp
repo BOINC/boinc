@@ -254,7 +254,7 @@ void COPROCS::write_xml(MIOFILE& mf, bool scheduler_rpc) {
     mf.printf("    <coprocs>\n");
 
     for (int i=1; i<n_rsc; i++) {
-        switch (coproc_type_name_to_num(coprocs[i].type)) {
+        switch (coproc_name_to_proc_type(coprocs[i].type)) {
         case PROC_TYPE_NVIDIA_GPU:
             nvidia.write_xml(mf, scheduler_rpc);
             break;
@@ -1082,6 +1082,29 @@ void COPROC_APPLE::fake(double ram, double avail_ram, int n) {
     opencl_prop.global_mem_size = (cl_ulong)ram;
 }
 
+void fake_opencl(OPENCL_DEVICE_PROP &op, const char* type) {
+    op.clear();
+    strcpy(op.name, type);
+    strcpy(op.vendor, "ARM");
+    op.vendor_id = 102760464;
+    op.available = 1;
+    op.half_fp_config = 63;
+    op.single_fp_config = 63;
+    op.double_fp_config = 63;
+    op.endian_little = 1;
+    op.execution_capabilities = 1;
+    strlcpy(op.extensions, "cl_khr_global_int32_base_atomics cl_khr_global_int32_extended_atomics cl_khr_local_int32_base_atomics cl_khr_local_int32_extended_atomics cl_khr_byte_addressable_store cl_khr_3d_image_writes cl_khr_fp64 cl_khr_int64_base_atomics cl_khr_int64_extended_atomics cl_khr_fp16 cl_khr_gl_sharing cl_khr_icd cl_khr_egl_event cl_khr_egl_image cl_khr_image2d_from_buffer cl_arm_core_id cl_arm_printf cl_arm_thread_limit_hint cl_arm_non_uniform_work_group_size cl_arm_import_memory", sizeof(op.extensions));
+    op.global_mem_size = 2086998016;
+    op.local_mem_size = 32768;
+    op.max_clock_frequency = 600;
+    op.max_compute_units = 2;
+    strcpy(op.opencl_platform_version, "OpenCL 1.2 v1.r14p0-01rel0.0fe2d25ca074016740f8ab3fb451b151");
+    strcpy(op.opencl_device_version,   "OpenCL 1.2 v1.r14p0-01rel0.0fe2d25ca074016740f8ab3fb451b151");
+    op.opencl_device_version_int = 102;
+    strcpy(op.opencl_driver_version, "1.2");
+    op.is_used = COPROC_USED;
+}
+
 ///////////////////// END GPU TYPES ///////////////
 
 // processor types (CPU and GPUs) are (confusingly) identified in various ways:
@@ -1131,19 +1154,30 @@ const char* proc_type_name(int pt) {
     case PROC_TYPE_AMD_GPU: return "AMD/ATI GPU";
     case PROC_TYPE_INTEL_GPU: return "Intel GPU";
     case PROC_TYPE_APPLE_GPU: return "Apple GPU";
+    case PROC_TYPE_OTHER_GPU: return "Other GPU";
     }
     return "unknown";
 }
 
 // name to proc_type
-// TODO: fix the function name
 //
-int coproc_type_name_to_num(const char* name) {
+int coproc_name_to_proc_type(const char* name) {
     if (!strcmp(name, "CPU")) return PROC_TYPE_CPU;
     if (!strcmp(name, "CUDA")) return PROC_TYPE_NVIDIA_GPU;
     if (!strcmp(name, "NVIDIA")) return PROC_TYPE_NVIDIA_GPU;
     if (!strcmp(name, "ATI")) return PROC_TYPE_AMD_GPU;
     if (!strcmp(name, "intel_gpu")) return PROC_TYPE_INTEL_GPU;
     if (!strcmp(name, "apple_gpu")) return PROC_TYPE_APPLE_GPU;
-    return -1;      // Some other type
+    return PROC_TYPE_OTHER_GPU;
+}
+
+// is the name one of the big 4?
+//
+bool coproc_name_is_big4(const char* name) {
+    if (!strcmp(name, "CUDA")) return true;
+    if (!strcmp(name, "NVIDIA")) return true;
+    if (!strcmp(name, "ATI")) return true;
+    if (!strcmp(name, "intel_gpu")) return true;
+    if (!strcmp(name, "apple_gpu")) return true;
+    return false;
 }
