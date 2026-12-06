@@ -241,7 +241,7 @@ void ACTIVE_TASK::init_app_init_data(APP_INIT_DATA& aid) {
     int rt = result->resource_usage.rsc_type;
     if (rt) {
         COPROC& cp = coprocs.coprocs[rt];
-        if (coproc_type_name_to_num(cp.type) >= 0) {
+        if (coproc_name_to_proc_type(cp.type) >= 0) {
             // Standardized vendor name ("NVIDIA", "ATI" or "intel_gpu")
             safe_strcpy(aid.gpu_type, cp.type);
         } else {

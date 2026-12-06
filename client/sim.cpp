@@ -915,7 +915,7 @@ void html_device_header() {
         sim_time_string(gstate.now)
     );
     for (int i=1; i<coprocs.n_rsc; i++) {
-        int pt = coproc_type_name_to_num(coprocs.coprocs[i].type);
+        int pt = coproc_name_to_proc_type(coprocs.coprocs[i].type);
         const char* name;
         if (pt) {
             name = proc_type_name(pt);

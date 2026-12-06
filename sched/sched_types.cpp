@@ -94,14 +94,14 @@ int CLIENT_APP_VERSION::parse(XML_PARSER& xp) {
             COPROC_REQ coproc_req;
             int retval = coproc_req.parse(xp);
             if (!retval) {
-                int rt = coproc_type_name_to_num(coproc_req.type);
-                if (rt <= 0) {
+                int pt = coproc_name_to_proc_type(coproc_req.type);
+                if (pt <= 0) {
                     log_messages.printf(MSG_NORMAL,
                         "UNKNOWN COPROC TYPE %s\n", coproc_req.type
                     );
                     continue;
                 }
-                host_usage.proc_type = rt;
+                host_usage.proc_type = pt;
                 host_usage.gpu_usage = coproc_req.count;
             }
             continue;

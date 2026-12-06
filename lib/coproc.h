@@ -115,7 +115,7 @@ extern const char* proc_type_name(int);
     // user-readable name
 extern const char* proc_type_name_xml(int);
     // name used in XML and COPROC::type
-extern int coproc_type_name_to_num(const char* name);
+extern int coproc_name_to_proc_type(const char* name);
 extern bool coproc_name_is_big4(const char* name);
 
 // deprecated, but keep for simplicity
@@ -520,8 +520,9 @@ struct COPROCS {
         }
         return NULL;
     }
-    COPROC* proc_type_to_coproc(int t) {
-        switch(t) {
+
+    COPROC* proc_type_to_coproc(int pt) {
+        switch(pt) {
         case PROC_TYPE_NVIDIA_GPU: return &nvidia;
         case PROC_TYPE_AMD_GPU: return &ati;
         case PROC_TYPE_INTEL_GPU: return &intel_gpu;
@@ -536,6 +537,7 @@ struct COPROCS {
         }
         return NULL;
     }
+
     COPROCS() {
         n_rsc = 0;
         nvidia.count = 0;

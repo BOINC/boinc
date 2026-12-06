@@ -102,6 +102,9 @@ int sticky_delete_db() {
         sfs.push_back(sf);
     }
     for (const FILE_INFO& fi: g_request->file_infos) {
+        if (strstr(fi.name, "jf_") != fi.name) {
+            continue;
+        }
         bool found = false;
         for (STICKY_FILE &sf2: sfs) {
             if (!strcmp(sf2.physical_name, fi.name)) {

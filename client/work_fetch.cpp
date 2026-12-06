@@ -470,7 +470,7 @@ void WORK_FETCH::rr_init() {
 //
 void WORK_FETCH::copy_requests() {
     for (int i=0; i<coprocs.n_rsc; i++) {
-        switch (coproc_type_name_to_num(coprocs.coprocs[i].type)) {
+        switch (coproc_name_to_proc_type(coprocs.coprocs[i].type)) {
         case PROC_TYPE_NVIDIA_GPU:
             rsc_work_fetch[i].copy_request(coprocs.nvidia);
             break;

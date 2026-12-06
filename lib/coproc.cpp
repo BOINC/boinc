@@ -254,7 +254,7 @@ void COPROCS::write_xml(MIOFILE& mf, bool scheduler_rpc) {
     mf.printf("    <coprocs>\n");
 
     for (int i=1; i<n_rsc; i++) {
-        switch (coproc_type_name_to_num(coprocs[i].type)) {
+        switch (coproc_name_to_proc_type(coprocs[i].type)) {
         case PROC_TYPE_NVIDIA_GPU:
             nvidia.write_xml(mf, scheduler_rpc);
             break;
@@ -1154,21 +1154,21 @@ const char* proc_type_name(int pt) {
     case PROC_TYPE_AMD_GPU: return "AMD/ATI GPU";
     case PROC_TYPE_INTEL_GPU: return "Intel GPU";
     case PROC_TYPE_APPLE_GPU: return "Apple GPU";
+    case PROC_TYPE_OTHER_GPU: return "Other GPU";
     }
     return "unknown";
 }
 
 // name to proc_type
-// TODO: fix the function name
 //
-int coproc_type_name_to_num(const char* name) {
+int coproc_name_to_proc_type(const char* name) {
     if (!strcmp(name, "CPU")) return PROC_TYPE_CPU;
     if (!strcmp(name, "CUDA")) return PROC_TYPE_NVIDIA_GPU;
     if (!strcmp(name, "NVIDIA")) return PROC_TYPE_NVIDIA_GPU;
     if (!strcmp(name, "ATI")) return PROC_TYPE_AMD_GPU;
     if (!strcmp(name, "intel_gpu")) return PROC_TYPE_INTEL_GPU;
     if (!strcmp(name, "apple_gpu")) return PROC_TYPE_APPLE_GPU;
-    return -1;      // Some other type
+    return PROC_TYPE_OTHER_GPU;
 }
 
 // is the name one of the big 4?

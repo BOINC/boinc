@@ -144,7 +144,7 @@ string COPROCS::summary_string_json() {
     }
     for (int i=1; i<n_rsc; i++) {
         COPROC& cp = coprocs[i];
-        int type = coproc_type_name_to_num(cp.type);
+        int type = coproc_name_to_proc_type(cp.type);
         if (type == PROC_TYPE_NVIDIA_GPU) continue;
         if (type == PROC_TYPE_AMD_GPU) continue;
         if (type == PROC_TYPE_INTEL_GPU) continue;

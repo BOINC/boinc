@@ -156,7 +156,7 @@ void WORK_REQ::get_job_limits() {
     effective_ngpus = 0;
     for (i=1; i<g_request->coprocs.n_rsc; i++) {
         COPROC& cp = g_request->coprocs.coprocs[i];
-        int proc_type = coproc_type_name_to_num(cp.type);
+        int proc_type = coproc_name_to_proc_type(cp.type);
         if (proc_type < 0) continue;
         n = cp.count;
         if (n > MAX_GPUS) n = MAX_GPUS;
@@ -584,12 +584,20 @@ static int add_usage_to_wu(WORKUNIT &wu, HOST_USAGE &hu) {
         hu.projected_flops
     );
     if (hu.proc_type != PROC_TYPE_CPU) {
+        COPROC *cp = g_request->coprocs.proc_type_to_coproc(hu.proc_type);
+        if (!cp) {
+            log_messages.printf(MSG_CRITICAL,
+                "[WU#%ul] coproc not found for proc type %d\n",
+                wu.id, hu.proc_type
+            );
+            return -1;
+        }
         xml += format(
             "   <coproc>\n"
             "        <type>{}</type>\n"
             "        <count>{}</count>\n"
             "    </coproc>\n",
-            proc_type_name_xml(hu.proc_type),
+            cp->type,
             hu.gpu_usage
         );
     }

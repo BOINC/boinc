@@ -381,7 +381,7 @@ const char* rsc_name(int i) {
 // user-friendly version
 //
 const char* rsc_name_long(int i) {
-    int num = coproc_type_name_to_num(coprocs.coprocs[i].type);
+    int num = coproc_name_to_proc_type(coprocs.coprocs[i].type);
     if (num >= 0) {
         // CPU, NVIDIA GPU, AMD GPU or Intel GPU
         return proc_type_name(num);

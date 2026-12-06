@@ -279,8 +279,8 @@ void set_have_apps_flags() {
     for (BUDA_APP& ba: buda_apps.apps) {
         for (BUDA_VARIANT& bv: ba.variants) {
             if (!bv.plan_class.empty()) {
-                int rt = plan_class_to_proc_type(bv.plan_class.c_str());
-                ssp->have_apps_for_proc_type[rt] = true;
+                int pt = plan_class_to_proc_type(bv.plan_class.c_str());
+                ssp->have_apps_for_proc_type[pt] = true;
             }
         }
     }
