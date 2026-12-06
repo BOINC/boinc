@@ -63,17 +63,11 @@ function n_jobs_in_progress($user_id) {
             $user_id, BATCH_STATE_IN_PROGRESS
         )
     );
-    $ids = [];
+    $n = 0;
     foreach ($batches as $batch) {
-        $ids[] = $batch->id;
+        $n += $batch->n_in_progress;
     }
-    if (!$ids) return 0;
-    $ids = implode(',', $ids);
-    return BoincWorkunit::count(
-        sprintf('error_mask=0 and canonical_resultid=0 and batch in (%s)',
-            $ids
-        )
-    );
+    return $n;
 }
 
 // in remote job submission,
@@ -187,6 +181,13 @@ function get_batch_params($batch, $wus) {
                 $wu->status = WU_UNSENT;
             }
         }
+    }
+
+    // if batch is retired, some or all of its WUs may have been deleted
+    // so about counts are meaningless
+    //
+    if ($batch->state == BATCH_STATE_RETIRED) {
+        return $batch;
     }
 
     // make sure batch has the right counts and state
