@@ -136,6 +136,10 @@ function display_team_page($team, $user) {
             }
             $x .= "<a href=$url".$key.">$site_name</a><br>\n";
         }
+        $x .= sprintf(
+            "<a href=\"https://aster.athena.org.tr/team?url=%s&amp;id=%d\">Aster</a><br>\n",
+            urlencode(master_url()), $team->id
+        );
         row2(tra('Cross-project stats'), $x);
     }
     row2(tra('Country'), $team->country);
