@@ -391,6 +391,14 @@ function xml_get_jobs($r) {
         $job->target_user = (int)$j->target_user;
         $job->target_host = (int)$j->target_host;
         $job->name = (string)$j->name;
+        if ($job->name && !preg_match('/^[A-Za-z0-9._-]+$/', $job->name)) {
+            // job name is passed unquoted on a command line to create_work;
+            // restrict it to characters that can't inject options or
+            // overflow its tokenizer with excess whitespace-separated
+            // fields (see security advisory).
+            //
+            xml_error(-1, "invalid job name: ".htmlspecialchars($job->name));
+        }
         $job->rsc_fpops_est = (double)$j->rsc_fpops_est;
         $job->input_template = null;
         if ($j->input_template) {
