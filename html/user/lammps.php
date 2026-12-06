@@ -499,6 +499,6 @@ switch ($action) {
 case '': show_submit_form($user); break;
 case 'prepare': prepare_batch($user); break;
 case 'submit': submit_batch($user, $app); break;
-default: error_page("no such action $action");
+default: error_page("no such action ".htmlspecialchars($action));
 }
 ?>
