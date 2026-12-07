@@ -2241,7 +2241,7 @@ int DB_WORK_ITEM::user_query(int limit, DB_ID_TYPE user_id) {
         " and workunit.transitioner_flags=0 "
         " and workunit.batch = batch.id "
         " and batch.user_id = %lu "
-        " order by r1.priority desc, workunit.id "
+        " order by r1.priority desc, r1.workunitid "
         " limit %d",
         RESULT_SERVER_STATE_UNSENT,
         user_id,

@@ -1159,6 +1159,13 @@ function show_batches_in_state($batches, $state, $url_args, $order) {
         order_options($url_args, $order);
         show_aborted($batches, $order, 0, null, null);
         break;
+    case BATCH_STATE_RETIRED:
+        page_head("Retired batches");
+        order_options($url_args, $order);
+        show_retired($batches, $order, 0, null, null);
+        break;
+    default:
+        error_page("bad state $state");
     }
     page_tail();
 }

@@ -24,12 +24,13 @@ require_once("../inc/util_basic.inc");
 
 function _mysql_connect($host, $user, $pass, $dbname) {
     global $mysqli;
-    $x = explode(":", $host);
-    if (sizeof($x)>1) {
-        $host = $x[0];
-        $port = $x[1];
-    } else {
-        $port = null;
+    $port = null;
+    if ($host) {
+        $x = explode(":", $host);
+        if (sizeof($x)>1) {
+            $host = $x[0];
+            $port = $x[1];
+        }
     }
     $mysqli = @new mysqli($host, $user, $pass, $dbname, $port);
     if ($mysqli->connect_errno) {
