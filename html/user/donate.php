@@ -1,7 +1,7 @@
 <?php
 // This file is part of BOINC.
-// http://boinc.berkeley.edu
-// Copyright (C) 2008 University of California
+// https://boinc.berkeley.edu
+// Copyright (C) 2026 University of California
 //
 // BOINC is free software; you can redistribute it and/or modify it
 // under the terms of the GNU Lesser General Public License
@@ -19,6 +19,10 @@
 // Redirect user to PayPal system
 
 require_once("../inc/util.inc");
+
+if (!defined("PAYPAL_ADDRESS")) {
+    error_page(tra("This project is not accepting donations."));
+}
 
 db_init();
 
