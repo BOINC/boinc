@@ -870,9 +870,12 @@ int poll_client_msgs() {
     return 0;
 }
 
-// - has exited success (JOB_SUCCESS)
-// - has exited failure (JOB_FAIL)
-// - is in progress (JOB_IN_PROGRESS)
+// return
+// JOB_SUCCESS if the container has exited
+//      ... and set container_exit_code to the exit code
+// JOB_IN_PROGRESS if the container is running or paused
+// JOB_FAIL if we couldn't get the container status
+//
 // Note: on both Podman and Docker this takes significant CPU time
 // (like .03 sec) so do it infrequently (10 sec)
 //
@@ -1395,8 +1398,8 @@ int main(int argc, char** argv) {
                 boinc_finish(1);
                 break;
             case JOB_SUCCESS:
-                // JOB_SUCCESS means the container exited.
-                // Forward the exit code of the container.
+                // The container exited.
+                // Forward the exit code to the client
                 //
                 cleanup();
                 boinc_finish(container_exit_code);
