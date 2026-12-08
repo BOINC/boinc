@@ -26,6 +26,7 @@ $min_credit = .1;   // only count hosts with this much RAC
 $total_rac = 0;
 
 define("CACHE_PERIOD", 7*86400);
+//define("CACHE_PERIOD", 0);
 
 function show_type($type, $stats) {
     global $total_rac;
@@ -151,6 +152,7 @@ function hosts_by_os() {
     $total_rac = $data->total_rac;
     page_head("Computer breakdown by operating system");
     echo "<p><a href=host_stats.php?boinc_version=1>View breakdown by BOINC version</a><p>\n";
+    echo "<p><a href=host_stats.php?gpus=1>View breakdown by GPU model</a><p>\n";
     start_table("table-striped");
     row_heading_array(array("Operating system", "# of active computers", "% of recent credit"));
     //echo "total: $total_rac\n";
@@ -218,9 +220,47 @@ function hosts_by_boinc_version() {
     page_tail();
 }
 
+function gpu_data() {
+    global $min_credit;
+    $gpus = [];
+    $hosts = BoincHost::enum("expavg_credit>$min_credit");
+    foreach ($hosts as $h) {
+        $m = json_decode($h->misc);
+        foreach ($m->gpus as $gpu) {
+            if (array_key_exists($gpu->model, $gpus)) {
+                $gpus[$gpu->model] += $gpu->count;
+            } else {
+                $gpus[$gpu->model] = $gpu->count;
+            }
+        }
+    }
+    return $gpus;
+}
+
+function hosts_by_gpu() {
+    $gpus = get_cached_data(CACHE_PERIOD, "host_stats_gpu");
+    if ($data) {
+        $gpus = unserialize($gpus);
+    } else {
+        $gpus = gpu_data();
+        set_cached_data(CACHE_PERIOD, serialize($gpus), "host_stats_gpu");
+    }
+    arsort($gpus);
+    page_head('GPUs');
+    start_table('table-striped');
+    table_header('GPU model', 'count');
+    foreach ($gpus as $model => $count) {
+        table_row($model, $count);
+    }
+    end_table();
+    page_tail();
+}
+
 $db = BoincDb::get();
 if (get_str("boinc_version", true)) {
     hosts_by_boinc_version();
+} else if (get_str("gpus", true)) {
+    hosts_by_gpu();
 } else {
     hosts_by_os();
 }
