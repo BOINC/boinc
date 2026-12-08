@@ -630,7 +630,9 @@ int get_container_state(int &state, int& exit_code) {
         if (!p) continue;
         *p = 0;
         p++;
-        fprintf(stderr, "container state '%s', status '%s'\n", buf, p);
+        if (verbose_all()) {
+            fprintf(stderr, "container state '%s', status '%s'\n", buf, p);
+        }
         parse_state(buf, p, state, exit_code);
         break;
     }
@@ -884,7 +886,8 @@ JOB_STATUS poll_app() {
     }
     switch (state) {
     case CONTAINER_EXITED:
-        return exit_code?JOB_FAIL:JOB_SUCCESS;
+        container_exit_code = exit_code;
+        return JOB_SUCCESS;
     case CONTAINER_RUNNING:
     case CONTAINER_PAUSED:
         return JOB_IN_PROGRESS;
