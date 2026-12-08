@@ -50,7 +50,7 @@ alter table result
         -- transitioner
         -- NOTE res_wu_user may suffice, could try dropping this one
 
-    add index ind_res_st (server_state, priority),
+    add index ind_res_st (server_state, priority DESC, workunitid ASC),
         -- feeder
 
     add index res_app_state(appid, server_state),
