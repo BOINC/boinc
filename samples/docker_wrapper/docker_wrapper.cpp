@@ -532,20 +532,29 @@ void get_container_name() {
 #define CONTAINER_EXITED    5
 #define CONTAINER_OTHER     6
 
-int get_state(const char* p) {
+// parse a Status field, e.g.
+// Running
+// Exited (0) 5 weeks ago
+
+void get_status(const char* p, int& state, int& exit_code) {
+    exit_code = -1;
     if (strcasestr(p, "created")) {
-        return CONTAINER_CREATED;
+        state = CONTAINER_CREATED;
     } else if (strcasestr(p, "running")) {
-        return  CONTAINER_RUNNING;
+        state =  CONTAINER_RUNNING;
     } else if (strcasestr(p, "paused")) {
-        return  CONTAINER_PAUSED;
+        state =  CONTAINER_PAUSED;
     } else if (strcasestr(p, "exited")) {
-        return  CONTAINER_EXITED;
+        state =  CONTAINER_EXITED;
+        int e;
+        int n = sscanf(p, "Exited (%d", &e);
+        if (n == 1) exit_code = e;
+    } else {
+        state = CONTAINER_OTHER;
     }
-    return CONTAINER_OTHER;
 }
 
-int get_container_state(int &state) {
+int get_container_state(int &state, int& exit_code) {
     char cmd[1024];
     int retval;
     vector<string> out;
@@ -576,16 +585,19 @@ int get_container_state(int &state) {
             );
             return -1;
         }
-        if (d.find("State") == d.end()) {
-            fprintf(stderr, "No State in %s\n", out[0].c_str());
+        if (d.find("Status") == d.end()) {
+            fprintf(stderr, "No Status in %s\n", out[0].c_str());
             return -1;
         }
-        string s = d["State"].get<string>();
-        state = get_state(s.c_str());
+        string s = d["Status"].get<string>();
+        get_status(s.c_str(), state, exit_code);
         return 0;
     }
 
-    // non-WSL case follows
+    // non-WSL3 case follows.
+    // would be nice to use JSON too
+    // (using --format {{json .}} for single-line)
+    // except that Podman doesn't populate the 'Status' field - WTF??
 
     snprintf(cmd, sizeof(cmd),
         "ps --all --filter \"name=^%s$\" --format \"{{.Names}}|{{.Status}}\"",
@@ -601,7 +613,7 @@ int get_container_state(int &state) {
             if (!p) break;
             p++;
             fprintf(stderr, "container state: %s\n", p);
-            state = get_state(p);
+            get_status(p, state, exit_code);
             return 0;
         }
     }
@@ -827,8 +839,13 @@ int poll_client_msgs() {
         }
         if (!running) {
             retval = container_op("unpause");
-            if (retval) return retval;
-            running = true;
+            if (retval) {
+                // see the above
+                // (although I'm not sure how the container could
+                // have exited, since it was paused)
+            } else {
+                running = true;
+            }
         }
     }
     return 0;
@@ -1291,8 +1308,8 @@ int main(int argc, char** argv) {
 #endif
     fprintf(stderr, "Using %s\n", docker_type_str(docker_type));
 
-    int state;
-    retval = get_container_state(state);
+    int state, exit_code;
+    retval = get_container_state(state, exit_code);
     if (retval) {
         fprintf(stderr, "get_container_state() failed: %d\n", retval);
         boinc_finish(1);
@@ -1334,11 +1351,15 @@ int main(int argc, char** argv) {
         }
         break;
     case CONTAINER_EXITED:
-        // This probably means the host was rebooted.
-        // Start from the beginning.
-        //
-        fprintf(stderr, "container is exited; restarting\n");
-        need_start = true;
+        if (exit_code) {
+            // This probably means the host was rebooted.
+            // Start from the beginning.
+            //
+            fprintf(stderr, "container exited %d; restarting\n", exit_code);
+            need_start = true;
+        } else {
+            fprintf(stderr, "container exited 0\n");
+        }
         break;
     case CONTAINER_OTHER:
         fprintf(stderr, "container is in other state; restarting\n");
