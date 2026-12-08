@@ -532,36 +532,47 @@ void get_container_name() {
 #define CONTAINER_EXITED    5
 #define CONTAINER_OTHER     6
 
-// parse a Status field, e.g.
-// Running
-// Exited (0) 5 weeks ago
+// parse a State field, e.g.
+//      running, exited, paused etc
+// and a Status field, e.g.
+//      Up 5 seconds
+//      Exited (0) 5 weeks ago
 
-void get_status(const char* p, int& state, int& exit_code) {
+void parse_state(
+    const char* state_str, const char* status,
+    int& state, int& exit_code
+) {
     exit_code = -1;
-    if (strcasestr(p, "created")) {
+    if (strcasestr(state_str, "created")) {
         state = CONTAINER_CREATED;
-    } else if (strcasestr(p, "running")) {
+    } else if (strcasestr(state_str, "running")) {
         state =  CONTAINER_RUNNING;
-    } else if (strcasestr(p, "paused")) {
+    } else if (strcasestr(state_str, "paused")) {
         state =  CONTAINER_PAUSED;
-    } else if (strcasestr(p, "exited")) {
+    } else if (strcasestr(state_str, "exited")) {
         state =  CONTAINER_EXITED;
         int e;
-        int n = sscanf(p, "Exited (%d", &e);
-        if (n == 1) exit_code = e;
+        if (sscanf(status, "Exited (%d", &e) == 1) {
+            exit_code = e;
+        }
     } else {
         state = CONTAINER_OTHER;
     }
 }
 
+// called at startup
+//
 int get_container_state(int &state, int& exit_code) {
     char cmd[1024];
     int retval;
     vector<string> out;
 
     state = CONTAINER_ABSENT;
+    exit_code = 0;
 
-    // WSL containers doesn't support {} formats; use JSON
+    // WSL3 commands doesn't support {} formats; use JSON
+    // NOTE: the JSON output is one container per line;
+    // no surrounding [ ]
     //
     if (docker_type == WSLC) {
         snprintf(cmd, sizeof(cmd),
@@ -585,22 +596,29 @@ int get_container_state(int &state, int& exit_code) {
             );
             return -1;
         }
+        if (d.find("State") == d.end()) {
+            fprintf(stderr, "No State in %s\n", out[0].c_str());
+            return -1;
+        }
         if (d.find("Status") == d.end()) {
             fprintf(stderr, "No Status in %s\n", out[0].c_str());
             return -1;
         }
-        string s = d["Status"].get<string>();
-        get_status(s.c_str(), state, exit_code);
+        string state_str = d["State"].get<string>();
+        string status = d["Status"].get<string>();
+        parse_state(state_str.c_str(), status.c_str(), state, exit_code);
         return 0;
     }
 
     // non-WSL3 case follows.
     // would be nice to use JSON too
-    // (using --format {{json .}} for single-line)
-    // except that Podman doesn't populate the 'Status' field - WTF??
+    // NOTE: Podman/Docker return JSON in multiple lines,
+    // with [] around the list.
+    // If you use --format {{json .}} you get one container per line, no [],
+    // but the Status field is always blank - WTF??
 
     snprintf(cmd, sizeof(cmd),
-        "ps --all --filter \"name=^%s$\" --format \"{{.Names}}|{{.Status}}\"",
+        "ps --all --filter \"name=^%s$\" --format \"{{.State}}|{{.Status}}\"",
         container_name
     );
     retval = docker_conn.command(cmd, out, verbose_all());
@@ -608,14 +626,13 @@ int get_container_state(int &state, int& exit_code) {
     for (string line: out) {
         char buf[1024];
         safe_strcpy(buf, line.c_str());
-        if (strstr(buf, container_name)) {
-            char *p = strchr(buf, '|');
-            if (!p) break;
-            p++;
-            fprintf(stderr, "container state: %s\n", p);
-            get_status(p, state, exit_code);
-            return 0;
-        }
+        char *p = strchr(buf, '|');
+        if (!p) continue;
+        *p = 0;
+        p++;
+        fprintf(stderr, "container state '%s', status '%s'\n", buf, p);
+        parse_state(buf, p, state, exit_code);
+        break;
     }
     return 0;
 }
@@ -858,65 +875,22 @@ int poll_client_msgs() {
 // (like .03 sec) so do it infrequently (10 sec)
 //
 JOB_STATUS poll_app() {
-    char cmd[1024];
-    vector<string> out;
-    int retval;
+    int state, exit_code;
 
-    // WSL containers doesn't support {} formats; use JSON
-    //
-    if (docker_type == WSLC) {
-        snprintf(cmd, sizeof(cmd),
-            "ps --all --filter \"name=%s\" --format json",
-            container_name
-        );
-        retval = docker_conn.command(cmd, out, verbose_all());
-        if (retval) {
-            fprintf(stderr, "poll: ps command failed\n");
-            return JOB_FAIL;
-        }
-        if (out.empty()) {
-            return JOB_FAIL;
-        }
-        json d;
-        try {
-            d = json::parse(out[0]);
-        } catch (const std::exception& e) {
-            fprintf(stderr, "poll: failed to parse ps output %s: %s\n",
-                out[0].c_str(), e.what()
-            );
-            return JOB_FAIL;
-        }
-        if (d.find("Status") == d.end()) {
-            fprintf(stderr, "No Status in %s\n", out[0].c_str());
-            return JOB_FAIL;
-        }
-        string s = d["Status"].get<string>();
-        if (sscanf(s.c_str(), "Exited (%d)", &container_exit_code) == 1) {
-            return JOB_SUCCESS;
-        }
+    int retval = get_container_state(state, exit_code);
+    if (retval) {
+        fprintf(stderr, "get_container_state() failed; quitting\n");
+        return JOB_FAIL;
+    }
+    switch (state) {
+    case CONTAINER_EXITED:
+        return exit_code?JOB_FAIL:JOB_SUCCESS;
+    case CONTAINER_RUNNING:
+    case CONTAINER_PAUSED:
         return JOB_IN_PROGRESS;
+    default:
+        fprintf(stderr, "unexpected state %d; quitting\n", state);
     }
-
-    snprintf(cmd, sizeof(cmd), "ps --all -f \"name=%s\"", container_name);
-    retval = docker_conn.command(cmd, out, verbose_all());
-    if (retval) return JOB_FAIL;
-    for (string line: out) {
-        if (strstr(line.c_str(), container_name)) {
-            string needle = "Exited (";
-            if (strstr(line.c_str(), needle.c_str())) {
-                // JOB_SUCCESS means Docker/Podman succeeded.
-                // In this case get the exit code of the container payload.
-                //
-                line = line.substr(line.find(needle) + needle.size());
-                line = line.erase(line.find(')'), string::npos);
-
-                container_exit_code = stoi(line);
-                return JOB_SUCCESS;
-            }
-            return JOB_IN_PROGRESS;
-        }
-    }
-    fprintf(stderr, "Container name not found in ps output; quitting\n");
     return JOB_FAIL;
 }
 
