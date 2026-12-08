@@ -54,7 +54,7 @@ function log_write($x) {
     fflush($log_file);
 }
 
-// return # of in-progress jobs for user
+// return # of in-progress and unsent jobs for user
 //
 function n_jobs_in_progress($user_id) {
     $batches = BoincBatch::enum(
