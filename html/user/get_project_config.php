@@ -32,7 +32,6 @@ xml_header();
 //
 function show_platforms() {
     $cached = get_cached_data(3600, "project_config_platform_xml");
-    $cached = null;
     $xmlFragment = $cached ? unserialize($cached) : false;
     if ($xmlFragment==false){
         $platforms = BoincDb::get()->enum_fields("platform, DBNAME.app_version, DBNAME.app", "BoincPlatform", "platform.name, platform.user_friendly_name, plan_class", "app_version.platformid = platform.id and app_version.appid = app.id and app_version.deprecated=0 and app.deprecated=0 group by platform.name, plan_class", "");
