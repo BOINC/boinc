@@ -493,3 +493,21 @@ wxBitmap* CSimpleProjectPanel::GetProjectSpecificBitmap(char* project_url) {
     }
     return pSkinSimple->GetProjectImage()->GetBitmap();
 }
+
+
+// MacOS makes button backgrounds partly tranparent rather than
+// white or black. It uses a slightly darker rendition of the
+// underlying bitmap, which can make the button's hard to see
+// with some skins. So we force these button backgrounds to
+// have more visible contents and borders.
+void CSimpleProjectPanel::FixButtonColors(wxDC *dc) {
+    wxRect r = m_TaskAddProjectButton->GetRect();
+    dc->DrawRoundedRectangle(r, 5);
+    r = m_ProjectWebSitesButton->GetRect();
+    dc->DrawRoundedRectangle(r, 5);
+    r = m_ProjectCommandsButton->GetRect();
+    dc->DrawRoundedRectangle(r, 5);
+    r = m_ProjectSelectionCtrl->GetRect();
+    r.Deflate (0,8);
+    dc->DrawRoundedRectangle(r, 5);
+}

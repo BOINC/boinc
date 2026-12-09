@@ -108,18 +108,18 @@ void CPanelPreferences::CreateControls()
 
     m_bUsingLocalPrefs = doesLocalPrefsFileExist();
     if (! web_prefs_url->IsEmpty()) {
-        wxStaticBox* topSectionStaticBox = new wxStaticBox();
-        topSectionStaticBox->SetBackgroundStyle(wxBG_STYLE_TRANSPARENT);
-        topSectionStaticBox->Create(this, -1, wxEmptyString);
+        m_topSectionStaticBox = new wxStaticBox();
+        m_topSectionStaticBox->SetBackgroundStyle(wxBG_STYLE_TRANSPARENT);
+        m_topSectionStaticBox->Create(this, -1, wxEmptyString);
 
-        wxStaticBoxSizer* topSectionSizer = new wxStaticBoxSizer( topSectionStaticBox, wxVERTICAL );
+        wxStaticBoxSizer* topSectionSizer = new wxStaticBoxSizer( m_topSectionStaticBox, wxVERTICAL );
 
         wxBoxSizer* topControlsSizer = new wxBoxSizer( wxHORIZONTAL );
         topSectionSizer->Add(topControlsSizer);
 
         wxBitmap warningBmp = wxBitmap(warning_xpm);
         CTransparentStaticBitmap* bmpWarning = new CTransparentStaticBitmap(
-                                    topSectionStaticBox, wxID_ANY,
+                                    m_topSectionStaticBox, wxID_ANY,
                                     warningBmp,
                                     wxDefaultPosition, wxDefaultSize, 0
                                     );
@@ -131,7 +131,7 @@ void CPanelPreferences::CreateControls()
 
         if (m_bUsingLocalPrefs) {
             legendSizer->Add(
-                new CTransparentStaticText( topSectionStaticBox, wxID_ANY,
+                new CTransparentStaticText( m_topSectionStaticBox, wxID_ANY,
                             _("Using local preferences.\n"
                             "Click \"Use web prefs\" to use web-based preferences from"
                             ), wxDefaultPosition, wxDefaultSize, 0 ),
@@ -139,7 +139,7 @@ void CPanelPreferences::CreateControls()
             );
         } else {
             legendSizer->Add(
-                new CTransparentStaticText( topSectionStaticBox, wxID_ANY,
+                new CTransparentStaticText( m_topSectionStaticBox, wxID_ANY,
                             _("Using web-based preferences from"),
                             wxDefaultPosition, wxDefaultSize, 0 ),
                 0, wxALL, 1
@@ -148,7 +148,7 @@ void CPanelPreferences::CreateControls()
 
          legendSizer->Add(
             new CTransparentHyperlinkCtrl(
-                topSectionStaticBox, wxID_ANY, *web_prefs_url, *web_prefs_url,
+                m_topSectionStaticBox, wxID_ANY, *web_prefs_url, *web_prefs_url,
                 wxDefaultPosition, wxDefaultSize, wxHL_DEFAULT_STYLE,
                 wxHyperlinkCtrlNameStr, &m_backgroundBitmap
             ),
@@ -157,7 +157,7 @@ void CPanelPreferences::CreateControls()
 
         if (!m_bUsingLocalPrefs) {
             legendSizer->Add(
-                new CTransparentStaticText( topSectionStaticBox, wxID_ANY,
+                new CTransparentStaticText( m_topSectionStaticBox, wxID_ANY,
                      _("Set values and click Save to use local preferences instead."),
                      wxDefaultPosition, wxDefaultSize, 0 ),
                 0, wxALL, 1
@@ -167,7 +167,7 @@ void CPanelPreferences::CreateControls()
 #if 1
         topSectionSizer->AddSpacer( 10 );
 
-        CTransparentStaticLine* itemStaticLine8 = new CTransparentStaticLine( topSectionStaticBox, wxID_ANY,
+        CTransparentStaticLine* itemStaticLine8 = new CTransparentStaticLine( m_topSectionStaticBox, wxID_ANY,
                                                                             wxDefaultPosition,
                                                                             wxSize(300, 1),
                                                                              wxLI_HORIZONTAL|wxNO_BORDER
@@ -177,7 +177,7 @@ void CPanelPreferences::CreateControls()
 
         topSectionSizer->AddSpacer( 10 );
 
-        CTransparentStaticText* itemStaticText7 = new CTransparentStaticText( topSectionStaticBox, wxID_ANY, _("For additional settings, select Computing Preferences in the Advanced View."), wxDefaultPosition, wxDefaultSize, 0 );
+        CTransparentStaticText* itemStaticText7 = new CTransparentStaticText( m_topSectionStaticBox, wxID_ANY, _("For additional settings, select Computing Preferences in the Advanced View."), wxDefaultPosition, wxDefaultSize, 0 );
 
         topSectionSizer->Add(itemStaticText7, 0, wxALL, 0);
 
@@ -186,7 +186,7 @@ void CPanelPreferences::CreateControls()
 
         topControlsSizer->Add( legendSizer, 1, wxALL, 1 );
 
-        m_btnClear = new wxButton( topSectionStaticBox, ID_SGPREFERENCESCLEAR, _("Use web prefs"), wxDefaultPosition, wxDefaultSize, 0 );
+        m_btnClear = new wxButton( m_topSectionStaticBox, ID_SGPREFERENCESCLEAR, _("Use web prefs"), wxDefaultPosition, wxDefaultSize, 0 );
         m_btnClear->SetToolTip( _("Restore web-based preferences and close the dialog.") );
         if (!m_bUsingLocalPrefs) {
             m_btnClear->Hide();
@@ -322,33 +322,33 @@ void CPanelPreferences::CreateControls()
     wxBoxSizer* itemBoxSizer44 = new wxBoxSizer(wxHORIZONTAL);
     itemBoxSizer2->Add(itemBoxSizer44, 0, wxALIGN_RIGHT|wxALL, 5);
 
-    wxButton* itemButton44 = new wxButton( itemDialog1, wxID_OK, _("&Save"), wxDefaultPosition, wxDefaultSize, 0 );
-    itemButton44->SetToolTip( _("Save all values and close the dialog") );
+    m_btnSave = new wxButton( itemDialog1, wxID_OK, _("&Save"), wxDefaultPosition, wxDefaultSize, 0 );
+    m_btnSave->SetToolTip( _("Save all values and close the dialog") );
     if (m_bUsingLocalPrefs) {
-        itemButton44->SetDefault();
+        m_btnSave->SetDefault();
     }
-    itemBoxSizer44->Add(itemButton44, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5);
+    itemBoxSizer44->Add(m_btnSave, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5);
 
-    wxButton* itemButton45 = new wxButton( itemDialog1, wxID_CANCEL, _("Cancel"), wxDefaultPosition, wxDefaultSize, 0 );
-    itemButton45->SetToolTip( _("Close the dialog without saving") );
+    m_btnCancel = new wxButton( itemDialog1, wxID_CANCEL, _("Cancel"), wxDefaultPosition, wxDefaultSize, 0 );
+    m_btnCancel->SetToolTip( _("Close the dialog without saving") );
     if (!m_bUsingLocalPrefs) {
-        itemButton45->SetDefault();
+        m_btnCancel->SetDefault();
     }
-    itemBoxSizer44->Add(itemButton45, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5);
+    itemBoxSizer44->Add(m_btnCancel, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5);
 
 
 #ifndef __WXMSW__
 #ifdef __WXMAC__
-    wxButton* itemButton46 = new wxButton( this, ID_SIMPLE_HELP, _("&Help"), wxDefaultPosition, wxDefaultSize, 0 );
+    m_btnHelp = new wxButton( this, ID_SIMPLE_HELP, _("&Help"), wxDefaultPosition, wxDefaultSize, 0 );
 #ifdef wxUSE_TOOLTIPS
     wxString helpTip;
     helpTip.Printf(_("Get help with %s"), pSkinAdvanced->GetApplicationShortName().c_str());
-	itemButton46->SetToolTip(helpTip);
+	m_btnHelp->SetToolTip(helpTip);
 #endif
 #else
-    wxContextHelpButton* itemButton46 = new wxContextHelpButton(this);
+    wxContextHelpButton* m_btnHelp = new wxContextHelpButton(this);
 #endif
-    itemBoxSizer44->Add(itemButton46, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5);
+    itemBoxSizer44->Add(m_btnHelp, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5);
 #endif
 
     // Set validators
@@ -532,6 +532,36 @@ void CPanelPreferences::OnEraseBackground( wxEraseEvent& event ) {
     if (m_backgroundBitmap->IsOk()) {
        dc.DrawBitmap(*m_backgroundBitmap, 0, 0);
     }
+
+#ifdef __WXMAC__
+    // MacOS makes button backgrounds partly tranparent rather than
+    // white or black. It uses a slightly darker rendition of the
+    // underlying bitmap, which can make the button's hard to see
+    // with some skins. So we force these button backgrounds to
+    // have more visible contents and borders.
+    wxRect r;
+    wxPen oldPen= dc.GetPen();
+    wxBrush oldBrush = dc.GetBrush();
+    int oldMode = dc.GetBackgroundMode();
+    dc.SetPen(*wxGREY_PEN);
+    dc.SetBrush(wxGetApp().GetIsDarkMode() ? *wxBLACK_BRUSH : *wxWHITE_BRUSH);
+    if (m_bUsingLocalPrefs) {
+        wxRect offsetRect = m_topSectionStaticBox->GetRect();
+        r = m_btnClear->GetRect();
+        r.Offset(offsetRect.GetPosition());
+        dc.DrawRoundedRectangle(r, 5);
+    }
+    r = m_btnSave->GetRect();
+    dc.DrawRoundedRectangle(r, 5);
+    r = m_btnCancel->GetRect();
+    dc.DrawRoundedRectangle(r, 5);
+    r = m_btnHelp->GetRect();
+    dc.DrawRoundedRectangle(r, 5);
+    // Restore Mode, Pen and Brush
+    dc.SetBackgroundMode(oldMode);
+    dc.SetPen(oldPen);
+    dc.SetBrush(oldBrush);
+#endif
 }
 
 

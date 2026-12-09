@@ -59,6 +59,9 @@ class CSimpleProjectPanel : public CSimplePanelBase
         wxBitmap* GetProjectSpecificBitmap(char* project_url);
 
 	protected:
+        virtual void FixButtonColors(wxDC *
+        dc);
+
 		CTransparentStaticText*             m_myProjectsLabel = nullptr;
 		CBOINCBitmapComboBox*               m_ProjectSelectionCtrl = nullptr;
 		CTransparentButton*                 m_TaskAddProjectButton = nullptr;

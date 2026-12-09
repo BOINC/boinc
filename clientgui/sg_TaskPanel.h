@@ -135,6 +135,8 @@ class CSimpleTaskPanel : public CSimplePanelBase
 		void DisplayIdleState();
 
 	protected:
+        virtual void FixButtonColors(wxDC *dc);
+
         wxRect*                     m_progressBarRect = nullptr;
 		CTransparentStaticText*     m_myTasksLabel = nullptr;
 		CBOINCBitmapComboBox*       m_TaskSelectionCtrl = nullptr;
