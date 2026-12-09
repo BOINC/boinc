@@ -19,22 +19,25 @@
 // the following sites generate stats for a given CPID
 //
 $cpid_stats_sites = array(
+    array("Aster",
+        "https://aster.athena.org.tr/u/%s"
+    ),
     array("Free-DC",
-        "http://stats.free-dc.org/stats.php?page=userbycpid&amp;cpid=%s"
+        "https://stats.free-dc.org/stats.php?page=userbycpid&amp;cpid=%s"
     ),
     array("BOINCstats",
-        "http://boincstats.com/en/stats/-1/user/detail/%s"
+        "https://boincstats.com/en/stats/-1/user/detail/%s"
     ),
 );
 
 // the following sites generate cross-project team stats based on CPID
 //
 $team_name_sites = array(
-    array("http://stats.free-dc.org/stats.php?page=teambycpid&team=",
+    array("https://stats.free-dc.org/stats.php?page=teambycpid&team=",
         "Free-DC",
         ""
     ),
-    array("http://boincstats.com/en/stats/-1/team/detail/",
+    array("https://boincstats.com/en/stats/-1/team/detail/",
         "BOINCstats.com",
         "hashlc"
     ),
@@ -43,12 +46,17 @@ $team_name_sites = array(
 function get_host_sites() {
     return [
         [
-            "http://boincstats.com/en/stats/-1/host/detail/",
+            "https://aster.athena.org.tr/host/",
+            "Aster",
+            "aster_icon.png"
+        ],
+        [
+            "https://boincstats.com/en/stats/-1/host/detail/",
             "BOINCstats.com",
             "boincstats_icon.png"
         ],
         [
-            "http://stats.free-dc.org/stats.php?page=hostbycpid&cpid=",
+            "https://stats.free-dc.org/stats.php?page=hostbycpid&cpid=",
             "Free-DC",
             "freedc_icon.png"
         ]
