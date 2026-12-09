@@ -213,6 +213,7 @@ private:
     wxDateTime                  m_dtLasAsyncRPCDlgTime = wxDateTime((time_t)0);
     wxDateTime                  m_dtLastFrameViewRefreshRPCTime = wxDateTime((time_t)0);
     bool                        m_bAutoAttaching = false;
+    int                         m_iDemand_RPC_Result;
 
     //
     // Projects Tab
