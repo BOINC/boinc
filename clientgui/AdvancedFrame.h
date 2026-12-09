@@ -88,12 +88,12 @@ public:
 
     void OnNotebookSelectionChanged( wxNotebookEvent& event );
 
-    void OnRefreshView( CFrameEvent& event );
+    void OnRefreshView( CFrameEvent& event ) override;
     void OnConnect( CFrameEvent& event );
     void OnNotification( CFrameEvent& event );
 
-    bool RestoreState();
-    bool SaveState();
+    bool RestoreState() override;
+    bool SaveState() override;
     wxNotebook* GetNotebook();
 
 #ifdef __WXMAC__
@@ -104,7 +104,7 @@ public:
     wxTimer*        m_pFrameRenderTimer = nullptr;
 
 protected:
-    virtual int     _GetCurrentViewPage();
+    int     _GetCurrentViewPage() override;
 
     wxAcceleratorEntry  m_Shortcuts[2];     // For keyboard shortcut
     wxAcceleratorTable* m_pAccelTable = nullptr;
@@ -117,7 +117,7 @@ private:
 
     wxString        m_strBaseTitle;
 
-    bool            CreateMenus();
+    bool            CreateMenus() override;
 
     bool            CreateNotebook();
     bool            RepopulateNotebook();
@@ -137,10 +137,10 @@ private:
     void            UpdateGPUModeControls( CC_STATUS& status );
     void            UpdateNetworkModeControls( CC_STATUS& status );
     void            UpdateRefreshTimerInterval( wxInt32 iCurrentNotebookPage );
-    void            UpdateRefreshTimerInterval();
+    void            UpdateRefreshTimerInterval() override;
 
-    void            StartTimers();
-    void            StopTimers();
+    void            StartTimers() override;
+    void            StopTimers() override;
 };
 
 #endif
