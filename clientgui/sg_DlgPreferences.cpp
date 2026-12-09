@@ -346,7 +346,7 @@ void CPanelPreferences::CreateControls()
 	m_btnHelp->SetToolTip(helpTip);
 #endif
 #else
-    wxContextHelpButton* m_btnHelp = new wxContextHelpButton(this);
+   m_btnHelp = new wxContextHelpButton(this);
 #endif
     itemBoxSizer44->Add(m_btnHelp, 0, wxALIGN_CENTER_VERTICAL|wxALL, 5);
 #endif
@@ -534,10 +534,11 @@ void CPanelPreferences::OnEraseBackground( wxEraseEvent& event ) {
     }
 
 #ifdef __WXMAC__
-    // MacOS makes button backgrounds partly tranparent rather than
-    // white or black. It uses a slightly darker rendition of the
-    // underlying bitmap, which can make the button's hard to see
-    // with some skins. So we force these button backgrounds to
+    // MacOS makes button and popup menu backgrounds partly
+    // transparent rather than white or black. It uses a
+    // slightly darker rendition of the underlying bitmap,
+    // which can make these controls hard to see with some
+    // skins. So we force these controls' backgrounds to
     // have more visible contents and borders.
     wxRect r;
     wxPen oldPen= dc.GetPen();

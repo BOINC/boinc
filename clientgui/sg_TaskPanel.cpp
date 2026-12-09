@@ -1244,15 +1244,19 @@ void CSimpleTaskPanel::DisplayIdleState() {
 }
 
 
-// MacOS makes button backgrounds partly tranparent rather than
-// white or black. It uses a slightly darker rendition of the
-// underlying bitmap, which can make the button's hard to see
-// with some skins. So we force these button backgrounds to
+// MacOS makes button and popup menu backgrounds partly
+// transparent rather than white or black. It uses a
+// slightly darker rendition of the underlying bitmap,
+// which can make these controls hard to see with some
+// skins. So we force these controls' backgrounds to
 // have more visible contents and borders.
 void CSimpleTaskPanel::FixButtonColors(wxDC *dc) {
-    wxRect r = m_TaskCommandsButton->GetRect();
-    dc->DrawRoundedRectangle(r, 5);
-    r = m_TaskSelectionCtrl->GetRect();
-    dc->DrawRoundedRectangle(r, 5);
-
+    if (m_TaskCommandsButton->IsShown()) {
+        wxRect r = m_TaskCommandsButton->GetRect();
+        dc->DrawRoundedRectangle(r, 5);
+    }
+    if (m_TaskSelectionCtrl->IsShown()) {
+        wxRect r = m_TaskSelectionCtrl->GetRect();
+        dc->DrawRoundedRectangle(r, 5);
+    }
 }

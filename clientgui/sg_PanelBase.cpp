@@ -187,10 +187,11 @@ void CSimplePanelBase::EraseBackground(wxDC *dc) {
 #endif
 #endif
 #ifdef __WXMAC__
-    // MacOS makes button backgrounds partly tranparent rather than
-    // white or black. It uses a slightly darker rendition of the
-    // underlying bitmap, which can make the button's hard to see
-    // with some skins. So we force these button backgrounds to
+    // MacOS makes button and popup menu backgrounds partly
+    // transparent rather than white or black. It uses a
+    // slightly darker rendition of the underlying bitmap,
+    // which can make these controls hard to see with some
+    // skins. So we force these controls' backgrounds to
     // have more visible contents and borders.
     dc->SetPen(wxGetApp().GetIsDarkMode() ? *wxBLACK : *wxLIGHT_GREY);
     dc->SetBrush(wxGetApp().GetIsDarkMode() ? *wxBLACK_BRUSH : *wxWHITE_BRUSH);
