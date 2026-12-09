@@ -472,6 +472,7 @@ int RPCThread::ProcessRPCRequest() {
 int CMainDocument::RequestRPC(ASYNC_RPC_REQUEST& request, bool hasPriority) {
     std::vector<ASYNC_RPC_REQUEST>::iterator iter;
     int retval = 0;
+    m_iDemand_RPC_Result = 0;
     int response = wxID_OK;
 #if wxDEBUG_LEVEL
     wxMutexError mutexErr = wxMUTEX_NO_ERROR;
@@ -502,6 +503,10 @@ int CMainDocument::RequestRPC(ASYNC_RPC_REQUEST& request, bool hasPriority) {
         if (iter->isSameAs(request)) {
             return 0;
         }
+    }
+
+    if ((request.rpcType == RPC_TYPE_WAIT_FOR_COMPLETION) && (request.resultPtr == NULL)) {
+        request.resultPtr = &m_iDemand_RPC_Result;
     }
 
     if (hasPriority) {
@@ -600,7 +605,7 @@ int CMainDocument::RequestRPC(ASYNC_RPC_REQUEST& request, bool hasPriority) {
 
             // OnRPCComplete() clears m_bWaitingForRPC and deletes m_RPCWaitDlg if RPC completed
             if (! m_bWaitingForRPC) {
-                return current_rpc_request.retval;
+                return m_iDemand_RPC_Result;
             }
 
 #if wxDEBUG_LEVEL
