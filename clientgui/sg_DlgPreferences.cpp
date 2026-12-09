@@ -546,7 +546,7 @@ void CPanelPreferences::OnEraseBackground( wxEraseEvent& event ) {
     int oldMode = dc.GetBackgroundMode();
     dc.SetPen(*wxGREY_PEN);
     dc.SetBrush(wxGetApp().GetIsDarkMode() ? *wxBLACK_BRUSH : *wxWHITE_BRUSH);
-    if (m_bUsingLocalPrefs) {
+    if (m_topSectionStaticBox && m_btnClear && m_btnClear->IsShown()) {
         wxRect offsetRect = m_topSectionStaticBox->GetRect();
         r = m_btnClear->GetRect();
         r.Offset(offsetRect.GetPosition());
