@@ -1208,25 +1208,24 @@ void CSimpleGUIPanel::SetBackgroundBitmap() {
     dc.Blit(destX, destY, w, h, &srcDC, srcX, srcY, wxCOPY);
 
 #ifdef __WXMAC__
-    // In Dark Mode, MacOS makes button backgrounds partly tranparent
-    // rather than black. It uses a slightly darker rendition of the
-    // underlying bitmap, which can make the button's white text hard
-    // to read with some skins. So we force these button backgrounds
-    // to be dark gray.
-    if (wxGetApp().GetIsDarkMode()) {
-        wxPen oldPen = dc.GetPen();
-        dc.SetPen(*wxBLACK);
-        wxBrush oldBrush = dc.GetBrush();
-        dc.SetBrush(*wxBLACK_BRUSH);
-        wxRect r = m_NoticesButton->GetRect();
-        dc.DrawRoundedRectangle(r, 5);
-        r = m_SuspendResumeButton->GetRect();
-        dc.DrawRoundedRectangle(r, 5);
-        r = m_HelpButton->GetRect();
-        dc.DrawRoundedRectangle(r, 5);
-        dc.SetPen(oldPen);
-        dc.SetBrush(oldBrush);
-    }
+    // MacOS makes button and popup menu backgrounds partly
+    // transparent rather than white or black. It uses a
+    // slightly darker rendition of the underlying bitmap,
+    // which can make these controls hard to see with some
+    // skins. So we force these controls' backgrounds to
+    // have more visible contents and borders.
+    wxPen oldPen = dc.GetPen();
+    dc.SetPen(wxGetApp().GetIsDarkMode() ? *wxBLACK : *wxLIGHT_GREY);
+    wxBrush oldBrush = dc.GetBrush();
+    dc.SetBrush(wxGetApp().GetIsDarkMode() ? *wxBLACK_BRUSH : *wxWHITE_BRUSH);
+    wxRect r = m_NoticesButton->GetRect();
+    dc.DrawRoundedRectangle(r, 5);
+    r = m_SuspendResumeButton->GetRect();
+    dc.DrawRoundedRectangle(r, 5);
+    r = m_HelpButton->GetRect();
+    dc.DrawRoundedRectangle(r, 5);
+    dc.SetPen(oldPen);
+    dc.SetBrush(oldBrush);
 #endif
 
 //    dc.DrawBitmap(*pSkinSimple->GetBackgroundImage()->GetBitmap(), 0, 0, false);

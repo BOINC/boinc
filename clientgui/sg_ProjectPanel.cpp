@@ -493,3 +493,22 @@ wxBitmap* CSimpleProjectPanel::GetProjectSpecificBitmap(char* project_url) {
     }
     return pSkinSimple->GetProjectImage()->GetBitmap();
 }
+
+
+// MacOS makes button and popup menu backgrounds partly
+// transparent rather than white or black. It uses a
+// slightly darker rendition of the underlying bitmap,
+// which can make these controls hard to see with some
+// skins. So we force these controls' backgrounds to
+// have more visible contents and borders.
+void CSimpleProjectPanel::FixButtonColors(wxDC *dc) {
+    wxRect r = m_TaskAddProjectButton->GetRect();
+    dc->DrawRoundedRectangle(r, 5);
+    r = m_ProjectWebSitesButton->GetRect();
+    dc->DrawRoundedRectangle(r, 5);
+    r = m_ProjectCommandsButton->GetRect();
+    dc->DrawRoundedRectangle(r, 5);
+    r = m_ProjectSelectionCtrl->GetRect();
+    r.Deflate (0,8);
+    dc->DrawRoundedRectangle(r, 5);
+}

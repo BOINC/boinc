@@ -71,6 +71,8 @@ class CSimplePanelBase : public wxPanel
 
         wxBitmap                    m_TaskPanelBGBitMap;
         bool                        m_GotBGBitMap = false;
+
+        virtual void FixButtonColors(wxDC *dc);
 };
 
 #endif

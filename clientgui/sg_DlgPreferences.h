@@ -157,11 +157,19 @@ private:
     wxTextCtrl* m_txtNetEveryDayStop = nullptr;
     wxCheckBox* m_chkDiskMaxSpace = nullptr;
     wxTextCtrl* m_txtDiskMaxSpace = nullptr;
-
+    wxStaticBox* m_topSectionStaticBox = nullptr;
     wxTextValidator* m_vTimeValidator = nullptr;
     wxButton* m_btnClear = nullptr;
     wxString *web_prefs_url = nullptr;
-
+    wxButton* m_btnSave = nullptr;
+    wxButton* m_btnCancel = nullptr;
+#ifndef __WXMSW__
+#ifdef __WXMAC__
+    wxButton* m_btnHelp = nullptr;
+#else
+wxContextHelpButton* m_btnHelp = nullptr;
+#endif
+#endif
     wxBitmap* m_backgroundBitmap = nullptr;
 
     bool m_bOKToShow = false;
