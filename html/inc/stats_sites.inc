@@ -16,21 +16,22 @@
 // You should have received a copy of the GNU Lesser General Public License
 // along with BOINC.  If not, see <http://www.gnu.org/licenses/>.
 
-// the following sites generate stats for a given CPID
+// the following sites generate stats for a given user CPID
 //
 $cpid_stats_sites = array(
-    array("Aster",
-        "https://aster.athena.org.tr/u/%s"
-    ),
     array("Free-DC",
         "https://stats.free-dc.org/stats.php?page=userbycpid&amp;cpid=%s"
     ),
     array("BOINCstats",
         "https://boincstats.com/en/stats/-1/user/detail/%s"
     ),
+    array("Aster",
+        "https://aster.athena.org.tr/u/%s"
+    ),
 );
 
-// the following sites generate cross-project team stats based on CPID
+// the following sites generate cross-project team stats
+// based on the team name or hash
 //
 $team_name_sites = array(
     array("https://stats.free-dc.org/stats.php?page=teambycpid&team=",
@@ -43,13 +44,10 @@ $team_name_sites = array(
     ),
 );
 
+// sites that show cross-project host stats based on host CPID
+//
 function get_host_sites() {
     return [
-        [
-            "https://aster.athena.org.tr/host/",
-            "Aster",
-            "aster_icon.png"
-        ],
         [
             "https://boincstats.com/en/stats/-1/host/detail/",
             "BOINCstats.com",
@@ -59,7 +57,12 @@ function get_host_sites() {
             "https://stats.free-dc.org/stats.php?page=hostbycpid&cpid=",
             "Free-DC",
             "freedc_icon.png"
-        ]
+        ],
+//        [
+//            "https://aster.athena.org.tr/host/",
+//            "Aster",
+//            "aster_icon.png"
+//        ],
     ];
 }
 
