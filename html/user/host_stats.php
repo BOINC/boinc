@@ -226,6 +226,8 @@ function gpu_data() {
     $hosts = BoincHost::enum("expavg_credit>$min_credit");
     foreach ($hosts as $h) {
         $m = json_decode($h->misc);
+        if (!$m) continue;
+        if (empty($m->gpus)) continue;
         foreach ($m->gpus as $gpu) {
             if (array_key_exists($gpu->model, $gpus)) {
                 $gpus[$gpu->model] += $gpu->count;
@@ -239,7 +241,7 @@ function gpu_data() {
 
 function hosts_by_gpu() {
     $gpus = get_cached_data(CACHE_PERIOD, "host_stats_gpu");
-    if ($data) {
+    if ($gpus) {
         $gpus = unserialize($gpus);
     } else {
         $gpus = gpu_data();
@@ -250,7 +252,8 @@ function hosts_by_gpu() {
     start_table('table-striped');
     table_header('GPU model', 'count');
     foreach ($gpus as $model => $count) {
-        table_row($model, $count);
+        // model is user-supplied
+        table_row(htmlspecialchars($model), $count);
     }
     end_table();
     page_tail();
