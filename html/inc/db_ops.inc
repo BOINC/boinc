@@ -441,7 +441,7 @@ function admin_show_result_summary() {
     if (isset($_GET['appid'])) {
         $query_appid = (int)$_GET['appid'];
     } else {
-        $query_appid = "";
+        $query_appid = 0;
     }
     $query_mod_time = 0;
     if (isset($_GET['nsecs'])) {
@@ -451,7 +451,7 @@ function admin_show_result_summary() {
     if (isset($_GET['workunitid'])) {
         $query_wuid = (int)$_GET['workunitid'];
     } else {
-        $query_wuid = null;
+        $query_wuid = 0;
     }
     $q = new SqlQueryString();
     $q->process_form_items();

@@ -645,6 +645,10 @@ int CLIENT_STATE::init() {
         coprocs.get(
             cc_config.use_all_gpus, descs, warnings, cc_config.ignore_gpu_instance
         );
+
+        // print descriptions of the GPUs as actually detected,
+        // including those that we're not using
+        //
         for (const string &s: descs) {
             msg_printf(NULL, MSG_INFO, "%s", s.c_str());
         }

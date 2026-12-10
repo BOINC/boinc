@@ -25,6 +25,13 @@
 require_once('../inc/util.inc');
 require_once('../inc/buda.inc');
 require_once('../inc/keywords.inc');
+
+if (!file_exists('../project/remote_apps.inc')
+    || !file_exists('../project/submitters.inc')
+) {
+    error_page('Project is not set up to show apps');
+}
+
 require_once('../project/remote_apps.inc');
 require_once('../project/submitters.inc');
 

@@ -160,9 +160,8 @@ if ($search_max_time) {
 
 $limit = 100;
 
-if ($search_forum==-1){
-    $forum = null;
-} else if ($search_forum) {
+$forum = null;
+if ($search_forum && $search_forum != -1) {
     $forum = BoincForum::lookup_id($search_forum);
 }
 

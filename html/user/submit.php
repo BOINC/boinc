@@ -66,6 +66,10 @@ require_once("../inc/result.inc");
 require_once("../inc/submit_util.inc");
 require_once("../inc/buda.inc");
 require_once("../project/project.inc");
+
+if (!file_exists('../project/remote_apps.inc')) {
+    error_page('no remote_apps.inc found');
+}
 require_once('../project/remote_apps.inc');
 
 display_errors();
@@ -113,6 +117,9 @@ function sort_batches(&$batches, $order) {
             return (int)($b->completion_time - $a->completion_time);
         };
         break;
+    default:
+        error_page('bad sort order');
+        return;     // not reached
     }
     usort($batches, $f);
 }
