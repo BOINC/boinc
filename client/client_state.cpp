@@ -524,8 +524,8 @@ static void show_container_info() {
     }
     msg_printf(NULL, MSG_INFO,
         "Running in a %s container; "
-        "detection of exclusive apps and non-BOINC CPU usage "
-        "requires --pid=host",
+        "detection of exclusive apps and accurate "
+        "non-BOINC CPU usage require --pid=host",
         name
     );
 }
