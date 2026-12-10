@@ -509,6 +509,28 @@ static void set_client_priority() {
 #endif
 }
 
+#ifdef __linux__
+// Docker creates /.dockerenv and Podman creates /run/.containerenv.
+// Without --pid=host the client can't see host processes.
+//
+static void show_container_info() {
+    const char* name;
+    if (boinc_file_exists("/.dockerenv")) {
+        name = "Docker";
+    } else if (boinc_file_exists("/run/.containerenv")) {
+        name = "Podman";
+    } else {
+        return;
+    }
+    msg_printf(NULL, MSG_INFO,
+        "Running in a %s container; "
+        "detection of exclusive apps and accurate "
+        "non-BOINC CPU usage require --pid=host",
+        name
+    );
+}
+#endif
+
 // initialize the client, and print messages about
 // the host HW/SW and the configuration.
 //
@@ -565,6 +587,10 @@ int CLIENT_STATE::init() {
 
     relative_to_absolute("", buf);
     msg_printf(NULL, MSG_INFO, "Data directory: %s", buf);
+
+#ifdef __linux__
+    show_container_info();
+#endif
 
 #ifdef _WIN32
     DWORD  buf_size = sizeof(buf);
