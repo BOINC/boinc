@@ -103,10 +103,17 @@ function join_action() {
     if (!$user) {
         error_page("Couldn't create user record");
     }
-    $preset = post_str("preset", true);
-    if ($preset) {
-        $prefs = compute_prefs_xml($preset);
-        $user->update("global_prefs='$prefs'");
+    // Science United (which uses this code) has compute prefs presets,
+    // where the preset is stored in the user record
+    // and is expanded to actual prefs in the AM RPC.
+    // Not implemented for standard BOINC project.
+    //
+    if (function_exists('compute_prefs_xml')) {
+        $preset = post_str("preset", true);
+        if ($preset) {
+            $prefs = compute_prefs_xml($preset);
+            $user->update("global_prefs='$prefs'");
+        }
     }
     Header("Location: download_software.php");
     send_cookie('auth', $user->authenticator, false);

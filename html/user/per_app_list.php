@@ -143,6 +143,8 @@ function retrieve_credit_user($data) {
     $x = 1;
     $c = 0;
 
+    $store = [];
+
     foreach ($data as $item) {
         $user = BoincUser::lookup_id($item->userid);
         if (is_object($user)) {
