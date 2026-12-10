@@ -674,7 +674,7 @@ int create_container() {
         );
     } else {
         snprintf(project_cmd, sizeof(project_cmd),
-            " -v \"%s/../../projects/%s/\":\"%s:ro\"",
+            " -v \"%s/../../projects/%s/\":\"%s:ro,z\"",
             escaped_cwd, project_dir, PROJECT_MOUNT_POINT
         );
     }
