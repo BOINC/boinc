@@ -229,6 +229,7 @@ struct CLIENT_STATE {
         // when the most recent app was started
     bool cmdline_dir;
         // data dir was specified on cmdline
+    string data_dir;
 
 // --------------- acct_mgr.cpp:
     ACCT_MGR_INFO acct_mgr_info;

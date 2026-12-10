@@ -585,7 +585,8 @@ int CLIENT_STATE::init() {
 #endif
     }
 
-    relative_to_absolute("", buf);
+    boinc_getcwd(buf);
+    data_dir = buf;
     msg_printf(NULL, MSG_INFO, "Data directory: %s", buf);
 
 #ifdef __linux__

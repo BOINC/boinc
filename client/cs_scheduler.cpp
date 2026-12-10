@@ -748,9 +748,13 @@ int CLIENT_STATE::handle_scheduler_reply(
                 sr.global_prefs_xml, project->master_url, scheduler_url
             );
             if (retval) {
-                return retval;
+                msg_printf(project, MSG_USER_ALERT,
+                    "Couldn't write prefs file %s/%s; check permissions",
+                    gstate.data_dir.c_str(), GLOBAL_PREFS_FILE_NAME
+                );
+            } else {
+                update_global_prefs = true;
             }
-            update_global_prefs = true;
         } else {
             if (log_flags.sched_op_debug) {
                 msg_printf(project, MSG_INFO,
@@ -795,13 +799,8 @@ int CLIENT_STATE::handle_scheduler_reply(
     // rewrite if either of these has changed
     //
     if (project->gui_urls != old_gui_urls || update_project_prefs) {
-        retval = project->write_account_file();
-        if (retval) {
-            msg_printf(project, MSG_INTERNAL_ERROR,
-                "Can't write account file: %s", boincerror(retval)
-            );
-            return retval;
-        }
+        project->write_account_file();
+        // this shows errors to user; keep going
     }
 
     if (update_project_prefs) {

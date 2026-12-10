@@ -101,7 +101,7 @@ int launch_child_process_to_detect_emulated_cpu() {
     // write the EMULATED_CPU_INFO into the BOINC data dir
     boinc_getcwd(data_dir);
 
-    // the execuable should be in BOINC data dir
+    // the executable should be in BOINC data dir
     strncpy(execpath, data_dir, sizeof(execpath));
     strncat(execpath, "/" EMULATED_CPU_INFO_EXECUTABLE, sizeof(execpath) - strlen(execpath) - 1);
 
