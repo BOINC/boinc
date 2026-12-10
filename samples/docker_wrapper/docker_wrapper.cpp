@@ -206,7 +206,7 @@ DOCKER_TYPE docker_type;
 string wsl_distro_name;
 double cpu_time = 0;
 vector<ENV_VAR> env_vars;
-const char* cvmfs_args = "--cap-add=SYS_ADMIN --device /dev/fuse -v \"/cvmfs:/cvmfs:shared\"";
+const char* cvmfs_args = "--cap-add=SYS_ADMIN --device /dev/fuse -v \"/cvmfs:/cvmfs:shared,z\"";
     // args to 'create' command to enable CERN CVMFS
 
 inline bool verbose_std() {
@@ -664,12 +664,12 @@ int create_container() {
     // Needs quotes since paths can contain spaces
     //
     snprintf(slot_cmd, sizeof(slot_cmd),
-        " -v \"%s/\":\"%s\"",
+        " -v \"%s/\":\"%s\":z",
         escaped_cwd, APP_MOUNT_POINT
     );
     if (boinc_is_standalone()) {
         snprintf(project_cmd, sizeof(project_cmd),
-            " -v \"%s/%s/\":\"%s:ro\"",
+            " -v \"%s/%s/\":\"%s:ro,z\"",
             escaped_cwd, project_dir, PROJECT_MOUNT_POINT
         );
     } else {
