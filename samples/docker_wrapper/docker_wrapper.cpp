@@ -206,7 +206,7 @@ DOCKER_TYPE docker_type;
 string wsl_distro_name;
 double cpu_time = 0;
 vector<ENV_VAR> env_vars;
-const char* cvmfs_args = "--cap-add=SYS_ADMIN --device /dev/fuse \"/cvmfs:/cvmfs:shared\"";
+const char* cvmfs_args = "--cap-add=SYS_ADMIN --device /dev/fuse -v \"/cvmfs:/cvmfs:shared\"";
     // args to 'create' command to enable CERN CVMFS
 
 inline bool verbose_std() {
