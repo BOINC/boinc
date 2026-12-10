@@ -29,7 +29,7 @@ require_once('../inc/keywords.inc');
 if (!file_exists('../project/remote_apps.inc')
     || !file_exists('../project/submitters.inc')
 ) {
-    error_page('Project is not set up show apps');
+    error_page('Project is not set up to show apps');
 }
 
 require_once('../project/remote_apps.inc');
