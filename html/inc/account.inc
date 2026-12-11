@@ -1,7 +1,7 @@
 <?php
 // This file is part of BOINC.
-// http://boinc.berkeley.edu
-// Copyright (C) 2018 University of California
+// https://boinc.berkeley.edu
+// Copyright (C) 2026 University of California
 //
 // BOINC is free software; you can redistribute it and/or modify it
 // under the terms of the GNU Lesser General Public License
@@ -140,11 +140,7 @@ function create_account_form($teamid, $next_url) {
 function login_form($next_url) {
     form_start(secure_url_base()."/login_action.php", "post");
     form_input_hidden("next_url", $next_url);
-    if (LDAP_HOST) {
-        $x = "Email address or LDAP user name:";
-    } else {
-        $x = tra("Email address:");
-    }
+    $x = tra("Email address:");
     form_input_text($x, "email_addr", '', 'text', $attrs='autofocus tabindex="1"');
     form_input_text(
         tra("Password:").'<br><small><a href="get_passwd.php">' . tra("forgot password?") . "</a></small>",

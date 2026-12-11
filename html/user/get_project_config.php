@@ -1,7 +1,7 @@
 <?php
 // This file is part of BOINC.
-// http://boinc.berkeley.edu
-// Copyright (C) 2008 University of California
+// https://boinc.berkeley.edu
+// Copyright (C) 2026 University of California
 //
 // BOINC is free software; you can redistribute it and/or modify it
 // under the terms of the GNU Lesser General Public License
@@ -203,10 +203,6 @@ if (file_exists($tou_file)) {
     if ($terms_of_use) {
         echo "    <terms_of_use>\n$terms_of_use\n</terms_of_use>\n";
     }
-}
-
-if (LDAP_HOST) {
-    echo "<ldap_auth/>\n";
 }
 
 if (file_exists("../../project_keywords.xml")) {

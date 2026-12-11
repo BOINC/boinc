@@ -1,7 +1,7 @@
 <?php
 // This file is part of BOINC.
-// http://boinc.berkeley.edu
-// Copyright (C) 2014 University of California
+// https://boinc.berkeley.edu
+// Copyright (C) 2026 University of California
 //
 // BOINC is free software; you can redistribute it and/or modify it
 // under the terms of the GNU Lesser General Public License
@@ -27,7 +27,6 @@ require_once("../inc/boinc_db.inc");
 require_once("../inc/util.inc");
 require_once("../inc/email.inc");
 require_once("../inc/user.inc");
-require_once("../inc/ldap.inc");
 require_once("../inc/user_util.inc");
 require_once("../inc/password_compat/password.inc");
 
@@ -117,30 +116,6 @@ function login_with_auth($authenticator, $next_url, $perm) {
     }
 }
 
-function login_with_ldap($uid, $passwd, $next_url, $perm) {
-    list ($ldap_user, $error_msg) = ldap_auth($uid, $passwd);
-    if ($error_msg) {
-        sleep(LOGIN_FAIL_SLEEP_SEC);
-        error_page($error_msg);
-    }
-    $x = ldap_email_string($uid);
-    $user = BoincUser::lookup_email_addr($x);
-    if (!$user) {
-        // LDAP authentication succeeded but we don't have a user record.
-        // Create one.
-        //
-        $user = make_user_ldap($x, $ldap_user->name);
-    }
-    if (!$user) {
-        error_page("Couldn't create user");
-    }
-    // Intercept next_url if consent has not yet been given
-    //
-    $next_url = intercept_login($user, $perm, $next_url);
-    Header("Location: ".url_base()."$next_url");
-    return;
-}
-
 $id = get_int('id', true);
 $t = get_int('t', true);
 $h = get_str('h', true);
@@ -181,11 +156,7 @@ if ($email_addr) {
 }
 $passwd = post_str("passwd", true);
 if ($email_addr && $passwd) {
-    if (LDAP_HOST && !is_valid_email_syntax($email_addr)) {
-        login_with_ldap($email_addr, $passwd, $next_url, $perm);
-    } else {
-        login_with_email($email_addr, $passwd, $next_url, $perm);
-    }
+    login_with_email($email_addr, $passwd, $next_url, $perm);
     exit;
 }
 

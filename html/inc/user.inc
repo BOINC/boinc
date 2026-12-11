@@ -1,7 +1,7 @@
 <?php
 // This file is part of BOINC.
-// http://boinc.berkeley.edu
-// Copyright (C) 2008 University of California
+// https://boinc.berkeley.edu
+// Copyright (C) 2026 University of California
 //
 // BOINC is free software; you can redistribute it and/or modify it
 // under the terms of the GNU Lesser General Public License
@@ -24,7 +24,6 @@ require_once("../inc/team.inc");
 require_once("../inc/friend.inc");
 require_once("../inc/forum_db.inc");
 require_once("../inc/notify.inc");
-require_once("../inc/ldap.inc");
 
 if (!defined('REMOTE_PROJECTS_TTL')) {
     define('REMOTE_PROJECTS_TTL', 86400);
@@ -254,15 +253,11 @@ function normalize_user_url($url) {
 //
 function show_user_info_private($user) {
     row2(tra("Name"), $user->name);
-    if (LDAP_HOST && is_ldap_email($user->email_addr)) {
-        row2("LDAP ID", ldap_email_to_uid($user->email_addr));
-    } else {
-        $email_text = $user->email_addr;
-        if (defined("SHOW_NONVALIDATED_EMAIL_ADDR") && !$user->email_validated) {
-            $email_text .= " (<a href=validate_email_addr.php>must be validated</a>)";
-        }
-        row2(tra("Email address"), $email_text);
+    $email_text = $user->email_addr;
+    if (defined("SHOW_NONVALIDATED_EMAIL_ADDR") && !$user->email_validated) {
+        $email_text .= " (<a href=validate_email_addr.php>must be validated</a>)";
     }
+    row2(tra("Email address"), $email_text);
     if (USER_URL && $user->url) {
         $u = normalize_user_url($user->url);
         row2(
@@ -278,25 +273,17 @@ function show_user_info_private($user) {
     }
     row2(tra("%1 member since", PROJECT), date_str($user->create_time));
     $url_tokens = url_tokens();
-    if (LDAP_HOST && is_ldap_email($user->email_addr)) {
-        // LDAP accounts can't change email or password
-        //
-        row2(tra("Change"),
-            "<a href=\"edit_user_info_form.php?$url_tokens\">Account info</a>"
-        );
-    } else {
-        $delete_account_str = "";
-        if (project_config_bool("enable_delete_account")) {
-            $delete_account_str = " &middot; <a href=\"delete_account_request.php\">".tra("delete account")."</a>";
-        }
-
-        row2(tra("Change"),
-            "<a href=\"edit_email_form.php\">".tra("email address")."</a>
-            &middot; <a href=\"".secure_url_base()."/edit_passwd_form.php\">".tra("password")."</a>
-            &middot; <a href=\"edit_user_info_form.php?$url_tokens\">".tra("other account info")."</a>"
-            .$delete_account_str
-        );
+    $delete_account_str = "";
+    if (project_config_bool("enable_delete_account")) {
+        $delete_account_str = " &middot; <a href=\"delete_account_request.php\">".tra("delete account")."</a>";
     }
+
+    row2(tra("Change"),
+        "<a href=\"edit_email_form.php\">".tra("email address")."</a>
+        &middot; <a href=\"".secure_url_base()."/edit_passwd_form.php\">".tra("password")."</a>
+        &middot; <a href=\"edit_user_info_form.php?$url_tokens\">".tra("other account info")."</a>"
+        .$delete_account_str
+    );
     if (!UNIQUE_USER_NAME) {
         row2(tra("User ID")."<br/><p class=\"small\">".tra("Used in community functions")."</p>", $user->id);
     }

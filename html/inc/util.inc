@@ -1,7 +1,7 @@
 <?php
 // This file is part of BOINC.
-// http://boinc.berkeley.edu
-// Copyright (C) 2021 University of California
+// https://boinc.berkeley.edu
+// Copyright (C) 2026 University of California
 //
 // BOINC is free software; you can redistribute it and/or modify it
 // under the terms of the GNU Lesser General Public License
@@ -76,9 +76,6 @@ if (!defined('BADGE_HEIGHT_MEDIUM')) {
 }
 if (!defined('BADGE_HEIGHT_LARGE')) {
     define('BADGE_HEIGHT_LARGE', 56);
-}
-if (!defined('LDAP_HOST')) {
-    define('LDAP_HOST', null);
 }
 if (!defined('POSTAL_CODE')) {
     define('POSTAL_CODE', false);
