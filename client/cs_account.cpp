@@ -62,7 +62,13 @@ int PROJECT::write_account_file() {
 
     get_account_filename(master_url, path, sizeof(path));
     f = boinc_fopen(TEMP_ACCT_FILE_NAME, "w");
-    if (!f) return ERR_FOPEN;
+    if (!f) {
+        msg_printf(this, MSG_USER_ALERT,
+            "Can't open %s/%s for writing; check permissions.",
+            gstate.data_dir.c_str(), TEMP_ACCT_FILE_NAME
+        );
+        return ERR_FOPEN;
+    }
 
     fprintf(f,
         "<account>\n"
@@ -84,7 +90,13 @@ int PROJECT::write_account_file() {
     fprintf(f, "</account>\n");
     fclose(f);
     retval = boinc_rename(TEMP_ACCT_FILE_NAME, path);
-    if (retval) return ERR_RENAME;
+    if (retval) {
+        msg_printf(this, MSG_USER_ALERT,
+            "Can't rename %s/%s to %s; check permissions.",
+            gstate.data_dir.c_str(), TEMP_ACCT_FILE_NAME, path
+        );
+        return ERR_RENAME;
+    }
     return 0;
 }
 
