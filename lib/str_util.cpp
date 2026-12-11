@@ -245,69 +245,64 @@ void nbytes_to_string(double nbytes, double total_bytes, char* str, int len) {
     strlcpy(str, buf, len);
 }
 
-// take a string containing some space separated words.
-// return an array of pointers to the null-terminated words.
-// Modifies the string arg.
-// Returns argc
+// input: a string containing tokens (e.g. command-line args):
+//      - whitespace-separated tokens not containing space, ', or "
+//      - strings delimited by '
+//      - strings delimited by "
+// return a vector the tokens
 //
-// WARNING: the argv[] pointers are into the original string.
-// If that goes away (stack) or is modified,
-// the pointers are invalidated.
+vector<string> tokenize(const string& input) {
+    vector<string> tokens;
+    string current;
+    char active_quote = '\0';
+    bool in_token = false;
 
-// TODO: use strtok here
-
-#define NOT_IN_TOKEN                0
-#define IN_SINGLE_QUOTED_TOKEN      1
-#define IN_DOUBLE_QUOTED_TOKEN      2
-#define IN_UNQUOTED_TOKEN           3
-
-int parse_command_line(char* p, char** argv) {
-    int state = NOT_IN_TOKEN;
-    int argc=0;
-
-    while (*p) {
-        switch(state) {
-        case NOT_IN_TOKEN:
-            if (isspace(*p)) {
-            } else if (*p == '\'') {
-                p++;
-                argv[argc++] = p;
-                state = IN_SINGLE_QUOTED_TOKEN;
-                break;
-            } else if (*p == '\"') {
-                p++;
-                argv[argc++] = p;
-                state = IN_DOUBLE_QUOTED_TOKEN;
-                break;
+    for (size_t i = 0; i < input.size(); ++i) {
+        char c = input[i];
+        if (active_quote != '\0') {
+            if (c == active_quote) {
+                active_quote = '\0'; // Close quote
             } else {
-                argv[argc++] = p;
-                state = IN_UNQUOTED_TOKEN;
+                current += c;
             }
-            break;
-        case IN_SINGLE_QUOTED_TOKEN:
-            if (*p == '\'') {
-                *p = 0;
-                state = NOT_IN_TOKEN;
+        } else {
+            if (c == '"' || c == '\'') {
+                active_quote = c; // Open quote
+                in_token = true;  // Ensures empty quotes "" count as a token
+            } else if (std::isspace(static_cast<unsigned char>(c))) {
+                if (in_token) {
+                    tokens.push_back(current);
+                    current.clear();
+                    in_token = false;
+                }
+            } else {
+                current += c;
+                in_token = true;
             }
-            break;
-        case IN_DOUBLE_QUOTED_TOKEN:
-            if (*p == '\"') {
-                *p = 0;
-                state = NOT_IN_TOKEN;
-            }
-            break;
-        case IN_UNQUOTED_TOKEN:
-            if (isspace(*p)) {
-                *p = 0;
-                state = NOT_IN_TOKEN;
-            }
-            break;
         }
-        p++;
     }
-    argv[argc] = 0;
-    return argc;
+    if (in_token) {
+        tokens.push_back(current);
+    }
+    return tokens;
 }
+
+// tokenize cmdline, fill in argv (ending with 0)
+// return argc, or -1 if overflowed argv
+//
+int parse_command_line(const char* cmdline, char** argv, size_t argv_size) {
+    vector<string> tokens = tokenize(cmdline);
+    size_t n = tokens.size();
+    if (n >= argv_size) {
+        return -1;
+    }
+    for (size_t i=0; i<n; i++) {
+        argv[i] = strdup(tokens[i].c_str());
+    }
+    argv[n] = NULL;
+    return n;
+}
+
 
 // remove whitespace from start and end of a string
 //

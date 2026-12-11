@@ -491,6 +491,10 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE, LPSTR, int) {
 
     instance = inst;
     command_line = GetCommandLine();
-    argc = parse_command_line(command_line, argv);
+    argc = parse_command_line(command_line, argv, 100);
+    if (argc < 0) {
+        fprintf(stderr, "too many args\n");
+        return -1;
+    }
     main(argc, argv);
 }
