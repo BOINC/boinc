@@ -223,6 +223,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE hPrevInst, LPSTR Args, int WinMode
 
     command_line = GetCommandLine();
     argc = parse_command_line(command_line, argv, 100);
+    if (argc < 0) return -1;
 
     WSADATA wsdata;
     WSAStartup( MAKEWORD( 1, 1 ), &wsdata);
