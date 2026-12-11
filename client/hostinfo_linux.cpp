@@ -242,6 +242,8 @@ bool HOST_INFO::parse_openwrt_model(
 // ("CPU implementer" and "CPU part").
 // Only cores seen on hosts that report no "model name";
 // 32-bit kernels give one.
+// IDs and names as in util-linux lscpu, which shows them on Linux:
+// https://github.com/util-linux/util-linux/blob/master/sys-utils/lscpu-arm.c
 //
 struct ARM_CPU_PART {
     unsigned long implementer;
@@ -265,7 +267,8 @@ static const ARM_CPU_PART arm_cpu_parts[] = {
     {0x51, 0x002, "Oryon-2"},
 };
 
-// ARM core designers by the MIDR "CPU implementer" field
+// ARM core designers by the MIDR "CPU implementer" field,
+// as in util-linux lscpu (see above)
 //
 struct ARM_CPU_IMPLEMENTER {
     unsigned long implementer;
