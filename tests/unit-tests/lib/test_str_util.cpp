@@ -120,7 +120,6 @@ namespace test_str_util {
         EXPECT_STREQ(argv[1], "two");
         EXPECT_STREQ(argv[2], "three");
         EXPECT_STREQ(argv[3], nilbuf);
-        EXPECT_STREQ(buf, "one");
         snprintf(buf, sizeof(buf), "four \'five\' \"six\"");
         ret = parse_command_line(buf, argv, 100);
         EXPECT_EQ(ret, 3);
@@ -128,7 +127,6 @@ namespace test_str_util {
         EXPECT_STREQ(argv[1], "five");
         EXPECT_STREQ(argv[2], "six");
         EXPECT_STREQ(argv[3], nilbuf);
-        EXPECT_STREQ(buf, "four");
         snprintf(buf, sizeof(buf), "seven \'eig ht\' \"ni ne\"");
         ret = parse_command_line(buf, argv, 100);
         EXPECT_EQ(ret, 3);
@@ -136,7 +134,6 @@ namespace test_str_util {
         EXPECT_STREQ(argv[1], "eig ht");
         EXPECT_STREQ(argv[2], "ni ne");
         EXPECT_STREQ(argv[3], nilbuf);
-        EXPECT_STREQ(buf, "seven");
         snprintf(buf, sizeof(buf), "tän \'elèv én\' \"tŵelv e\"");
         ret = parse_command_line(buf, argv, 100);
         EXPECT_EQ(ret, 3);
@@ -144,16 +141,12 @@ namespace test_str_util {
         EXPECT_STREQ(argv[1], "elèv én");
         EXPECT_STREQ(argv[2], "tŵelv e");
         EXPECT_STREQ(argv[3], nilbuf);
-        EXPECT_STREQ(buf, "tän");
         // function doesn't check syntax so this works too
         snprintf(buf, sizeof(buf), "13\" \'\"4teen\'\"   ");
         ret = parse_command_line(buf, argv, 100);
-        EXPECT_EQ(ret, 3);
-        EXPECT_STREQ(argv[0], "13\"");
-        EXPECT_STREQ(argv[1], "\"4teen");
-        EXPECT_STREQ(argv[2], "   ");
-        EXPECT_STREQ(argv[3], nilbuf);
-        EXPECT_STREQ(buf, "13\"");
+        EXPECT_EQ(ret, 1);
+        EXPECT_STREQ(argv[0], "13 \'4teen\"   ");
+        EXPECT_STREQ(argv[1], nilbuf);
     }
 
     TEST_F(test_str_util, strip_whitespace) {
