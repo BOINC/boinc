@@ -294,6 +294,7 @@ int parse_command_line(const char* cmdline, char** argv, size_t argv_size) {
     vector<string> tokens = tokenize(cmdline);
     size_t n = tokens.size();
     if (n >= argv_size) {
+        argv[0] = NULL;
         return -1;
     }
     for (size_t i=0; i<n; i++) {
