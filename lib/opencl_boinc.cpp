@@ -35,7 +35,9 @@
 #include "opencl_boinc.h"
 
 #ifndef _USING_FCGI_
-void OPENCL_DEVICE_PROP::write_xml(MIOFILE& f, const char* tag, bool temp_file) {
+void OPENCL_DEVICE_PROP::write_xml(
+    MIOFILE& f, const char* tag, bool temp_file
+) {
     f.printf(
         "   <%s>\n"
         "      <name>%s</name>\n"
@@ -70,7 +72,7 @@ void OPENCL_DEVICE_PROP::write_xml(MIOFILE& f, const char* tag, bool temp_file) 
         double_fp_config,
         endian_little ? 1 : 0,
         execution_capabilities,
-        extensions,
+        extensions.c_str(),
         global_mem_size,
         local_mem_size,
         (unsigned long)max_clock_frequency,
@@ -142,10 +144,7 @@ int OPENCL_DEVICE_PROP::parse(XML_PARSER& xp, const char* end_tag) {
             execution_capabilities = ull;
             continue;
         }
-        if (xp.parse_str("extensions",
-            extensions,
-            sizeof(extensions)
-        )) {
+        if (xp.parse_string("extensions", extensions)) {
             continue;
         }
         if (xp.parse_ulonglong("global_mem_size", ull)) {
