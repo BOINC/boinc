@@ -57,10 +57,10 @@ function batch_flop_count($r, $template) {
     $x = 0;
     $t = 0;
     if ($template) {
-        $t = (double)$template->workunit->rsc_fpops_est;
+        $t = (float)$template->workunit->rsc_fpops_est;
     }
     foreach($r->batch->job as $job) {
-        $y = (double)$job->rsc_fpops_est;
+        $y = (float)$job->rsc_fpops_est;
         if ($y) {
             $x += $y;
         } else if ($t) {
@@ -391,7 +391,7 @@ function xml_get_jobs($r) {
         $job->target_user = (int)$j->target_user;
         $job->target_host = (int)$j->target_host;
         $job->name = (string)$j->name;
-        $job->rsc_fpops_est = (double)$j->rsc_fpops_est;
+        $job->rsc_fpops_est = (float)$j->rsc_fpops_est;
         $job->input_template = null;
         if ($j->input_template) {
             $job->input_template = $j->input_template;
@@ -409,7 +409,7 @@ function xml_get_jobs($r) {
             $file->mode = (string)$f->mode;
             if ($file->mode == "remote") {
                 $file->url = (string)$f->url;
-                $file->nbytes = (double)$f->nbytes;
+                $file->nbytes = (float)$f->nbytes;
                 $file->md5 = (string)$f->md5;
             } else {
                 $file->source = (string)$f->source;
@@ -440,19 +440,19 @@ function logical_end_time($r, $jobs, $user, $app) {
         if ($job->rsc_fpops_est) {
             $total_flops += $job->rsc_fpops_est;
         } else if ($job->input_template && $job->input_template->workunit->rsc_fpops_est) {
-            $total_flops += (double) $job->input_template->workunit->rsc_fpops_est;
+            $total_flops += (float) $job->input_template->workunit->rsc_fpops_est;
         } else if ($r->batch->job_params->rsc_fpops_est) {
-            $total_flops += (double) $r->batch->job_params->rsc_fpops_est;
+            $total_flops += (float) $r->batch->job_params->rsc_fpops_est;
         } else {
             xml_error(-1, "no rsc_fpops_est given");
         }
     }
     $cmd = "cd " . project_dir() . "/bin; ./adjust_user_priority --user $user->id --flops $total_flops --app $app->name";
     $x = exec($cmd);
-    if (!is_numeric($x) || (double)$x == 0) {
+    if (!is_numeric($x) || (float)$x == 0) {
         xml_error(-1, "$cmd returned $x");
     }
-    return (double)$x;
+    return (float)$x;
 }
 
 function make_batch_name($user, $app) {
@@ -549,11 +549,11 @@ function submit_batch($r) {
     }
 
     $job_params = new StdClass;
-    $job_params->rsc_disk_bound = (double) $r->batch->job_params->rsc_disk_bound;
-    $job_params->rsc_fpops_est = (double) $r->batch->job_params->rsc_fpops_est;
-    $job_params->rsc_fpops_bound = (double) $r->batch->job_params->rsc_fpops_bound;
-    $job_params->rsc_memory_bound = (double) $r->batch->job_params->rsc_memory_bound;
-    $job_params->delay_bound = (double) $r->batch->job_params->delay_bound;
+    $job_params->rsc_disk_bound = (float) $r->batch->job_params->rsc_disk_bound;
+    $job_params->rsc_fpops_est = (float) $r->batch->job_params->rsc_fpops_est;
+    $job_params->rsc_fpops_bound = (float) $r->batch->job_params->rsc_fpops_bound;
+    $job_params->rsc_memory_bound = (float) $r->batch->job_params->rsc_memory_bound;
+    $job_params->delay_bound = (float) $r->batch->job_params->delay_bound;
         // could add quorum-related stuff
 
     submit_jobs(
@@ -590,7 +590,7 @@ function create_batch($r) {
         $batch_name = make_batch_name($user, $app);
     }
     $batch_name = BoincDb::escape_string($batch_name);
-    $expire_time = (double)($r->expire_time);
+    $expire_time = (float)($r->expire_time);
     $state = BATCH_STATE_INIT;
     $batch_id = BoincBatch::insert(
         "(user_id, create_time, logical_start_time, logical_end_time, est_completion_time, njobs, fraction_done, nerror_jobs, state, completion_time, credit_estimate, credit_canonical, credit_total, name, app_id, project_state, description, expire_time) values ($user->id, $now, 0, 0, 0, 0, 0, 0, $state, 0, 0, 0, 0, '$batch_name', $app->id, 0, '', $expire_time)"
@@ -789,7 +789,7 @@ function query_batch2($r) {
         $batches[] = $batch;
     }
 
-    $min_mod_time = (double)$r->min_mod_time;
+    $min_mod_time = (float)$r->min_mod_time;
     if ($min_mod_time) {
         $mod_time_clause = "and mod_time > FROM_UNIXTIME($min_mod_time)";
     } else {
@@ -989,7 +989,7 @@ function handle_set_expire_time($r) {
         log_write("not owner of batch");
         xml_error(-1, "not owner of batch");
     }
-    $expire_time = (double)($r->expire_time);
+    $expire_time = (float)($r->expire_time);
     if ($batch->update("expire_time=$expire_time")) {
         echo "<success>1</success>";
     } else {

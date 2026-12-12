@@ -449,7 +449,7 @@ function handle_submit($user) {
 
     $max_runtime_days = get_str('max_runtime_days');
     if (!is_numeric($max_runtime_days)) error_page('bad runtime limit');
-    $max_runtime_days = (double)$max_runtime_days;
+    $max_runtime_days = (float)$max_runtime_days;
     if ($max_runtime_days <= 0) error_page('bad runtime limit');
     if ($max_runtime_days > 100) error_page('bad runtime limit');
 
@@ -457,7 +457,7 @@ function handle_submit($user) {
 
     $exp_runtime_days = get_str('exp_runtime_days');
     if (!is_numeric($exp_runtime_days)) error_page('bad expected runtime');
-    $exp_runtime_days = (double)$exp_runtime_days;
+    $exp_runtime_days = (float)$exp_runtime_days;
     if ($exp_runtime_days <= 0) error_page('bad expected runtime');
     if ($exp_runtime_days > 100) error_page('bad expected runtime');
     if ($exp_runtime_days > $max_runtime_days) {

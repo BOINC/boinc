@@ -201,18 +201,18 @@ function do_batch_op($req, $op) {
 function batch_xml_to_object($batch) {
     $b = new StdClass;
     $b->id = (int)($batch->id);
-    $b->create_time = (double)($batch->create_time);
-    $b->est_completion_time = (double)($batch->est_completion_time);
+    $b->create_time = (float)($batch->create_time);
+    $b->est_completion_time = (float)($batch->est_completion_time);
     $b->njobs = (int)($batch->njobs);
-    $b->fraction_done = (double) $batch->fraction_done;
+    $b->fraction_done = (float) $batch->fraction_done;
     $b->nerror_jobs = (int)($batch->nerror_jobs);
     $b->state = (int)($batch->state);
-    $b->completion_time = (double)($batch->completion_time);
-    $b->credit_estimate = (double)($batch->credit_estimate);
-    $b->credit_canonical = (double)($batch->credit_canonical);
+    $b->completion_time = (float)($batch->completion_time);
+    $b->credit_estimate = (float)($batch->credit_estimate);
+    $b->credit_canonical = (float)($batch->credit_canonical);
     $b->name = (string)($batch->name);
     $b->app_name = (string)($batch->app_name);
-    $b->total_cpu_time = (double)($batch->total_cpu_time);
+    $b->total_cpu_time = (float)($batch->total_cpu_time);
     return $b;
 }
 
@@ -336,7 +336,7 @@ function boinc_query_job($req) {
         $i->outfiles = array();
         foreach ($instance->outfile as $outfile) {
             $f = new StdClass;
-            $f->size = (double)$outfile->size;
+            $f->size = (float)$outfile->size;
             $i->outfiles[] = $f;
         }
         $instances[] = $i;

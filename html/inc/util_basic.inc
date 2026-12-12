@@ -181,7 +181,7 @@ function parse_bool($xml, $tag) {
 // uniform 0..1
 //
 function drand() {
-    return ((double)rand())/getrandmax();
+    return ((float)rand())/getrandmax();
 }
 
 // does the plan class use a GPU?

@@ -27,7 +27,7 @@
 ini_set('error_reporting', E_ALL);
 
 // globals
-$platform = `arch|tr -d "\n"`.'-pc-linux-gnu';
+$platform = shell_exec('arch|tr -d "\n"').'-pc-linux-gnu';
     // assume we're on Linux
 $boinc_samples_dir = null;
 $wrapper_filename = null;

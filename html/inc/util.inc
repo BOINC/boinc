@@ -771,7 +771,7 @@ function post_num($name, $optional=false) {
             error_page("missing or bad parameter: $name; supplied: ".htmlspecialchars($x));
         }
     }
-    return (double)$x;
+    return (float)$x;
 }
 
 // returns null if the arg is optional and missing
@@ -845,8 +845,8 @@ function is_ascii($str) {
 // and gives back an error if there are false characters
 // It will also be checked if the value is within certain borders
 // @param string &$value reference to the value that should be verified
-// @param double $low the lowest number of value if verified
-// @param double $high the highest number of value if verified
+// @param float $low the lowest number of value if verified
+// @param float $high the highest number of value if verified
 // @return bool true if $value is numeric and within the defined borders,
 //   false if $value is not numeric, no changes were made in this case
 //
@@ -869,7 +869,7 @@ function verify_numeric(&$value, $low, $high = false) {
     if ($high) {
         if ($number > $high) return false;
     }
-    $value = (double)$number;
+    $value = (float)$number;
     return true;
 }
 
