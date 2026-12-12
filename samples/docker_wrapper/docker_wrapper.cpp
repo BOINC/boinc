@@ -664,7 +664,7 @@ int create_container() {
     // Needs quotes since paths can contain spaces
     //
     snprintf(slot_cmd, sizeof(slot_cmd),
-        " -v \"%s/\":\"%s\":z",
+        " -v \"%s/\":\"%s\"",
         escaped_cwd, APP_MOUNT_POINT
     );
     if (boinc_is_standalone()) {
