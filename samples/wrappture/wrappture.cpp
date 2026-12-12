@@ -51,6 +51,7 @@
 #include "wrappture.h"
 
 #define POLL_PERIOD 1.0
+#define ARGV_SIZE   100
 
 #ifdef _WIN32
 extern int suspend_or_resume_threads(
@@ -261,7 +262,7 @@ int TASK::run(int argct, char** argvt) {
 #else
     int retval, argc;
     char progname[256];
-    char* argv[256];
+    char* argv[ARGV_SIZE];
     char arglist[4096];
 	FILE* stdout_file;
 	FILE* stdin_file;
@@ -300,7 +301,7 @@ int TASK::run(int argct, char** argvt) {
         //
         argv[0] = app_path;
         strlcpy(arglist, command_line.c_str(), sizeof(arglist));
-        argc = parse_command_line(arglist, argv+1);
+        argc = parse_command_line(arglist, argv+1, ARGV_SIZE-1);
         setpriority(PRIO_PROCESS, 0, PROCESS_IDLE_PRIORITY);
         retval = execv(app_path, argv);
         perror("execv() failed: ");

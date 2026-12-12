@@ -81,6 +81,7 @@ using std::string;
 
 #include "app.h"
 
+#define ARGV_SIZE   100
 
 #ifdef _WIN32
 // Dynamically link to these functions at runtime;
@@ -93,7 +94,7 @@ typedef BOOL (WINAPI *tDEB)(LPVOID lpEnvironment);
 
 #endif
 
-// print each string in an array
+// print each string in a null-terminated array
 //
 #ifndef _WIN32
 static void debug_print_argv(char** argv) {
@@ -872,7 +873,7 @@ int ACTIVE_TASK::start() {
 #endif
 #elif defined(__EMX__)
 
-    char* argv[100];
+    char* argv[ARGV_SIZE];
     char current_dir[_MAX_PATH];
 
     // Set up client/app shared memory seg if needed
@@ -908,7 +909,7 @@ int ACTIVE_TASK::start() {
         safe_strcat(cmdline, " ");
         safe_strcat(cmdline, result->cmdline);
     }
-    parse_command_line(cmdline, argv+1);
+    parse_command_line(cmdline, argv+1, ARGV_SIZE-1);
     if (log_flags.task_debug) {
         debug_print_argv(argv);
     }
@@ -1128,7 +1129,7 @@ int ACTIVE_TASK::start() {
             argv[0] = const_cast<char*>(SWITCHER_FILE_NAME);
             argv[1] = buf;
             argv[2] = exec_name;
-            parse_command_line(cmdline, argv+3);
+            parse_command_line(cmdline, argv+3, ARGV_SIZE-3);
             if (log_flags.task_debug) {
                 debug_print_argv(argv);
             }
@@ -1140,7 +1141,7 @@ int ACTIVE_TASK::start() {
             retval = execv(switcher_path, argv);
         } else {
             argv[0] = buf;
-            parse_command_line(cmdline, argv+1);
+            parse_command_line(cmdline, argv+1, ARGV_SIZE-1);
             retval = execv(buf, argv);
         }
         fprintf(stderr,

@@ -1849,13 +1849,14 @@ static void find_podman_path(char *path, size_t len) {
     return;
 }
 
+// TODO: use the parse_command_line() in lib/str_util.cpp
 
 #define NOT_IN_TOKEN                0
 #define IN_SINGLE_QUOTED_TOKEN      1
 #define IN_DOUBLE_QUOTED_TOKEN      2
 #define IN_UNQUOTED_TOKEN           3
 
-int parse_command_line(char* p, char** argv) {
+int mac_parse_command_line(char* p, char** argv) {
     int state = NOT_IN_TOKEN;
     int argc=0;
 
@@ -1924,7 +1925,7 @@ int callPosixSpawn(const char *cmdline, bool delayForResult) {
 
     // Make a copy of cmdline because parse_command_line modifies it
     strlcpy(command, cmdline, sizeof(command));
-    argc = parse_command_line(const_cast<char*>(command), argv);
+    argc = mac_parse_command_line(const_cast<char*>(command), argv);
     strlcpy(progPath, argv[0], sizeof(progPath));
     strlcpy(progName, argv[0], sizeof(progName));
     p = strrchr(progName, '/');

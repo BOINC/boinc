@@ -48,16 +48,17 @@ bool g_use_sandbox = false;
 
 #ifndef _WIN32
 
+#define ARGV_SIZE   100
+
 // POSIX requires that shells run from an application will use the
 // real UID and GID if different from the effective UID and GID.
 // Mac OS 10.4 did not enforce this, but OS 10.5 does.  Since
 // system() invokes a shell, we can't use it to run the switcher
 // or setprojectgrp utilities, so we must do a fork() and execv().
 //
-int switcher_exec(const char *util_filename, const char* cmdline) {
-    char* argv[100];
+int switcher_exec(const char *util_filename, const char* command) {
+    char* argv[ARGV_SIZE];
     char util_path[MAXPATHLEN];
-    char command [1024];
     char buffer[1024];
     int fds_out[2], fds_err[2];
     int stat;
@@ -66,9 +67,7 @@ int switcher_exec(const char *util_filename, const char* cmdline) {
 
     snprintf(util_path, sizeof(util_path), "%s/%s", SWITCHER_DIR, util_filename);
     argv[0] = const_cast<char*>(util_filename);
-    // Make a copy of cmdline because parse_command_line modifies it
-    safe_strcpy(command, cmdline);
-    parse_command_line(const_cast<char*>(cmdline), argv+1);
+    parse_command_line(command, argv+1, ARGV_SIZE-1);
 
     // Create the output pipes
     if (pipe(fds_out) == -1) {
@@ -97,7 +96,9 @@ int switcher_exec(const char *util_filename, const char* cmdline) {
         close(fds_err[0]);
 
         execv(util_path, argv);
-        fprintf(stderr, "execv failed in switcher_exec(%s, %s): %s", util_path, cmdline, strerror(errno));
+        fprintf(stderr, "execv failed in switcher_exec(%s, %s): %s",
+            util_path, command, strerror(errno)
+        );
 
         _exit(EXIT_FAILURE);
     }

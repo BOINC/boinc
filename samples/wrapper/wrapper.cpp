@@ -110,6 +110,7 @@ inline void debug_msg(const char* x) {
 #define CHECKPOINT_FILENAME "wrapper_checkpoint.txt"
 
 #define POLL_PERIOD 1.0
+#define ARGV_SIZE   100
 
 int nthreads = 1;
 int gpu_device_num = -1;
@@ -846,7 +847,7 @@ int TASK::run(const vector<string> &child_args) {
     CloseHandle(process_info.hThread);
 #else
     int retval;
-    char* argv[256];
+    char* argv[ARGV_SIZE];
     char arglist[4096];
     FILE* stdout_file;
     FILE* stdin_file;
@@ -898,7 +899,7 @@ int TASK::run(const vector<string> &child_args) {
         //
         argv[0] = app_path;
         strlcpy(arglist, command_line.c_str(), sizeof(arglist));
-        parse_command_line(arglist, argv+1);
+        parse_command_line(arglist, argv+1, ARGV_SIZE-1);
         if (priority_val) {
             setpriority(PRIO_PROCESS, 0, priority_val);
         }

@@ -26,6 +26,8 @@
 #include "filesys.h"
 #include "wrappture.h"
 
+#define ARGV_SIZE   100
+
 int main(int, char**) {
     char buf[256];
 
@@ -120,11 +122,11 @@ int main(int, char**) {
 
 int WINAPI WinMain(HINSTANCE, HINSTANCE, LPSTR, int) {
     LPSTR command_line;
-    char* argv[100];
+    char* argv[ARGV_SIZE];
     int argc;
 
     command_line = GetCommandLine();
-    argc = parse_command_line(command_line, argv);
+    argc = parse_command_line(command_line, argv, ARGV_SIZE);
     return main(argc, argv);
 }
 #endif
