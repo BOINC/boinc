@@ -1,10 +1,12 @@
 {
     "require-dev": {
         "phpunit/phpunit": "*",
-        "guzzlehttp/guzzle": "*"
+        "guzzlehttp/guzzle": "*",
+        "phpstan/phpstan": "*"
     },
 
     "scripts": {
-    "test": "./vendor/bin/phpunit"
+    "test": "./vendor/bin/phpunit",
+    "analyse": "./vendor/bin/phpstan analyse --configuration=phpstan.neon --no-progress"
   }
 }

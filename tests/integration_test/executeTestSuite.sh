@@ -92,7 +92,17 @@ if [ "x$test_dir" != "x" ]; then
     fi
 fi
 
+project_dir=$ROOTDIR/html/project
+project_sample_dir=$ROOTDIR/html/project.sample
+
+mkdir -p $project_dir
+cp -r $project_sample_dir/* $project_dir/
+cp $ROOTDIR/html/user/sample_motd.php $ROOTDIR/html/user/motd.php
+
 cd "${PREFIX}/tests" || exit 1
+
+composer analyse
+if [ $? -ne 0 ]; then exit 1; fi
 
 composer test
 if [ $? -ne 0 ]; then exit 1; fi
