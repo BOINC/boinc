@@ -1,0 +1,3 @@
+<resources>
+    <dimen name="attach_project_list_logo_max_width">160dp</dimen>
+</resources>
