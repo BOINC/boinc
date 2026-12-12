@@ -158,8 +158,10 @@ boinc$(EXEEXT): boinc_client$(EXEEXT)
 	if test -f .libs/boinc_client$(EXEEXT) ; then $(LN) .libs/boinc_client$(EXEEXT) .libs/boinc$(EXEEXT) ; fi
 
 install-exec-hook:
-	rm -f $(DESTDIR)$(exec_prefix)/bin/boinc$(EXEEXT)
-	$(LN) $(DESTDIR)$(exec_prefix)/bin/boinc_client$(EXEEXT) $(DESTDIR)$(exec_prefix)/bin/boinc$(EXEEXT)
+	client=`echo boinc_client | $(SED) '$(program_transform_name)'` && \
+	alias=`echo boinc | $(SED) '$(program_transform_name)'` && \
+	$(LN) -f "$(DESTDIR)$(bindir)/$$client$(EXEEXT)" \
+	    "$(DESTDIR)$(bindir)/$$alias$(EXEEXT)"
 
 ## these source files need to be specified because no rule uses them.
 
