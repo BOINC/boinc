@@ -26,6 +26,7 @@
 #else
 #include "config.h"
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #if HAVE_UNISTD_H
 #include <unistd.h>
@@ -234,6 +235,117 @@ bool HOST_INFO::parse_openwrt_model(
         return false;
     }
     strlcpy(model, buf, model_size);
+    return true;
+}
+
+// ARM cores by the MIDR fields of /proc/cpuinfo
+// ("CPU implementer" and "CPU part").
+// Only cores seen on hosts that report no "model name";
+// 32-bit kernels give one.
+// IDs and names as in util-linux lscpu, which shows them on Linux:
+// https://github.com/util-linux/util-linux/blob/master/sys-utils/lscpu-arm.c
+//
+struct ARM_CPU_PART {
+    unsigned long implementer;
+    unsigned long part;
+    const char* name;
+};
+
+static const ARM_CPU_PART arm_cpu_parts[] = {
+    {0x41, 0xd03, "Cortex-A53"},
+    {0x41, 0xd05, "Cortex-A55"},
+    {0x41, 0xd07, "Cortex-A57"},
+    {0x41, 0xd08, "Cortex-A72"},
+    {0x41, 0xd0b, "Cortex-A76"},
+    {0x41, 0xd0c, "Neoverse-N1"},
+    {0x41, 0xd42, "Cortex-A78AE"},
+    {0x41, 0xd46, "Cortex-A510"},
+    {0x41, 0xd80, "Cortex-A520"},
+    {0x41, 0xd81, "Cortex-A720"},
+    {0x41, 0xd87, "Cortex-A725"},
+    {0x51, 0x001, "Oryon"},
+    {0x51, 0x002, "Oryon-2"},
+};
+
+// ARM core designers by the MIDR "CPU implementer" field,
+// as in util-linux lscpu (see above)
+//
+struct ARM_CPU_IMPLEMENTER {
+    unsigned long implementer;
+    const char* name;
+};
+
+static const ARM_CPU_IMPLEMENTER arm_cpu_implementers[] = {
+    {0x41, "ARM"},
+    {0x42, "Broadcom"},
+    {0x43, "Cavium"},
+    {0x46, "Fujitsu"},
+    {0x48, "HiSilicon"},
+    {0x4e, "NVIDIA"},
+    {0x50, "APM"},
+    {0x51, "Qualcomm"},
+    {0x53, "Samsung"},
+    {0x56, "Marvell"},
+    {0x61, "Apple"},
+    {0x6d, "Microsoft"},
+    {0x70, "Phytium"},
+    {0xc0, "Ampere"},
+};
+
+// parse a whole hex field like "0x41"
+//
+static bool parse_hex_field(const char* s, unsigned long& val) {
+    if (!s) return false;
+    char* end;
+    val = strtoul(s, &end, 16);
+    return end != s && !*end;
+}
+
+// return the core name, or NULL if unknown
+//
+const char* HOST_INFO::arm_cpu_part_name(
+    const char* implementer, const char* part
+) {
+    unsigned long impl, p;
+    if (!parse_hex_field(implementer, impl)) return NULL;
+    if (!parse_hex_field(part, p)) return NULL;
+    for (const ARM_CPU_PART& cp : arm_cpu_parts) {
+        if (cp.implementer == impl && cp.part == p) {
+            return cp.name;
+        }
+    }
+    return NULL;
+}
+
+// return the implementer name, or NULL if unknown
+//
+const char* HOST_INFO::arm_cpu_implementer_name(const char* implementer) {
+    unsigned long impl;
+    if (!parse_hex_field(implementer, impl)) return NULL;
+    for (const ARM_CPU_IMPLEMENTER& ci : arm_cpu_implementers) {
+        if (ci.implementer == impl) {
+            return ci.name;
+        }
+    }
+    return NULL;
+}
+
+// write "<implementer> <core>" to model, or only the implementer
+// if the core is unknown.
+// Return false (model unchanged) if the implementer is unknown.
+//
+bool HOST_INFO::arm_cpu_model(
+    const char* implementer, const char* part,
+    char* model, const int model_size
+) {
+    const char* vendor = arm_cpu_implementer_name(implementer);
+    if (!vendor) return false;
+    const char* core = arm_cpu_part_name(implementer, part);
+    if (core) {
+        snprintf(model, model_size, "%s %s", vendor, core);
+    } else {
+        snprintf(model, model_size, "%s", vendor);
+    }
     return true;
 }
 
