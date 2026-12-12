@@ -1004,7 +1004,9 @@ cl_int COPROCS::get_opencl_info(
         ciErrNum = (*p_clGetDeviceInfo)(
             prop.device_id, CL_DEVICE_EXTENSIONS, ext_size, exts, NULL
         );
-        prop.extensions = exts;
+        if (ciErrNum == CL_SUCCESS) {
+            prop.extensions = exts;
+        }
         free(exts);
     }
     if (ciErrNum != CL_SUCCESS) {
