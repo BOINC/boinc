@@ -171,8 +171,9 @@ struct CONFIG {
         // and inform the client using boinc_web_graphics_url()
     vector<string> portmaps;
         // -p args in create container
-    bool use_fuse;
-        // add FUSE args to create command
+    bool use_cvmfs;
+        // pass args to create command to enable CERN's CVMFS.
+        // not useful for anyone else.
     void print() {
         fprintf(stderr, "docker_wrapper config:\n");
         fprintf(stderr, "   use GPU: %s\n", use_gpu?"yes":"no");
@@ -205,8 +206,8 @@ DOCKER_TYPE docker_type;
 string wsl_distro_name;
 double cpu_time = 0;
 vector<ENV_VAR> env_vars;
-const char* fuse_args = "--cap-add=SYS_ADMIN --device /dev/fuse";
-    // args to create command to enable FUSE (filesystem in userspace)
+const char* cvmfs_args = "--cap-add=SYS_ADMIN --device /dev/fuse -v \"/cvmfs:/cvmfs:shared\"";
+    // args to 'create' command to enable CERN CVMFS
 
 inline bool verbose_std() {
     return config.verbose >= VERBOSE_STD;
@@ -221,7 +222,7 @@ inline bool verbose_all() {
 int parse_config_file() {
     // defaults
     config.use_gpu = false;
-    config.use_fuse = false;
+    config.use_cvmfs = false;
     config.verbose = VERBOSE_STD;
 
     if (!strlen(config_file)) return 0;
@@ -249,9 +250,9 @@ int parse_config_file() {
         config.use_gpu = x->as<bool>();
     }
 
-    x = v.find("use_fuse");
+    x = v.find("use_cvmfs");
     if (x) {
-        config.use_fuse = x->as<bool>();
+        config.use_cvmfs = x->as<bool>();
     }
 
     x = v.find("web_graphics_guest_port");
@@ -677,10 +678,10 @@ int create_container() {
             escaped_cwd, project_dir, PROJECT_MOUNT_POINT
         );
     }
-    snprintf(cmd, sizeof(cmd), "create --name %s %s %s %s",
+    snprintf(cmd, sizeof(cmd), "create --name %s %s %s %s ",
         container_name,
         slot_cmd, project_cmd,
-        config.use_fuse?fuse_args:""
+        config.use_cvmfs?cvmfs_args:""
     );
 
     // add env var for command-line args, space-escaped if needed (Mac)
