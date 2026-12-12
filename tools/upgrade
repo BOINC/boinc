@@ -71,7 +71,16 @@ if not tools.query_noyes("Overwrite files in "+INSTALL_DIR):
 
 if not options.web_only:
     if os.system('cd '+INSTALL_DIR+'; ./bin/stop'):
-        raise SystemExit("Couldn't stop project!")
+        print("bin/stop failed.")
+        # Python2/3 nonsense:
+        try:
+            input = raw_input
+        except NameError:
+            pass
+
+        c = input('Continue anyway? (y/n)').strip().lower()
+        if c != 'y':
+            raise SystemExit
 
 print ("Upgrading files... ")
 
