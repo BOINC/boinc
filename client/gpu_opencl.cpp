@@ -214,8 +214,7 @@ struct android_namespace_t* get_android_namespace(vector<string>& warnings) {
     string lib_path;
     if (sizeof(void*) == 8) {
         lib_path = "/system/lib64/";
-    }
-    else {
+    } else {
         lib_path = "/system/lib/";
     }
 #define ANDROID_NAMESPACE_TYPE_ISOLATED 1
@@ -996,10 +995,18 @@ cl_int COPROCS::get_opencl_info(
         return ciErrNum;
     }
 
+    size_t ext_size = 0;
     ciErrNum = (*p_clGetDeviceInfo)(
-        prop.device_id, CL_DEVICE_EXTENSIONS, sizeof(prop.extensions),
-        prop.extensions, NULL
+        prop.device_id, CL_DEVICE_EXTENSIONS, 0, NULL, &ext_size
     );
+    if (ciErrNum == CL_SUCCESS) {
+        char *exts = (char*)malloc(ext_size);
+        ciErrNum = (*p_clGetDeviceInfo)(
+            prop.device_id, CL_DEVICE_EXTENSIONS, ext_size, exts, NULL
+        );
+        prop.extensions = exts;
+        free(exts);
+    }
     if (ciErrNum != CL_SUCCESS) {
         snprintf(buf, sizeof(buf),
             "clGetDeviceInfo failed to get device extensions for device %d",
@@ -1081,9 +1088,9 @@ cl_int COPROCS::get_opencl_info(
         return ciErrNum;
     }
 
-    // Nvidia Specific Extensions
-    if (strstr(prop.extensions, "cl_nv_device_attribute_query") != NULL) {
-
+    // NVIDIA-specific extensions
+    //
+    if (strstr(prop.extensions.c_str(), "cl_nv_device_attribute_query")) {
         ciErrNum = (*p_clGetDeviceInfo)(prop.device_id, CL_DEVICE_COMPUTE_CAPABILITY_MAJOR_NV, sizeof(prop.nv_compute_capability_major), &prop.nv_compute_capability_major, NULL);
         if (ciErrNum != CL_SUCCESS) {
             snprintf(buf, sizeof(buf),
@@ -1103,12 +1110,11 @@ cl_int COPROCS::get_opencl_info(
             gpu_warning(warnings, buf);
             return ciErrNum;
         }
-
     }
 
-    // AMD Specific Extensions
-    if (strstr(prop.extensions, "cl_amd_device_attribute_query") != NULL) {
-
+    // AMD-specific extensions
+    //
+    if (strstr(prop.extensions.c_str(), "cl_amd_device_attribute_query")) {
         ciErrNum = (*p_clGetDeviceInfo)(prop.device_id, CL_DEVICE_BOARD_NAME_AMD, sizeof(buf), buf, NULL);
         if (strlen(buf) && ciErrNum == CL_SUCCESS) {
             safe_strcpy(prop.name, buf);
@@ -1150,7 +1156,6 @@ cl_int COPROCS::get_opencl_info(
             gpu_warning(warnings, buf);
             return ciErrNum;
         }
-
     }
 
     return CL_SUCCESS;

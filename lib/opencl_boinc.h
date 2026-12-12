@@ -18,6 +18,8 @@
 #ifndef BOINC_OPENCL_BOINC_H
 #define BOINC_OPENCL_BOINC_H
 
+#include <string>
+
 #include "cl_boinc.h"
 
 struct MIOFILE;
@@ -48,7 +50,8 @@ struct OPENCL_DEVICE_PROP {
     cl_device_fp_config double_fp_config;   // Double precision
     cl_bool endian_little;              // TRUE if little-endian
     cl_device_exec_capabilities execution_capabilities;
-    char extensions[2048];              // List of device extensions
+    std::string extensions;             // List of device extensions
+                                        // (can be long)
     cl_ulong global_mem_size;           // in bytes (OpenCL can report 4GB Max)
     cl_ulong local_mem_size;
     cl_uint max_clock_frequency;        // in MHz
