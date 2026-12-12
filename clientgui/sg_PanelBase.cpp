@@ -204,7 +204,7 @@ void CSimplePanelBase::EraseBackground(wxDC *dc) {
 }
 
 
-void CSimplePanelBase::FixButtonColors(wxDC *dc) {
+void CSimplePanelBase::FixButtonColors(wxDC*) {
 }
 
 
