@@ -249,7 +249,7 @@ function get_host_entries() {
     while ($h = $result->fetch_object()) {
         $x = parse_host($h->p_vendor, $h->os_name, $h->os_version);
         $x->count = (int)$h->nhosts;
-        $x->credit = (double)$h->credit;
+        $x->credit = (float)$h->credit;
         add_host($host_entries, $x);
     }
     $result->free();
