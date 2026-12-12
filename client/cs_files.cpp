@@ -411,12 +411,15 @@ bool CLIENT_STATE::create_and_delete_pers_file_xfers() {
         if (pfx->pers_xfer_done) {
             FILE_INFO* fip = pfx->fip;
             if (pfx->is_upload) {
-                // file has been uploaded - delete if not sticky
-                //
                 if (!fip->sticky) {
+                    // delete_file() clears the status. Keep any upload
+                    // error for garbage collection and the running app.
+                    //
+                    const int status = fip->status;
                     fip->delete_file();
+                    if (status < 0) fip->status = status;
                 }
-                fip->uploaded = true;
+                fip->uploaded = fip->status >= 0;
                 active_tasks.upload_notify_app(fip);
             } else if (fip->status >= 0) {
                 // file transfer did not fail (non-negative status)
