@@ -214,7 +214,7 @@ if (get_str('submit', true)=='OK') {
     set_time_limit(0);
     $appid = get_int('appid');
     $app_version_id = get_int('app_version_id');
-    $quantum = (double)(get_str('quantum'));
+    $quantum = (float)(get_str('quantum'));
     $nresults = get_int('nresults');
     analyze($appid, $app_version_id, $nresults);
 } else {

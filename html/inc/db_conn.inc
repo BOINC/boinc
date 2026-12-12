@@ -180,7 +180,7 @@ class DbConn {
         if (!$result) error_page("database error on query $query");
         $x = $result->fetch_object("StdClass");
         $result->free();
-        if ($x) return (double)$x->$field;
+        if ($x) return (float)$x->$field;
         return false;
     }
     function count($table, $clause="TRUE") {

@@ -234,13 +234,13 @@ function form_to_request() {
 
     $input_url = get_str('input_url');
     if (!$input_url) error_page("missing input URL");
-    $param_lo = (double)get_str('param_lo');
+    $param_lo = (float)get_str('param_lo');
     if ($param_lo<0 || $param_lo>60) error_page("param lo must be in 0..60");
-    $param_hi = (double)get_str('param_hi');
+    $param_hi = (float)get_str('param_hi');
     if ($param_hi<0 || $param_hi>60 || $param_hi <= $param_lo) {
         error_page("param hi must be in 0..60 and > param lo");
     }
-    $param_inc = (double)get_str('param_inc');
+    $param_inc = (float)get_str('param_inc');
     if ($param_inc < 1) error_page("param inc must be >= 1");
 
     $req = new StdClass;

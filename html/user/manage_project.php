@@ -231,7 +231,7 @@ function handle_edit_action() {
             );
         }
     }
-    $quota = (double) get_str('quota');
+    $quota = (float) get_str('quota');
     if ($quota != $us->quota) {
         $us->update("quota=$quota");
     }
