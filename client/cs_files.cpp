@@ -397,27 +397,32 @@ bool CLIENT_STATE::create_and_delete_pers_file_xfers() {
         }
     }
 
-    // Scan existing PERS_FILE_XFERs, looking for those that are done,
-    // and deleting them
+    // Scan existing PERS_FILE_XFERs, looking for those that are done
     //
     vector<PERS_FILE_XFER*>::iterator iter;
     iter = pers_file_xfers->pers_file_xfers.begin();
     while (iter != pers_file_xfers->pers_file_xfers.end()) {
         pfx = *iter;
 
-        // If the transfer finished, remove the PERS_FILE_XFER object
-        // from the set and delete it
-        //
         if (pfx->pers_xfer_done) {
+            // The transfer finished, either success or fail.
+            // Handle this accordingly,
+            // then remove the PERS_FILE_XFER object from the list
+            // and delete it
+            //
             FILE_INFO* fip = pfx->fip;
             if (pfx->is_upload) {
                 if (!fip->sticky) {
-                    // delete_file() clears the status. Keep any upload
-                    // error for garbage collection and the running app.
+                    // delete_file() clears fip->status.
+                    // If the upload failed, preserve the error status.
+                    // Garbage collection will see this
+                    // and error out the result.
                     //
                     const int status = fip->status;
                     fip->delete_file();
-                    if (status < 0) fip->status = status;
+                    if (status < 0) {
+                        fip->status = status;
+                    }
                 }
                 fip->uploaded = fip->status >= 0;
                 active_tasks.upload_notify_app(fip);

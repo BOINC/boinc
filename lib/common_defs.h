@@ -223,7 +223,7 @@ enum BATTERY_STATE {
 #define RESULT_ABORTED              6
     // result was aborted
 #define RESULT_UPLOAD_FAILED        7
-    // some output file permanent failure
+    // some output file had a permanent upload failure
 
 // Values of FILE_INFO::status.
 // If the status is none of these,
