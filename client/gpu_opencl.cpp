@@ -1,6 +1,6 @@
 // This file is part of BOINC.
-// http://boinc.berkeley.edu
-// Copyright (C) 2012 University of California
+// https://boinc.berkeley.edu
+// Copyright (C) 2026 University of California
 //
 // BOINC is free software; you can redistribute it and/or modify it
 // under the terms of the GNU Lesser General Public License
@@ -409,7 +409,7 @@ void COPROCS::get_opencl(
             OPENCL_CPU_PROP c;
             strlcpy(c.platform_vendor, platform_vendor, sizeof(c.platform_vendor));
             c.opencl_prop = opencl_prop;
-            cpu_opencls.push_back(c);
+            cpu_opencls.push_back(std::move(c));
         }
 
         //////////// GPUs and Accelerators //////////////
