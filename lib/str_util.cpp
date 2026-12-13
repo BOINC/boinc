@@ -1,6 +1,6 @@
 // This file is part of BOINC.
-// http://boinc.berkeley.edu
-// Copyright (C) 2023 University of California
+// https://boinc.berkeley.edu
+// Copyright (C) 2026 University of California
 //
 // BOINC is free software; you can redistribute it and/or modify it
 // under the terms of the GNU Lesser General Public License
@@ -282,7 +282,7 @@ vector<string> tokenize(const string& input) {
         }
     }
     if (in_token) {
-        tokens.push_back(current);
+        tokens.push_back(std::move(current));
     }
     return tokens;
 }

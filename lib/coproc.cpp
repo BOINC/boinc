@@ -238,7 +238,7 @@ int COPROCS::parse(XML_PARSER& xp) {
                 boinc::fprintf(stderr, "failed to parse <coproc>: %d\n", retval);
             } else {
                 if (n_rsc < MAX_RSC) {
-                    coprocs[n_rsc++] = cp;
+                    coprocs[n_rsc++] = std::move(cp);
                 }
             }
         }

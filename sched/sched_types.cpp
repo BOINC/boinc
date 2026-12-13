@@ -1412,7 +1412,7 @@ int HOST::parse(XML_PARSER& xp) {
             if (retval == 0
                 && num_opencl_cpu_platforms<MAX_OPENCL_CPU_PLATFORMS
             ) {
-                opencl_cpu_prop[num_opencl_cpu_platforms++] = ocp;
+                opencl_cpu_prop[num_opencl_cpu_platforms++] = std::move(ocp);
             }
             continue;
         }

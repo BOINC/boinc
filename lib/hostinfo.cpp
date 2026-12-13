@@ -1,6 +1,6 @@
 // This file is part of BOINC.
 // https://boinc.berkeley.edu
-// Copyright (C) 2025 University of California
+// Copyright (C) 2026 University of California
 //
 // BOINC is free software; you can redistribute it and/or modify it
 // under the terms of the GNU Lesser General Public License
@@ -180,7 +180,7 @@ int HOST_INFO::parse(XML_PARSER& xp, bool static_items_only) {
             if (retval == 0
                 && num_opencl_cpu_platforms<MAX_OPENCL_CPU_PLATFORMS
             ) {
-                opencl_cpu_prop[num_opencl_cpu_platforms++] = ocp;
+                opencl_cpu_prop[num_opencl_cpu_platforms++] = std::move(ocp);
             }
             continue;
         }
