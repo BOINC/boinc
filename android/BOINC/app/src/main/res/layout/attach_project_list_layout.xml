@@ -30,7 +30,7 @@
             android:layout_marginRight="40dp"
             android:layout_marginBottom="20dp"
             android:layout_marginTop="20dp"
-            android:maxWidth="400dp"
+            android:maxWidth="@dimen/attach_project_list_logo_max_width"
             android:adjustViewBounds="true"
             app:srcCompat="@drawable/ic_boinc_logo"
             android:contentDescription="@string/app_name"
