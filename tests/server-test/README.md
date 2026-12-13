@@ -49,7 +49,7 @@ docker exec -it boinc-server-docker_apache_1 bash
 ```
 
 # Automated Tests
-The tests are written to be automation oriented integration tests.  At the moment the tests are simply testing a few of the [BOINC Web RPC's](https://boinc.berkeley.edu/trac/wiki/WebRpc).  They are executed using [PHPUnit](https://phpunit.de/).
+The tests are written to be automation oriented integration tests.  At the moment the tests are simply testing a few of the [BOINC Web RPC's](https://boinc.berkeley.edu/trac/wiki/WebRpc).  They are executed using [PHPUnit](https://phpunit.de/). PHPStan checks the PHP sources in `html/`; files under `tests/` are not analysed.
 
 Tests can easily be added to this framework to test the scheduler, file uploads and more using what is already set up.
 
@@ -60,4 +60,5 @@ If we want to extend this to test the web interface, we get leverage a platform 
 Tests are run out of the **_tests_** subdirectory.  They require the BOINC project running (see above).  These test are run with the following command:
 ```
 composer test
+composer analyse
 ```
