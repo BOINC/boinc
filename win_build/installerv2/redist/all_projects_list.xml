@@ -675,6 +675,7 @@
         <name>windows_x86_64[opencl_ati_AP27]</name>
         <name>windows_x86_64[opencl_ati_cwsieve]</name>
         <name>windows_x86_64[opencl_ati_fcsieve]</name>
+        <name>windows_x86_64[opencl_ati_pspsieve]</name>
         <name>windows_x86_64[opencl_ati_WW]</name>
         <name>windows_x86_64[opencl_intel_gpu_AP27]</name>
         <name>windows_x86_64[opencl_intel_gpu_cwsieve]</name>
@@ -688,8 +689,10 @@
         <name>windows_x86_64[opencl_intel_gpu_GFN21]</name>
         <name>windows_x86_64[opencl_intel_gpu_GFN22]</name>
         <name>windows_x86_64[opencl_intel_gpu_GFNEXTREME]</name>
+        <name>windows_x86_64[opencl_intel_gpu_pspsieve]</name>
         <name>windows_x86_64[opencl_nvidia_cwsieve]</name>
         <name>windows_x86_64[opencl_nvidia_fcsieve]</name>
+        <name>windows_x86_64[opencl_nvidia_pspsieve]</name>
         <name>windows_x86_64[opencl_nvidia_WW]</name>
         <name>x86_64-apple-darwin</name>
         <name>x86_64-apple-darwin[cpuGFN15_mt]</name>
@@ -769,6 +772,7 @@
         <name>x86_64-pc-linux-gnu[opencl_ati_AP27]</name>
         <name>x86_64-pc-linux-gnu[opencl_ati_cwsieve]</name>
         <name>x86_64-pc-linux-gnu[opencl_ati_fcsieve]</name>
+        <name>x86_64-pc-linux-gnu[opencl_ati_pspsieve]</name>
         <name>x86_64-pc-linux-gnu[opencl_ati_WW]</name>
         <name>x86_64-pc-linux-gnu[opencl_intel_gpu_AP27]</name>
         <name>x86_64-pc-linux-gnu[opencl_intel_gpu_cwsieve]</name>
@@ -782,8 +786,10 @@
         <name>x86_64-pc-linux-gnu[opencl_intel_gpu_GFN21]</name>
         <name>x86_64-pc-linux-gnu[opencl_intel_gpu_GFN22]</name>
         <name>x86_64-pc-linux-gnu[opencl_intel_gpu_GFNEXTREME]</name>
+        <name>x86_64-pc-linux-gnu[opencl_intel_gpu_pspsieve]</name>
         <name>x86_64-pc-linux-gnu[opencl_nvidia_cwsieve]</name>
         <name>x86_64-pc-linux-gnu[opencl_nvidia_fcsieve]</name>
+        <name>x86_64-pc-linux-gnu[opencl_nvidia_pspsieve]</name>
         <name>x86_64-pc-linux-gnu[opencl_nvidia_WW]</name>
     </platforms>
       <image>https://boinc.berkeley.edu/images/primegrid_logo.png</image>
