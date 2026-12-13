@@ -1,6 +1,6 @@
 // This file is part of BOINC.
-// http://boinc.berkeley.edu
-// Copyright (C) 2023 University of California
+// https://boinc.berkeley.edu
+// Copyright (C) 2026 University of California
 //
 // BOINC is free software; you can redistribute it and/or modify it
 // under the terms of the GNU Lesser General Public License
@@ -1084,8 +1084,8 @@ void COPROC_APPLE::fake(double ram, double avail_ram, int n) {
 
 void fake_opencl(OPENCL_DEVICE_PROP &op, const char* type) {
     op.clear();
-    strcpy(op.name, type);
-    strcpy(op.vendor, "ARM");
+    safe_strcpy(op.name, type);
+    safe_strcpy(op.vendor, "ARM");
     op.vendor_id = 102760464;
     op.available = 1;
     op.half_fp_config = 63;
@@ -1098,10 +1098,10 @@ void fake_opencl(OPENCL_DEVICE_PROP &op, const char* type) {
     op.local_mem_size = 32768;
     op.max_clock_frequency = 600;
     op.max_compute_units = 2;
-    strcpy(op.opencl_platform_version, "OpenCL 1.2 v1.r14p0-01rel0.0fe2d25ca074016740f8ab3fb451b151");
-    strcpy(op.opencl_device_version,   "OpenCL 1.2 v1.r14p0-01rel0.0fe2d25ca074016740f8ab3fb451b151");
+    safe_strcpy(op.opencl_platform_version, "OpenCL 1.2 v1.r14p0-01rel0.0fe2d25ca074016740f8ab3fb451b151");
+    safe_strcpy(op.opencl_device_version,   "OpenCL 1.2 v1.r14p0-01rel0.0fe2d25ca074016740f8ab3fb451b151");
     op.opencl_device_version_int = 102;
-    strcpy(op.opencl_driver_version, "1.2");
+    safe_strcpy(op.opencl_driver_version, "1.2");
     op.is_used = COPROC_USED;
 }
 
