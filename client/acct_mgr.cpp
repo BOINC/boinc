@@ -774,6 +774,10 @@ void ACCT_MGR_OP::handle_reply(int http_op_retval) {
                 );
                 pp = gstate.lookup_project(acct.url.c_str());
                 if (pp) {
+                    if (acct.resource_share.present) {
+                        pp->ams_resource_share = acct.resource_share.value;
+                        pp->resource_share = pp->ams_resource_share;
+                    }
                     for (int j=0; j<MAX_RSC; j++) {
                         pp->no_rsc_ams[j] = acct.no_rsc[j];
                     }
