@@ -110,6 +110,8 @@ boinc_client_SOURCES = \
 boinc_client_DEPENDENCIES = $(LIBBOINC) $(LIBBOINC_CRYPT)
 boinc_client_CPPFLAGS = $(AM_CPPFLAGS)
 boinc_client_CXXFLAGS = $(AM_CXXFLAGS) $(SSL_CXXFLAGS)
+boinc_client-dhrystone.$(OBJEXT) boinc_client-dhrystone2.$(OBJEXT) \
+boinc_client-whetstone.$(OBJEXT): override CXXFLAGS += -O0 -fno-lto
 boinc_client_LDFLAGS = $(AM_LDFLAGS) $(SSL_LDFLAGS) -L$(top_srcdir)/lib
 if OS_WIN32
 boinc_client_CXXFLAGS += -I$(top_srcdir)/coprocs/NVIDIA/include
@@ -138,9 +140,11 @@ boinc_client_LDADD += libwhetneon.a libwhetvfp.a
 noinst_LIBRARIES = libwhetneon.a libwhetvfp.a
 libwhetneon_a_SOURCES = whetstone.cpp
 libwhetneon_a_CXXFLAGS = $(filter-out -mfpu=vfpv3-d16,$(boinc_client_CXXFLAGS)) -DANDROID_NEON -mfloat-abi=softfp -mfpu=neon
+libwhetneon_a-whetstone.$(OBJEXT): override CXXFLAGS += -O0 -fno-lto
 
 libwhetvfp_a_SOURCES = whetstone.cpp
 libwhetvfp_a_CXXFLAGS = $(boinc_client_CXXFLAGS) -DANDROID_VFP -mfloat-abi=softfp -mfpu=vfpv3-d16
+libwhetvfp_a-whetstone.$(OBJEXT): override CXXFLAGS += -O0 -fno-lto
 endif
 
 switcher_SOURCES = switcher.cpp
