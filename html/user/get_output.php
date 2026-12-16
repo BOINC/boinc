@@ -17,7 +17,7 @@
 // You should have received a copy of the GNU Lesser General Public License
 // along with BOINC.  If not, see <http://www.gnu.org/licenses/>.
 
-// handler for output file requests from remote job submission.
+// handler for XML-RPC output file requests.
 // See https://github.com/BOINC/boinc/wiki/RemoteJobs
 
 require_once("../inc/util.inc");
@@ -96,6 +96,8 @@ function get_batch_output_files($auth_str) {
         return_error("bad auth str");
     }
 
+    // make a temp file with unique name foo; zip file will be foo.zip
+
     $zip_basename = tempnam("../cache", "boinc_batch_");
     $zip_filename = $zip_basename.".zip";
     $fanout = project_config_val("uldl_dir_fanout");
@@ -109,7 +111,12 @@ function get_batch_output_files($auth_str) {
         foreach ($names as $name) {
             $path = dir_hier_path($name, $upload_dir, $fanout);
             if (is_file($path)) {
-                system(" nice -9 zip -jq $zip_basename $path");
+                system(
+                    sprintf('zip -jq %s %s',
+                        escapeshellarg($zip_basename),
+                        escapeshellarg($path)
+                    )
+                );
             }
             // output file may be optional; don't complain if not there
         }
@@ -191,7 +198,12 @@ function get_wu_output_files($wu_id, $auth_str) {
     foreach ($names as $name) {
         $path = dir_hier_path($name, $upload_dir, $fanout);
         if (is_file($path)) {
-            system("nice -9 zip -jq $zip_basename $path");
+            system(
+                sprintf('zip -jq %s %s',
+                    escapeshellarg($zip_basename),
+                    escapeshellarg($path)
+                )
+            );
         }
         // output file may be optional; don't complain if not there
         //
