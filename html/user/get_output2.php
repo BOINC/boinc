@@ -65,8 +65,21 @@ function check_auth($auth, $batch) {
 }
 
 function do_result_aux($result, $batch, $file_num=null) {
+    if (!is_valid_filename($result->name)) {
+        error_page('bad result name');
+    }
+
     $phys_names = get_outfile_phys_names($result);
     [$log_names,] = get_outfile_log_names($result);
+    for ($i=0; $i<count($phys_names); $i++) {
+        if (!is_valid_filename($phys_names[$i])) {
+            error_page('bad physical name');
+        }
+        if (!is_valid_filename($log_names[$i])) {
+            error_page('bad logical name');
+        }
+    }
+
     if ($file_num !== null) {
         $path = upload_path($phys_names[$file_num]);
         do_download($path,
@@ -79,22 +92,28 @@ function do_result_aux($result, $batch, $file_num=null) {
             sprintf("%s__%s", $result->name, $log_names[0])
         );
     } else {
-        // make a temp dir in submit/batchid;
-        // make symlinks there, and zip it
+        // make a temp dir in submit/batchid; make symlinks there, and zip it
+        //
+        if (!is_valid_filename($result->name)) {
+            error_page('bad result name');
+        }
         $dir_path = "submit/$batch->id/$result->name";
-        system("rm -r $dir_path");
+        system(
+            sprintf('rm -r %s', escapeshellarg($dir_path))
+        );
         mkdir($dir_path);
         for ($i=0; $i<count($phys_names); $i++) {
-            $cmd = sprintf('ln -s %s %s/%s',
-                upload_path($phys_names[$i]),
-                $dir_path,
-                $log_names[$i]
+            $log_path = sprintf('%s/%s', $dir_path, $log_names[$i]);
+            $cmd = sprintf('ln -s %s %s',
+                escapeshellarg(upload_path($phys_names[$i])),
+                escapeshellarg($log_path)
             );
             system($cmd);
         }
-        $cmd = sprintf('cd submit/%d; zip %s',
+        $cmd = sprintf('cd submit/%d; zip -q -r %s %s',
             $batch->id,
-            $result->name
+            escapeshellarg("./".$result->name.".zip"),
+            escapeshellarg("./".$result->name)
         );
         system($cmd);
         do_download("$dir_path.zip");
@@ -103,20 +122,33 @@ function do_result_aux($result, $batch, $file_num=null) {
 
 function do_result($result_id, $auth, $file_num=null) {
     $result = BoincResult::lookup_id($result_id);
-    if (!$result) die("no result $result_id");
+    if (!$result) {
+        die("no result $result_id");
+    }
     $workunit = BoincWorkunit::lookup_id($result->workunitid);
-    if (!$workunit) die("no workunit for $result_id");
+    if (!$workunit) {
+        die("no workunit for $result_id");
+    }
     $batch = BoincBatch::lookup_id($workunit->batch);
-    if (!$batch) die("no batch for $result_id");
+    if (!$batch) {
+        die("no batch for $result_id");
+    }
     check_auth($auth, $batch);
     do_result_aux($result, $batch, $file_num);
 }
 
 function do_wu($wu_id, $auth) {
     $workunit = BoincWorkunit::lookup_id($wu_id);
-    if (!$workunit) die("no workunit for $wu_id");
+    if (!$workunit) {
+        die("no workunit for $wu_id");
+    }
+    if (!$workunit->canonical_resultid) {
+        die("no canonical result");
+    }
     $batch = BoincBatch::lookup_id($workunit->batch);
-    if (!$batch) die("no batch for $wu_id");
+    if (!$batch) {
+        die("no batch for $wu_id");
+    }
     check_auth($auth, $batch);
     $result = BoincResult::lookup_id($workunit->canonical_resultid);
     do_result_aux($result, $batch);
@@ -132,30 +164,52 @@ function do_batch($batch_id, $auth) {
     if (!$batch) die("no batch $batch_id");
     check_auth($auth, $batch);
     $dir_path = sprintf('submit/%d/batch_%d', $batch_id, $batch_id);
-    system("rm -r $dir_path");
+    system(
+        sprintf('rm -r %s', escapeshellarg($dir_path))
+    );
     mkdir($dir_path);
 
     $wus = BoincWorkunit::enum("batch=$batch_id and canonical_resultid<>0");
     foreach ($wus as $wu) {
         $result = BoincResult::lookup_id($wu->canonical_resultid);
+        if (!is_valid_filename($result->name)) {
+            error_page('bad result name');
+        }
+
         $phys_names = get_outfile_phys_names($result);
         [$log_names,] = get_outfile_log_names($result);
+        for ($i=0; $i<count($phys_names); $i++) {
+            if (!is_valid_filename($phys_names[$i])) {
+                error_page('bad physical name');
+            }
+            if (!is_valid_filename($log_names[$i])) {
+                error_page('bad logical name');
+            }
+        }
         if (count($phys_names) == 1) {
-            $cmd = sprintf('ln -s %s %s/%s__%s',
-                upload_path($phys_names[0]),
-                $dir_path,
-                $result->name,
-                $log_names[0]
+            $cmd = sprintf('ln -s %s %s',
+                escapeshellarg(upload_path($phys_names[0])),
+                escapeshellarg(
+                    sprintf('%s/%s__%s',
+                        $dir_path,
+                        $result->name,
+                        $log_names[0]
+                    )
+                )
             );
             system($cmd);
         } else {
             mkdir(sprintf('%s/%s', $dir_path, $result->name));
             for ($i=0; $i<count($phys_names); $i++) {
-                $cmd = sprintf('ln -s %s %s/%s/%s',
-                    upload_path($phys_names[$i]),
-                    $dir_path,
-                    $result->name,
-                    $log_names[$i]
+                $cmd = sprintf('ln -s %s %s',
+                    escapeshellarg(upload_path($phys_names[$i])),
+                    escapeshellarg(
+                        sprintf('%s/%s/%s',
+                            $dir_path,
+                            $result->name,
+                            $log_names[$i]
+                        )
+                    )
                 );
                 system($cmd);
             }
