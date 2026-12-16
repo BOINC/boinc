@@ -142,6 +142,9 @@ function do_wu($wu_id, $auth) {
     if (!$workunit) {
         die("no workunit for $wu_id");
     }
+    if (!$workunit->canonical_resultid) {
+        die("no canonical result");
+    }
     $batch = BoincBatch::lookup_id($workunit->batch);
     if (!$batch) {
         die("no batch for $wu_id");
