@@ -238,6 +238,7 @@ void CDlgOptions::CreateControls() {
     itemPanel11->SetSizer(itemBoxSizer12);
 
     wxStaticBox* itemStaticBox16 = new wxStaticBox(itemPanel11, wxID_ANY, _("Dial-up and Virtual Private Network settings"));
+    itemStaticBox16->SetForegroundColour(itemStaticBox16->GetParent()->GetForegroundColour());
     m_DialupStaticBoxCtrl = new wxStaticBoxSizer(itemStaticBox16, wxVERTICAL);
     itemBoxSizer12->Add(m_DialupStaticBoxCtrl, 0, wxGROW|wxALL, 5);
     wxFlexGridSizer* itemFlexGridSizer17 = new wxFlexGridSizer(2, 0, 0);
@@ -284,6 +285,9 @@ void CDlgOptions::CreateControls() {
     itemBoxSizer28->Add(m_EnableHTTPProxyCtrl, 0, wxGROW|wxALL, 5);
 
     wxStaticBox* itemStaticBox30 = new wxStaticBox(itemPanel27, wxID_ANY, _("HTTP Proxy Server Configuration"));
+#ifdef __WXMSW__
+    itemStaticBox30->SetForegroundColour(itemStaticBox30->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* itemStaticBoxSizer30 = new wxStaticBoxSizer(itemStaticBox30, wxVERTICAL);
     itemBoxSizer28->Add(itemStaticBoxSizer30, 0, wxGROW|wxALL, 5);
     wxGridSizer* itemGridSizer31 = new wxGridSizer(2, 1, 0, 0);
@@ -315,6 +319,9 @@ void CDlgOptions::CreateControls() {
 	itemFlexGridSizer32->Add(m_HTTPNoProxiesCtrl,0, wxALIGN_LEFT|wxALIGN_CENTER_VERTICAL|wxALL, 5);
 
     wxStaticBox* itemStaticBox37 = new wxStaticBox(itemStaticBox30, wxID_ANY, _("Leave these blank if not needed"));
+#ifdef __WXMSW__
+    itemStaticBox37->SetForegroundColour(itemStaticBox37->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* itemStaticBoxSizer37 = new wxStaticBoxSizer(itemStaticBox37, wxVERTICAL);
     itemStaticBoxSizer30->Add(itemStaticBoxSizer37, 0, wxGROW|wxALL, 5);
     wxFlexGridSizer* itemFlexGridSizer38 = new wxFlexGridSizer(2, 0, 0);
@@ -348,6 +355,9 @@ void CDlgOptions::CreateControls() {
     itemBoxSizer44->Add(m_EnableSOCKSProxyCtrl, 0, wxGROW|wxALL, 5);
 
     wxStaticBox* itemStaticBox46 = new wxStaticBox(itemPanel43, wxID_ANY, _("SOCKS Proxy Server Configuration"));
+#ifdef __WXMSW__
+    itemStaticBox46->SetForegroundColour(itemStaticBox46->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* itemStaticBoxSizer46 = new wxStaticBoxSizer(itemStaticBox46, wxVERTICAL);
     itemBoxSizer44->Add(itemStaticBoxSizer46, 0, wxGROW|wxALL, 5);
     wxGridSizer* itemGridSizer47 = new wxGridSizer(2, 1, 0, 0);
@@ -379,6 +389,9 @@ void CDlgOptions::CreateControls() {
 	itemFlexGridSizer48->Add(m_SOCKSNoProxiesCtrl,0, wxALIGN_LEFT|wxALIGN_CENTER_VERTICAL|wxALL, 5);
 
     wxStaticBox* itemStaticBox53 = new wxStaticBox(itemStaticBox46, wxID_ANY, _("Leave these blank if not needed"));
+#ifdef __WXMSW__
+    itemStaticBox53->SetForegroundColour(itemStaticBox53->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* itemStaticBoxSizer53 = new wxStaticBoxSizer(itemStaticBox53, wxVERTICAL);
     itemStaticBoxSizer46->Add(itemStaticBoxSizer53, 0, wxGROW|wxALL, 5);
     wxFlexGridSizer* itemFlexGridSizer54 = new wxFlexGridSizer(2, 0, 0);
