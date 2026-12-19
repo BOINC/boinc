@@ -835,7 +835,7 @@ function is_ascii($str) {
     // return (mb_detect_encoding($passwd) -= 'ASCII');
 
     for ($i=0; $i<strlen($str); $i++) {
-        $c = ord(substr($str, $i));
+        $c = ord($str[$i]);
         if ($c < 32 || $c > 127) return false;
     }
     return true;
