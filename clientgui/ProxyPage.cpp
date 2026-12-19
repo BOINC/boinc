@@ -83,6 +83,9 @@ void CErrProxyPage::CreateControls() {
     itemBoxSizer122->Add(5, 5, 0, wxALIGN_LEFT|wxALL, 5);
 
     m_pProxyHTTPDescriptionCtrl = new wxStaticBox(itemWizardPage121, wxID_ANY, wxEmptyString);
+#ifdef __WXMSW__
+    m_pProxyHTTPDescriptionCtrl->SetForegroundColour(m_pProxyHTTPDescriptionCtrl->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* itemStaticBoxSizer125 = new wxStaticBoxSizer(m_pProxyHTTPDescriptionCtrl, wxVERTICAL);
     itemBoxSizer122->Add(itemStaticBoxSizer125, 0, wxGROW|wxALL, 0);
 
@@ -127,6 +130,9 @@ void CErrProxyPage::CreateControls() {
     itemFlexGridSizer126->Add(m_pProxyHTTPPasswordCtrl, 0, wxGROW|wxALIGN_CENTER_VERTICAL|wxALL, 2);
 
     m_pProxySOCKSDescriptionCtrl = new wxStaticBox(itemWizardPage121, wxID_ANY, wxEmptyString);
+#ifdef __WXMSW__
+    m_pProxySOCKSDescriptionCtrl->SetForegroundColour(m_pProxySOCKSDescriptionCtrl->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* itemStaticBoxSizer137 = new wxStaticBoxSizer(m_pProxySOCKSDescriptionCtrl, wxVERTICAL);
     itemBoxSizer122->Add(itemStaticBoxSizer137, 0, wxGROW|wxALL, 0);
 

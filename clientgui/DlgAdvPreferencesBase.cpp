@@ -309,6 +309,9 @@ wxScrolledWindow* CDlgAdvPreferencesBase::createProcessorTab(wxNotebook* noteboo
     // ------------ In-use box --------------
     //
     wxStaticBox* box = new wxStaticBox(processorTab, -1, _("When computer is in use") );
+#ifdef __WXMSW__
+    box->SetForegroundColour(box->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* box_sizer = new wxStaticBoxSizer(box, wxVERTICAL);
     makeStaticBoxLabelItalic(box);
 
@@ -414,6 +417,9 @@ wxScrolledWindow* CDlgAdvPreferencesBase::createProcessorTab(wxNotebook* noteboo
     //
 
     box = new wxStaticBox(processorTab, -1, _("When computer is not in use") );
+#ifdef __WXMSW__
+    box->SetForegroundColour(box->GetParent()->GetForegroundColour());
+#endif
     box_sizer = new wxStaticBoxSizer(box, wxVERTICAL);
     makeStaticBoxLabelItalic(box);
 
@@ -489,6 +495,9 @@ wxScrolledWindow* CDlgAdvPreferencesBase::createProcessorTab(wxNotebook* noteboo
     //
 
     box = new wxStaticBox(processorTab, -1, _("General"));
+#ifdef __WXMSW__
+    box->SetForegroundColour(box->GetParent()->GetForegroundColour());
+#endif
     box_sizer = new wxStaticBoxSizer(box, wxVERTICAL);
     makeStaticBoxLabelItalic(box);
 
@@ -658,6 +667,9 @@ wxPanel* CDlgAdvPreferencesBase::createNetworkTab(wxNotebook* notebook) {
     wxBoxSizer* networkTabSizer = new wxBoxSizer( wxVERTICAL );
 
     wxStaticBox* box = new wxStaticBox( networkTab, -1, _("Network usage") );
+#ifdef __WXMSW__
+    box->SetForegroundColour(box->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* box_sizer = new wxStaticBoxSizer(box, wxVERTICAL);
     makeStaticBoxLabelItalic(box);
 
@@ -701,6 +713,9 @@ wxPanel* CDlgAdvPreferencesBase::createNetworkTab(wxNotebook* notebook) {
         // Context: heading for a group of miscellaneous preferences
         _("Other")
     );
+#ifdef __WXMSW__
+    connectOptionsStaticBox->SetForegroundColour(connectOptionsStaticBox->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* connectOptionsSizer = new wxStaticBoxSizer( connectOptionsStaticBox, wxVERTICAL );
     makeStaticBoxLabelItalic(connectOptionsStaticBox);
 
@@ -746,6 +761,9 @@ wxPanel* CDlgAdvPreferencesBase::createDiskTab(wxNotebook* notebook) {
     wxBoxSizer* diskTabSizer = new wxBoxSizer( wxVERTICAL );
 
     wxStaticBox* diskUsageStaticBox = new wxStaticBox( diskMemoryTab, -1, _("Disk usage") );
+#ifdef __WXMSW__
+    diskUsageStaticBox->SetForegroundColour(diskUsageStaticBox->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* diskUsageBoxSizer = new wxStaticBoxSizer( diskUsageStaticBox, wxVERTICAL );
     makeStaticBoxLabelItalic(diskUsageStaticBox);
 
@@ -827,6 +845,9 @@ wxPanel* CDlgAdvPreferencesBase::createDailySchedulesTab(wxNotebook* notebook)
     wxStaticBox* computingTimesStaticBox = new wxStaticBox(
         dailySchedulesTab, -1, _("Computing")
     );
+#ifdef __WXMSW__
+    computingTimesStaticBox->SetForegroundColour(computingTimesStaticBox->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* computingTimesStaticBoxSizer = new wxStaticBoxSizer(
         computingTimesStaticBox, wxVERTICAL
     );
@@ -861,6 +882,9 @@ wxPanel* CDlgAdvPreferencesBase::createDailySchedulesTab(wxNotebook* notebook)
     wxStaticBox* procSpecialTimesStaticBox = new wxStaticBox(
         computingTimesStaticBox, -1, _("Day-of-week override")
     );
+#ifdef __WXMSW__
+    procSpecialTimesStaticBox->SetForegroundColour(procSpecialTimesStaticBox->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* procSpecialTimesStaticBoxSizer = new wxStaticBoxSizer(
         procSpecialTimesStaticBox, wxVERTICAL
     );
@@ -1028,6 +1052,9 @@ wxPanel* CDlgAdvPreferencesBase::createDailySchedulesTab(wxNotebook* notebook)
     // Network schedule
     //
     wxStaticBox* networkTimesStaticBox = new wxStaticBox( dailySchedulesTab, -1, _("Network") );
+#ifdef __WXMSW__
+    networkTimesStaticBox->SetForegroundColour(networkTimesStaticBox->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* networkTimesBoxSizer = new wxStaticBoxSizer( networkTimesStaticBox, wxVERTICAL );
     makeStaticBoxLabelItalic(networkTimesStaticBox);
 
@@ -1044,6 +1071,9 @@ wxPanel* CDlgAdvPreferencesBase::createDailySchedulesTab(wxNotebook* notebook)
     addNewRowToSizer(networkTimesBoxSizer, NetEveryDayTT, m_chkNetEveryDay, m_txtNetEveryDayStart, staticText37, m_txtNetEveryDayStop);
 
     wxStaticBox* netSpecialTimesStaticBox = new wxStaticBox(networkTimesStaticBox, -1, _("Day-of-week override") );
+#ifdef __WXMSW__
+    netSpecialTimesStaticBox->SetForegroundColour(netSpecialTimesStaticBox->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* netSpecialTimesStaticBoxSizer = new wxStaticBoxSizer(netSpecialTimesStaticBox, wxVERTICAL);
     makeStaticBoxLabelItalic(netSpecialTimesStaticBox);
 

@@ -55,6 +55,9 @@ CDlgExclusiveApps::CDlgExclusiveApps(wxWindow* parent) :
     dialogSizer->AddSpacer(10);
 
     wxStaticBox* exclusiveAppsListStaticBox = new wxStaticBox( this, -1, _("Suspend processor and network usage when these applications are running:") );
+#ifdef __WXMSW__
+    exclusiveAppsListStaticBox->SetForegroundColour(exclusiveAppsListStaticBox->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* exclusiveAppsListBoxSizer = new wxStaticBoxSizer( exclusiveAppsListStaticBox, wxVERTICAL );
 
     m_exclusiveApsListBox = new wxListBox(exclusiveAppsListStaticBox, ID_LISTBOX_EXCLAPPS, wxDefaultPosition, wxSize(-1, 145), 0, NULL, wxLB_EXTENDED|wxLB_NEEDED_SB|wxLB_SORT);
@@ -79,6 +82,9 @@ CDlgExclusiveApps::CDlgExclusiveApps(wxWindow* parent) :
     dialogSizer->AddSpacer(25);
 
     wxStaticBox* exclusiveGPUAppsListStaticBox = new wxStaticBox( this, -1, _("Suspend GPU usage when these applications are running:") );
+#ifdef __WXMSW__
+    exclusiveGPUAppsListStaticBox->SetForegroundColour(exclusiveGPUAppsListStaticBox->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* exclusiveGPUAppsListBoxSizer = new wxStaticBoxSizer( exclusiveGPUAppsListStaticBox, wxVERTICAL );
 
     m_exclusiveGPUApsListBox = new wxListBox(exclusiveGPUAppsListStaticBox, ID_LISTBOX_EXCLGPUAPPS, wxDefaultPosition, wxSize(-1, 145), 0, NULL, wxLB_EXTENDED|wxLB_NEEDED_SB|wxLB_SORT);

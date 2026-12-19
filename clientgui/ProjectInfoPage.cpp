@@ -243,6 +243,9 @@ void CProjectInfoPage::CreateControls() {
     itemFlexGridSizer11->Add(m_pProjectsCtrl, 0, wxGROW|wxALIGN_CENTER_VERTICAL|wxLEFT|wxRIGHT, 0);
 
     m_pProjectDetailsStaticCtrl = new wxStaticBox(itemWizardPage23, wxID_ANY, _("Project details"));
+#ifdef __WXMSW__
+    m_pProjectDetailsStaticCtrl->SetForegroundColour(m_pProjectDetailsStaticCtrl->GetParent()->GetForegroundColour());
+#endif
     wxStaticBoxSizer* itemStaticBoxSizer13 = new wxStaticBoxSizer(m_pProjectDetailsStaticCtrl, wxVERTICAL);
     itemFlexGridSizer6->Add(itemStaticBoxSizer13, 0, wxGROW|wxALIGN_CENTER_VERTICAL|wxALL, 5);
 

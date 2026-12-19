@@ -179,6 +179,9 @@ void CDlgHiddenColumns::CreateCheckboxes() {
         std::vector <wxCheckBox*> *checkbox_list = new std::vector <wxCheckBox*>;
 
         wxStaticBox* tabStaticBox = new wxStaticBox(m_scrolledWindow, -1, pView->GetViewDisplayName());
+#ifdef __WXMSW__
+        tabStaticBox->SetForegroundColour(tabStaticBox->GetParent()->GetForegroundColour());
+#endif
         wxStaticBoxSizer* tabStaticBoxSizer = new wxStaticBoxSizer( tabStaticBox, wxVERTICAL );
         wxGridSizer* checkboxSizer = new wxGridSizer(2, wxSize(0,3));
 
