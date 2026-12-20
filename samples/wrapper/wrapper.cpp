@@ -951,6 +951,7 @@ bool TASK::poll(int& status) {
             boinc_msg_prefix(buf, sizeof(buf)),
             application.c_str(), time_limit
         );
+        final_cpu_time = cpu_time();
         kill();
         status = 0;
         return true;
