@@ -137,11 +137,13 @@ bool resend_lost_work() {
         DB_WORKUNIT wu;
         bool can_resend = true;
         retval = wu.lookup_id(result.workunitid);
+        const bool have_wu = (retval == 0);
         if (retval) {
             log_messages.printf(MSG_CRITICAL,
                 "[HOST#%lu] can't resend - WU not found for [RESULT#%lu]\n",
                 g_reply->host.id, result.id
             );
+            if (retval != ERR_DB_NOT_FOUND) continue;
             can_resend = false;
         }
         if (can_resend) {
@@ -231,16 +233,22 @@ bool resend_lost_work() {
                 continue;
             }
 
-            retval = update_wu_on_send(
-                wu, result.report_deadline + config.report_grace_period,
-                *app, *bavp
-            );
-            if (retval) {
-                log_messages.printf(MSG_CRITICAL,
-                    "resend_lost_result: can't update WU transition time: %s\n",
-                    boincerror(retval)
+            // No work was sent. Only advance the transition time.
+            //
+            if (have_wu) {
+                int t = result.report_deadline + config.report_grace_period;
+                char clause[128];
+                snprintf(clause, sizeof(clause),
+                    "transition_time=least(transition_time,%d)", t
                 );
-                continue;
+                retval = wu.update_field(clause);
+                if (retval) {
+                    log_messages.printf(MSG_CRITICAL,
+                        "resend_lost_work: can't update WU transition time: %s\n",
+                        boincerror(retval)
+                    );
+                    continue;
+                }
             }
             sprintf(warning_msg,
                 "Didn't resend lost task %s (expired)", result.name
