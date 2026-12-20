@@ -55,18 +55,36 @@ static int possibly_give_result_new_deadline(
 ) {
     const double resend_frac = 0.5;  // range [0, 1)
     int now = time(0);
-    int result_report_deadline = now + (int)(resend_frac*(result.report_deadline - result.sent_time));
+    long long client_deadline =
+        (long long)result.report_deadline - config.report_grace_period;
+    long long client_window = client_deadline - result.sent_time;
+    if (client_deadline <= now || client_window <= 0) {
+        if (config.debug_resend) {
+            log_messages.printf(MSG_NORMAL,
+                "[resend] [RESULT#%lu] [HOST#%lu] not resending lost result: %s\n",
+                result.id, g_reply->host.id,
+                client_deadline <= now ? "deadline expired" : "invalid deadline window"
+            );
+        }
+        return 1;
+    }
+    long long candidate_deadline = now + (long long)(resend_frac*client_window);
 
-    if (result_report_deadline < result.report_deadline) {
-        result_report_deadline = result.report_deadline;
+    if (candidate_deadline < client_deadline) {
+        candidate_deadline = client_deadline;
     }
-    if (result_report_deadline > now + wu.delay_bound) {
-        result_report_deadline = now + wu.delay_bound;
+    long long max_deadline = (long long)now + wu.delay_bound;
+    if (candidate_deadline > max_deadline) {
+        candidate_deadline = max_deadline;
     }
+    int result_report_deadline = (int)candidate_deadline;
 
     // If infeasible, return without modifying result
     //
-    if (estimate_duration(wu, bav) > result_report_deadline-now) {
+    if (candidate_deadline <= now
+        || result_report_deadline != candidate_deadline
+        || estimate_duration(wu, bav) > candidate_deadline-now
+    ) {
         if (config.debug_resend) {
             log_messages.printf(MSG_NORMAL,
                 "[resend] [RESULT#%lu] [HOST#%lu] not resending lost result: can't complete in time\n",
@@ -82,7 +100,7 @@ static int possibly_give_result_new_deadline(
         log_messages.printf(MSG_NORMAL,
             "[resend] [RESULT#%lu] [HOST#%lu] %s report_deadline (resend lost work)\n",
             result.id, g_reply->host.id,
-            result_report_deadline==result.report_deadline?"NO update to":"Updated"
+            result_report_deadline==client_deadline?"NO update to":"Updated"
         );
     }
     result.sent_time = now;
@@ -197,26 +215,33 @@ bool resend_lost_work() {
             }
             can_resend = false;
         }
-        if (can_resend && wu_is_infeasible_fast(
-            wu, result.server_state, result.priority, result.report_deadline,
-            *app, *bavp
-        )) {
-            if (config.debug_resend) {
-                log_messages.printf(MSG_NORMAL,
-                    "[resend] skipping [RESULT#%lu]: feasibility check failed\n",
-                    result.id
-                );
+        if (can_resend) {
+            int orig_sent_time = result.sent_time;
+            int orig_report_deadline = result.report_deadline;
+            if (possibly_give_result_new_deadline(result, wu, *bavp)) {
+                can_resend = false;
+            } else {
+                // Check the deadline we intend to send. The fallback in
+                // wu_is_infeasible_fast() must not grant a longer window.
+                //
+                int orig_delay_bound = wu.delay_bound;
+                wu.delay_bound = result.report_deadline - result.sent_time;
+                if (wu_is_infeasible_fast(
+                    wu, result.server_state, result.priority,
+                    result.report_deadline, *app, *bavp
+                )) {
+                    result.sent_time = orig_sent_time;
+                    result.report_deadline = orig_report_deadline;
+                    if (config.debug_resend) {
+                        log_messages.printf(MSG_NORMAL,
+                            "[resend] skipping [RESULT#%lu]: feasibility check failed\n",
+                            result.id
+                        );
+                    }
+                    can_resend = false;
+                }
+                wu.delay_bound = orig_delay_bound;
             }
-            can_resend = false;
-        }
-        if (can_resend && possibly_give_result_new_deadline(result, wu, *bavp)) {
-            if (config.debug_resend) {
-                log_messages.printf(MSG_NORMAL,
-                    "[resend] skipping [RESULT#%lu]: deadline assignment failed\n",
-                    result.id
-                );
-            }
-            can_resend = false;
         }
 
         // If we can't resend this job for any of the above reasons,
@@ -264,7 +289,7 @@ bool resend_lost_work() {
             } else {
                 hu = bavp->host_usage;
             }
-            retval = add_result_to_reply(result, wu, bavp, hu, bvp, false);
+            retval = add_result_to_reply(result, wu, bavp, hu, bvp, false, true);
             if (retval) {
                 log_messages.printf(MSG_CRITICAL,
                     "[HOST#%lu] failed to send [RESULT#%lu]\n",
