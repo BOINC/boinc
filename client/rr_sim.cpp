@@ -227,6 +227,11 @@ void RR_SIM::pick_jobs_to_run(double reltime) {
     for (PROJECT* p: gstate.projects) {
         p->pwf.rec_temp_save = p->pwf.rec_temp;
         p->pwf.at_max_concurrent_limit = false;
+        // GPU jobs also consume CPU. Clear every counter before assigning either.
+        //
+        for (int rt=0; rt<coprocs.n_rsc; rt++) {
+            p->rsc_pwf[rt].sim_nused = 0;
+        }
     }
 
     rsc_work_fetch[0].sim_nused = 0;
@@ -253,7 +258,6 @@ void RR_SIM::pick_jobs_to_run(double reltime) {
 #endif
             if (s == 0) continue;
             rsc_pwf.pending_iter = rsc_pwf.pending.begin();
-            rsc_pwf.sim_nused = 0;
             p->pwf.rec_temp = p->pwf.rec;
             p->compute_sched_priority();
             project_heap.push_back(p);
