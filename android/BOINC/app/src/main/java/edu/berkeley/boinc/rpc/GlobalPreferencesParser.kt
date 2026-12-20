@@ -68,13 +68,15 @@ class GlobalPreferencesParser : BaseParser() {
                     localName.equals(DAY_OF_WEEK_TAG, ignoreCase = true) -> {
                         mDayOfWeek = mCurrentElement.toInt()
                     }
-                    localName.equals(TimePreferences.Fields.START_HOUR, ignoreCase = true) -> {
+                    localName.equals(START_HOUR_TAG, ignoreCase = true) ||
+                            localName.equals(TimePreferences.Fields.START_HOUR, ignoreCase = true) -> {
                         if (mTempCpuTimeSpan == null) {
                             mTempCpuTimeSpan = TimeSpan()
                         }
                         mTempCpuTimeSpan!!.startHour = mCurrentElement.toDouble()
                     }
-                    localName.equals(TimePreferences.Fields.END_HOUR, ignoreCase = true) -> {
+                    localName.equals(END_HOUR_TAG, ignoreCase = true) ||
+                            localName.equals(TimePreferences.Fields.END_HOUR, ignoreCase = true) -> {
                         if (mTempCpuTimeSpan == null) {
                             mTempCpuTimeSpan = TimeSpan()
                         }
@@ -172,10 +174,12 @@ class GlobalPreferencesParser : BaseParser() {
                     localName.equals(GlobalPreferences.Fields.DAILY_XFER_PERIOD_DAYS, ignoreCase = true) -> {
                         globalPreferences.dailyTransferPeriodDays = mCurrentElement.toInt()
                     }
-                    localName.equals(TimePreferences.Fields.START_HOUR, ignoreCase = true) -> {
+                    localName.equals(START_HOUR_TAG, ignoreCase = true) ||
+                            localName.equals(TimePreferences.Fields.START_HOUR, ignoreCase = true) -> {
                         globalPreferences.cpuTimes.startHour = mCurrentElement.toDouble()
                     }
-                    localName.equals(TimePreferences.Fields.END_HOUR, ignoreCase = true) -> {
+                    localName.equals(END_HOUR_TAG, ignoreCase = true) ||
+                            localName.equals(TimePreferences.Fields.END_HOUR, ignoreCase = true) -> {
                         globalPreferences.cpuTimes.endHour = mCurrentElement.toDouble()
                     }
                     localName.equals(NET_START_HOUR_TAG, ignoreCase = true) -> {
@@ -202,6 +206,8 @@ class GlobalPreferencesParser : BaseParser() {
         const val GLOBAL_PREFERENCES_TAG = "global_preferences"
         const val DAY_PREFS_TAG = "day_prefs"
         const val DAY_OF_WEEK_TAG = "day_of_week"
+        const val START_HOUR_TAG = "start_hour"
+        const val END_HOUR_TAG = "end_hour"
         const val NET_START_HOUR_TAG = "net_start_hour"
         const val NET_END_HOUR_TAG = "net_end_hour"
         @JvmStatic
