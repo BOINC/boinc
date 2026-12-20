@@ -1415,8 +1415,8 @@ int main(int argc, char** argv) {
             if (enable_graphics_support) {
                 boinc_write_graphics_status(
                     task.starting_cpu + cpu_time,
-                    checkpoint_cpu_time + task.elapsed_time,
-                    frac_done + task.weight/total_weight
+                    runtime,
+                    frac_done + delta
                 );
             }
 
