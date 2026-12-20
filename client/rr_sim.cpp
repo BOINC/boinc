@@ -258,7 +258,10 @@ void RR_SIM::pick_jobs_to_run(double reltime) {
             p->compute_sched_priority();
             project_heap.push_back(p);
         }
-        make_heap(project_heap.begin(), project_heap.end());
+        auto project_prio_cmp = [](const PROJECT* a, const PROJECT* b) {
+            return a->sched_priority < b->sched_priority;
+        };
+        std::make_heap(project_heap.begin(), project_heap.end(), project_prio_cmp);
 
         // Loop over jobs.
         // Keep going until the resource is saturated or there are no more jobs.
@@ -269,6 +272,10 @@ void RR_SIM::pick_jobs_to_run(double reltime) {
             // p is the highest-priority project with work for this resource
             //
             PROJECT* p = project_heap.front();
+            // Remove the project before adjust_rec_sched() changes its priority.
+            //
+            std::pop_heap(project_heap.begin(), project_heap.end(), project_prio_cmp);
+            project_heap.pop_back();
             RSC_PROJECT_WORK_FETCH& rsc_pwf = p->rsc_pwf[rt];
             RESULT* rp = *rsc_pwf.pending_iter;
 
@@ -335,8 +342,6 @@ void RR_SIM::pick_jobs_to_run(double reltime) {
                     // its max given exclusions, remove it from project heap
                     //
                     if (rsc_pwf.sim_nused >= coprocs.coprocs[rt].count - p->rsc_pwf[rt].ncoprocs_excluded) {
-                        pop_heap(project_heap.begin(), project_heap.end());
-                        project_heap.pop_back();
                         continue;
                     }
                 } else {
@@ -345,18 +350,13 @@ void RR_SIM::pick_jobs_to_run(double reltime) {
                 ++rsc_pwf.pending_iter;
             }
 
-            if (rsc_pwf.pending_iter == rsc_pwf.pending.end()
-                || p->pwf.at_max_concurrent_limit
+            if (rsc_pwf.pending_iter != rsc_pwf.pending.end()
+                && !p->pwf.at_max_concurrent_limit
             ) {
-                // if this project now has no more jobs for the resource,
-                // remove it from the project heap
+                // Reinsert project if it still has eligible jobs for the resource
                 //
-                pop_heap(project_heap.begin(), project_heap.end());
-                project_heap.pop_back();
-            } else if (!rp->rrsim_done) {
-                // Otherwise reshuffle the project heap
-                //
-                make_heap(project_heap.begin(), project_heap.end());
+                project_heap.push_back(p);
+                std::push_heap(project_heap.begin(), project_heap.end(), project_prio_cmp);
             }
         }
     }
