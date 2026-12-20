@@ -194,8 +194,9 @@ class ProjectsListAdapter(
                 var numberTransfersDownload = 0
                 var downloadsPresent = false
                 var transfersActive = false // true if at least one transfer is active
-                var nextRetryS: Long = 0
-                var transferStatus = 0
+                val now = Instant.now()
+                var nextRetryS: Long? = null
+                var transferFailed = false
 
                 for (trans in data.projectTransfers!!) {
                     if (trans.isUpload) {
@@ -207,9 +208,17 @@ class ProjectsListAdapter(
                     }
                     if (trans.isTransferActive) {
                         transfersActive = true
-                    } else if (trans.nextRequestTime < nextRetryS || nextRetryS == 0L) {
-                        nextRetryS = trans.nextRequestTime
-                        transferStatus = trans.status
+                    } else {
+                        if (ERR_GIVEUP_DOWNLOAD.status == trans.status ||
+                            ERR_GIVEUP_UPLOAD.status == trans.status
+                        ) {
+                            transferFailed = true
+                        }
+                        if (trans.nextRequestTime > now.epochSecond &&
+                            (nextRetryS == null || trans.nextRequestTime < nextRetryS)
+                        ) {
+                            nextRetryS = trans.nextRequestTime
+                        }
                     }
                 }
 
@@ -228,34 +237,23 @@ class ProjectsListAdapter(
                     )
                 }
                 numberTransfersString += ")"
-                var activityStatus = "" // will never be empty
-                var activityExplanation = ""
-                if (nextRetryS > Instant.now().epochSecond) {
-                    activityStatus += activity.resources.getString(R.string.trans_pending)
+                val networkSuspended = (BOINCActivity.monitor?.networkSuspendReason ?: 0) != 0
+                val isPending = !networkSuspended && !transfersActive && !transferFailed
+                val activityStatus = when {
+                    networkSuspended -> activity.resources.getString(R.string.trans_suspended)
+                    transfersActive -> activity.resources.getString(R.string.trans_active)
+                    transferFailed -> activity.resources.getString(R.string.trans_failed)
+                    else -> activity.resources.getString(R.string.trans_pending)
+                }
+                val activityExplanation = if (isPending && nextRetryS != null) {
                     val retryInSeconds = Duration.between(
-                        Instant.now(),
+                        now,
                         Instant.ofEpochSecond(nextRetryS)
                     ).seconds
-                    // if timestamp is in the past, do not write anything
-                    if (retryInSeconds >= 0) {
-                        val formattedTime = DateUtils.formatElapsedTime(retryInSeconds)
-                        activityExplanation += activity.resources.getString(
-                            R.string.trans_retry_in,
-                            formattedTime
-                        )
-                    }
-                } else if (ERR_GIVEUP_DOWNLOAD.status == transferStatus || ERR_GIVEUP_UPLOAD.status == transferStatus) {
-                    activityStatus += activity.resources.getString(R.string.trans_failed)
+                    val formattedTime = DateUtils.formatElapsedTime(retryInSeconds)
+                    activity.resources.getString(R.string.trans_retry_in, formattedTime)
                 } else {
-                    activityStatus += if (BOINCActivity.monitor!!.networkSuspendReason != 0) {
-                        activity.resources.getString(R.string.trans_suspended)
-                    } else {
-                        if (transfersActive) {
-                            activity.resources.getString(R.string.trans_active)
-                        } else {
-                            activity.resources.getString(R.string.trans_pending)
-                        }
-                    }
+                    ""
                 }
                 transfersString += activity.resources.getString(R.string.tab_transfers) + " " + activityStatus + " " +
                         numberTransfersString + " " + activityExplanation
