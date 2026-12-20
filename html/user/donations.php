@@ -71,15 +71,19 @@ while ($row = _mysql_fetch_object($query)) {
     $col1 = $row->title."<br><small>".$row->description."</small>";
 
     $query_amount = _mysql_query("SELECT SUM(payment_amount-payment_fee) AS amount FROM donation_paypal WHERE processed = 1 AND item_number = '".$row->id."'");
-    $acquired = _mysql_fetch_object($query_amount)->amount;
-    $required = $row->required;
+    $acquired = (float)_mysql_fetch_object($query_amount)->amount;
+    $required = (float)$row->required;
 
-    if ($acquired > $required) {
-        $acquired = $acquired - $required;
+    if ($required <= 0) {
+        // Preserve the completed bar for a zero target with contributions.
+        $progress = ($required == 0 && $acquired > 0) ? 100 : 0;
+    } elseif ($acquired <= 0) {
+        $progress = 0;
+    } elseif ($acquired >= $required) {
         $progress = 100;
     } else {
-        $progress = round($acquired / ($required) * 100);
-        $progress2 = round($acquired / ($required) * 100,1);
+        $progress = round($acquired / $required * 100);
+        $progress2 = round($acquired / $required * 100, 1);
     }
 
     $col2 = "<input style=\"float: left\" type=\"radio\" name=\"item_id\" value=\"".$row->id."\"";
