@@ -44,4 +44,30 @@ class TimePreferencesParcelableTest {
         Assert.assertNotNull(array)
         Assert.assertEquals(2, array.size)
     }
+
+    @Test
+    fun `Test Creator createFromParcel() with weekPrefs`() {
+        val expected = TimePreferences(
+            startHour = 1.5,
+            endHour = 22.5,
+            weekPrefs = arrayOf(
+                TimeSpan(0.0, 6.0),
+                null,
+                TimeSpan(8.25, 17.75),
+                null,
+                null,
+                null,
+                TimeSpan(20.0, 23.5)
+            )
+        )
+        val parcel = Parcel.obtain()
+        try {
+            expected.writeToParcel(parcel, expected.describeContents())
+            parcel.setDataPosition(0)
+            val actual = TimePreferences.CREATOR.createFromParcel(parcel)
+            Assert.assertEquals(expected, actual)
+        } finally {
+            parcel.recycle()
+        }
+    }
 }
