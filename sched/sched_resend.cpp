@@ -277,7 +277,7 @@ bool resend_lost_work() {
             num_resent++;
             did_any = true;
 
-            if (g_wreq->njobs_sent >= config.max_wus_to_send) {
+            if (g_wreq->njobs_sent >= g_wreq->max_jobs_per_rpc) {
                 result.end_enumerate();
                 break;
             }
