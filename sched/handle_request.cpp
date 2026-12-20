@@ -1414,7 +1414,9 @@ void process_request(char* code_sign_key) {
     read_host_app_versions();
     update_n_jobs_today();
 
-    handle_results();
+    if (handle_results()) {
+        ok_to_send_work = false;
+    }
     handle_file_xfer_results();
 
 #if ENABLE_VDA
