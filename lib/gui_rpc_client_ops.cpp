@@ -57,6 +57,10 @@
 #include <algorithm>
 #endif
 
+#include <functional>
+#include <string>
+#include <unordered_map>
+
 #include "diagnostics.h"
 #include "parse.h"
 #include "str_util.h"
@@ -810,6 +814,23 @@ int CC_STATE::parse(XML_PARSER& xp) {
     string platform;
     PROJECT* project = NULL;
     int retval;
+    const size_t wu_index_threshold = 128;
+    struct WU_KEY {
+        PROJECT* project;
+        string name;
+        bool operator==(const WU_KEY& o) const {
+            return project == o.project && name == o.name;
+        }
+    };
+    struct WU_KEY_HASH {
+        size_t operator()(const WU_KEY& k) const {
+            size_t h1 = std::hash<PROJECT*>{}(k.project);
+            size_t h2 = std::hash<string>{}(k.name);
+            return h1 ^ (h2 + 0x9e3779b9 + (h1 << 6) + (h1 >> 2));
+        }
+    };
+    std::unordered_map<WU_KEY, WORKUNIT*, WU_KEY_HASH> wu_index;
+    bool wu_index_built = false;
 
     while (!xp.get_tag()) {
         if (xp.match_tag("unauthorized")) {
@@ -871,6 +892,9 @@ int CC_STATE::parse(XML_PARSER& xp) {
                 continue;
             }
             wus.push_back(wu);
+            if (wu_index_built) {
+                wu_index.emplace(WU_KEY{wu->project, wu->name}, wu);
+            }
             continue;
         }
         if (xp.match_tag("result")) {
@@ -881,7 +905,19 @@ int CC_STATE::parse(XML_PARSER& xp) {
                 continue;
             }
             result->project = project;
-            result->wup = lookup_wu(project, result->wu_name);
+            if (!wu_index_built && wus.size() >= wu_index_threshold) {
+                wu_index.reserve(wus.size());
+                for (WORKUNIT* wup: wus) {
+                    wu_index.emplace(WU_KEY{wup->project, wup->name}, wup);
+                }
+                wu_index_built = true;
+            }
+            if (wu_index_built) {
+                auto it = wu_index.find(WU_KEY{project, result->wu_name});
+                result->wup = (it != wu_index.end()) ? it->second : 0;
+            } else {
+                result->wup = lookup_wu(project, result->wu_name);
+            }
             if (!result->wup) {
                 delete result;
                 continue;
