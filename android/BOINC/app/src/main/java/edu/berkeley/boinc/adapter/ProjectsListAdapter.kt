@@ -44,7 +44,7 @@ import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.time.Duration
 import java.time.Instant
-import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 import org.apache.commons.lang3.StringUtils
 
 class ProjectsListAdapter(
@@ -266,8 +266,8 @@ class ProjectsListAdapter(
             }
 
             // credits
-            val userCredit = data.project!!.userTotalCredit.roundToInt()
-            val hostCredit = data.project!!.hostTotalCredit.roundToInt()
+            val userCredit = data.project!!.userTotalCredit.roundToLong()
+            val hostCredit = data.project!!.hostTotalCredit.roundToLong()
             (vi.findViewById<View>(R.id.project_credits) as TextView).text =
                 if (hostCredit == userCredit) NumberFormat.getIntegerInstance()
                     .format(hostCredit) else activity.getString(
