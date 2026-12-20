@@ -79,7 +79,7 @@ void RSC_PROJECT_WORK_FETCH::rr_init(PROJECT *p) {
             if (avp->project != p) continue;
             if (rsc_type && (avp->resource_usage.rsc_type == rsc_type)) {
                 if (avp->resource_usage.coproc_usage > x) x = avp->resource_usage.coproc_usage;
-            } else {
+            } else if (!rsc_type) {
                 if (avp->resource_usage.avg_ncpus > x) x = avp->resource_usage.avg_ncpus;
             }
         }
