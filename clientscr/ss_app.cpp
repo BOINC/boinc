@@ -1,6 +1,6 @@
 // This file is part of BOINC.
-// http://boinc.berkeley.edu
-// Copyright (C) 2020 University of California
+// https://boinc.berkeley.edu
+// Copyright (C) 2026 University of California
 //
 // BOINC is free software; you can redistribute it and/or modify it
 // under the terms of the GNU Lesser General Public License
@@ -487,21 +487,23 @@ int main(int argc, char** argv) {
         }
     }
 
-    // Initialize the BOINC Diagnostics Framework
-    int dwDiagnosticsFlags =
+    if (!test) {
+        // Initialize the BOINC Diagnostics Framework
+        int dwDiagnosticsFlags =
 #ifdef _DEBUG
-        BOINC_DIAG_HEAPCHECKENABLED |
-        BOINC_DIAG_MEMORYLEAKCHECKENABLED |
+            BOINC_DIAG_HEAPCHECKENABLED |
+            BOINC_DIAG_MEMORYLEAKCHECKENABLED |
 #endif
-        BOINC_DIAG_DUMPCALLSTACKENABLED |
+            BOINC_DIAG_DUMPCALLSTACKENABLED |
 #ifndef __APPLE__   // Can't access user's directories under sandbox security
-        BOINC_DIAG_PERUSERLOGFILES |
+            BOINC_DIAG_PERUSERLOGFILES |
 #endif
-        BOINC_DIAG_REDIRECTSTDERR |
-        BOINC_DIAG_REDIRECTSTDOUT |
-        BOINC_DIAG_TRACETOSTDOUT;
+            BOINC_DIAG_REDIRECTSTDERR |
+            BOINC_DIAG_REDIRECTSTDOUT |
+            BOINC_DIAG_TRACETOSTDOUT;
 
-    diagnostics_init(dwDiagnosticsFlags, "stdoutscrgfx", "stderrscrgfx");
+        diagnostics_init(dwDiagnosticsFlags, "stdoutscrgfx", "stderrscrgfx");
+    }
 
 #ifdef _WIN32
     WinsockInitialize();
@@ -512,7 +514,11 @@ int main(int argc, char** argv) {
         if (!retval) {
             retval = update_data();
         }
-        exit(ERR_CONNECT);
+        rpc.close();
+#ifdef _WIN32
+        WinsockCleanup();
+#endif
+        return ERR_CONNECT;
     }
 
 #ifdef __APPLE__
