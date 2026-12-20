@@ -27,7 +27,7 @@ class GlobalPreferencesParser : BaseParser() {
     lateinit var globalPreferences: GlobalPreferences
         private set
     private var mInsideDayPrefs = false
-    private var mDayOfWeek = 0
+    private var mDayOfWeek = -1
     private var mTempCpuTimeSpan: TimeSpan? = null
     private var mTempNetTimeSpan: TimeSpan? = null
 
@@ -40,6 +40,9 @@ class GlobalPreferencesParser : BaseParser() {
             }
             localName.equals(DAY_PREFS_TAG, ignoreCase = true) -> {
                 mInsideDayPrefs = true
+                mDayOfWeek = -1
+                mTempCpuTimeSpan = null
+                mTempNetTimeSpan = null
             }
             else -> { // Another element, hopefully primitive and not constructor
                 // (although unknown constructor does not hurt, because there will be primitive start anyway)
@@ -56,11 +59,16 @@ class GlobalPreferencesParser : BaseParser() {
             if (!localName.equals(GLOBAL_PREFERENCES_TAG, ignoreCase = true) &&
                     localName.equals(DAY_PREFS_TAG, ignoreCase = true)) { // closing <day_prefs>
                 if (mDayOfWeek in 0..6) {
-                    globalPreferences.cpuTimes.weekPrefs[mDayOfWeek] = mTempCpuTimeSpan
-                    globalPreferences.netTimes.weekPrefs[mDayOfWeek] = mTempNetTimeSpan
+                    if (mTempCpuTimeSpan != null) {
+                        globalPreferences.cpuTimes.weekPrefs[mDayOfWeek] = mTempCpuTimeSpan
+                    }
+                    if (mTempNetTimeSpan != null) {
+                        globalPreferences.netTimes.weekPrefs[mDayOfWeek] = mTempNetTimeSpan
+                    }
                 }
                 mTempCpuTimeSpan = null
                 mTempNetTimeSpan = null
+                mDayOfWeek = -1
                 mInsideDayPrefs = false
             } else if (mInsideDayPrefs) {
                 trimEnd()
