@@ -98,6 +98,50 @@ class GlobalPreferencesParserTest {
 
     @Test
     @Throws(SAXException::class)
+    fun `When parsing standard legacy and separate day prefs then preserve values`() {
+        fun tag(name: String, value: String) {
+            val chars = value.toCharArray()
+            globalPreferencesParser.startElement(null, name, null, null)
+            globalPreferencesParser.characters(chars, 0, chars.size)
+            globalPreferencesParser.endElement(null, name, null)
+        }
+        fun day(vararg pairs: Pair<String, String>) {
+            globalPreferencesParser.startElement(null, GlobalPreferencesParser.DAY_PREFS_TAG, null, null)
+            pairs.forEach { (k, v) -> tag(k, v) }
+            globalPreferencesParser.endElement(null, GlobalPreferencesParser.DAY_PREFS_TAG, null)
+        }
+        globalPreferencesParser.startElement(null, GlobalPreferencesParser.GLOBAL_PREFERENCES_TAG, null, null)
+        tag("start_hour", "1.0")
+        tag("end_hour", "2.0")
+        Assert.assertEquals(1.0, globalPreferencesParser.globalPreferences.cpuTimes.startHour, 0.0)
+        Assert.assertEquals(2.0, globalPreferencesParser.globalPreferences.cpuTimes.endHour, 0.0)
+        tag("startHour", "3.0")
+        tag("endHour", "4.0")
+        day("start_hour" to "1.0", "end_hour" to "2.0", "net_start_hour" to "3.0", "net_end_hour" to "4.0")
+        Assert.assertNull(globalPreferencesParser.globalPreferences.cpuTimes.weekPrefs[0])
+        Assert.assertNull(globalPreferencesParser.globalPreferences.netTimes.weekPrefs[0])
+        day("day_of_week" to "1", "start_hour" to "8.0", "end_hour" to "12.0")
+        day("day_of_week" to "1", "net_start_hour" to "14.0", "net_end_hour" to "18.0")
+        day("day_of_week" to "2", "net_start_hour" to "20.0", "net_end_hour" to "22.0")
+        day("day_of_week" to "2", "startHour" to "9.0", "endHour" to "17.0")
+        day("start_hour" to "5.0", "end_hour" to "6.0", "net_start_hour" to "7.0", "net_end_hour" to "8.0")
+        day("day_of_week" to "0", "start_hour" to "6.0", "end_hour" to "10.0", "net_start_hour" to "11.0", "net_end_hour" to "15.0")
+        day("day_of_week" to "-1", "start_hour" to "1.0", "end_hour" to "2.0", "net_start_hour" to "3.0", "net_end_hour" to "4.0")
+        day("day_of_week" to "7", "start_hour" to "2.0", "end_hour" to "3.0", "net_start_hour" to "4.0", "net_end_hour" to "5.0")
+        globalPreferencesParser.endElement(null, GlobalPreferencesParser.GLOBAL_PREFERENCES_TAG, null)
+        val prefs = globalPreferencesParser.globalPreferences
+        Assert.assertEquals(3.0, prefs.cpuTimes.startHour, 0.0)
+        Assert.assertEquals(4.0, prefs.cpuTimes.endHour, 0.0)
+        Assert.assertEquals(TimeSpan(6.0, 10.0), prefs.cpuTimes.weekPrefs[0])
+        Assert.assertEquals(TimeSpan(11.0, 15.0), prefs.netTimes.weekPrefs[0])
+        Assert.assertEquals(TimeSpan(8.0, 12.0), prefs.cpuTimes.weekPrefs[1])
+        Assert.assertEquals(TimeSpan(14.0, 18.0), prefs.netTimes.weekPrefs[1])
+        Assert.assertEquals(TimeSpan(9.0, 17.0), prefs.cpuTimes.weekPrefs[2])
+        Assert.assertEquals(TimeSpan(20.0, 22.0), prefs.netTimes.weekPrefs[2])
+    }
+
+    @Test
+    @Throws(SAXException::class)
     fun `When 'localName' is global_preferences tag then expect default GlobalPreferences`() {
         globalPreferencesParser.startElement(
             null, GlobalPreferencesParser.GLOBAL_PREFERENCES_TAG,

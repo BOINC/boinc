@@ -36,8 +36,7 @@ data class TimePreferences(
         while (i <= 14) {
             val index = i / 2 - 1
             if (dArray[i] != Double.NEGATIVE_INFINITY) {
-                weekPrefs[index]!!.startHour = dArray[i]
-                weekPrefs[index]!!.endHour = dArray[i + 1]
+                weekPrefs[index] = TimeSpan(dArray[i], dArray[i + 1])
             } else {
                 weekPrefs[index] = null
             }
