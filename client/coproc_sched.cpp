@@ -94,7 +94,7 @@ static inline bool can_use_gpu(RESULT* rp, COPROC* cp, int i) {
 }
 
 static inline void increment_pending_usage(
-    RESULT* rp, double usage, COPROC* cp
+    const RESULT* rp, double usage, COPROC* cp
 ) {
     double x = (usage<1)?usage:1;
     for (int i=0; i<usage; i++) {
@@ -155,10 +155,16 @@ static inline void confirm_current_assignment(
     }
 }
 
-static inline bool get_fractional_assignment(RESULT* rp, double usage, COPROC* cp) {
+// Try to assign instances for a job that uses <1 instances.
+// Return true if an assignment was made
+//
+static inline bool get_fractional_assignment(
+    RESULT* rp, double usage, COPROC* cp
+) {
     int i;
 
-    // try to assign an instance that's already fractionally assigned
+    // try to assign an instance that already has a fractional
+    // assignment or pending assignment
     //
     for (i=0; i<cp->count; i++) {
         if (!can_use_gpu(rp, cp, i)) {
@@ -179,16 +185,20 @@ static inline bool get_fractional_assignment(RESULT* rp, double usage, COPROC* c
         }
     }
 
-    // Prefer a free instance. Only displace a pending job if necessary.
+    // Otherwise assign a free instance.
+    // Only displace a pending job if necessary.
     //
     int candidate = -1;
     for (i=0; i<cp->count; i++) {
-        if (!can_use_gpu(rp, cp, i) || cp->usage[i]) continue;
+        if (!can_use_gpu(rp, cp, i)) continue;
+        if (cp->usage[i]) continue;
         if (!cp->pending_usage[i]) {
             candidate = i;
             break;
         }
-        if (candidate < 0) candidate = i;
+        if (candidate < 0) {
+            candidate = i;
+        }
     }
     if (candidate >= 0) {
         rp->coproc_indices[0] = candidate;
@@ -285,8 +295,10 @@ static inline bool get_integer_assignment(
     return false;
 }
 
+// try to assign coproc instances for the given jobs (the runnable list).
+// If we can't assign instances for a job, remove it from the list
+//
 void assign_coprocs(vector<RESULT*>& jobs) {
-    unsigned int i;
     COPROC* cp;
     double usage;
 
@@ -294,18 +306,15 @@ void assign_coprocs(vector<RESULT*>& jobs) {
 
     // fill in pending usage
     //
-    for (i=0; i<jobs.size(); i++) {
-        RESULT* rp = jobs[i];
+    for (const RESULT* rp: jobs) {
         int rt = rp->resource_usage.rsc_type;
-        if (rt) {
-            usage = rp->resource_usage.coproc_usage;
-            cp = &coprocs.coprocs[rt];
-        } else {
+        if (!rt) {
             continue;
         }
+        usage = rp->resource_usage.coproc_usage;
+        cp = &coprocs.coprocs[rt];
         ACTIVE_TASK* atp = gstate.lookup_active_task_by_result(rp);
-        if (!atp) continue;
-        if (atp->is_gpu_task_running()) {
+        if (atp && atp->is_gpu_task_running()) {
             increment_pending_usage(rp, usage, cp);
         }
     }
@@ -315,13 +324,12 @@ void assign_coprocs(vector<RESULT*>& jobs) {
     while (job_iter != jobs.end()) {
         RESULT* rp = *job_iter;
         int rt = rp->resource_usage.rsc_type;
-        if (rt) {
-            usage = rp->resource_usage.coproc_usage;
-            cp = &coprocs.coprocs[rt];
-        } else {
+        if (!rt) {
             ++job_iter;
             continue;
         }
+        usage = rp->resource_usage.coproc_usage;
+        cp = &coprocs.coprocs[rt];
 
         ACTIVE_TASK* atp = gstate.lookup_active_task_by_result(rp);
         if (atp && atp->is_gpu_task_running()) {

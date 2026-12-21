@@ -216,6 +216,9 @@ struct RESULT {
 
     int coproc_indices[MAX_COPROCS_PER_JOB];
         // keep track of coprocessor reservations
+        // NOTE: we allow jobs to use > 1 instance,
+        // though AFAIK there have never been such jobs
+        // and probably never will be
     char resources[256];
         // textual description of resources used
     double schedule_backoff;

@@ -1774,7 +1774,7 @@ void CLIENT_STATE::request_schedule_cpus(const char* where) {
 
 // Find the active task for a given result
 //
-ACTIVE_TASK* CLIENT_STATE::lookup_active_task_by_result(RESULT* rep) {
+ACTIVE_TASK* CLIENT_STATE::lookup_active_task_by_result(const RESULT* rep) {
     for (ACTIVE_TASK* atp: active_tasks.active_tasks) {
         if (atp->result == rep) {
             return atp;
