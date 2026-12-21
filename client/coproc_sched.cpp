@@ -179,23 +179,27 @@ static inline bool get_fractional_assignment(RESULT* rp, double usage, COPROC* c
         }
     }
 
-    // failing that, assign an unreserved instance
+    // Prefer a free instance. Only displace a pending job if necessary.
     //
+    int candidate = -1;
     for (i=0; i<cp->count; i++) {
-        if (!can_use_gpu(rp, cp, i)) {
-            continue;
+        if (!can_use_gpu(rp, cp, i) || cp->usage[i]) continue;
+        if (!cp->pending_usage[i]) {
+            candidate = i;
+            break;
         }
-        if (!cp->usage[i]) {
-            rp->coproc_indices[0] = i;
-            cp->usage[i] += usage;
-            if (log_flags.coproc_debug) {
-                msg_printf(rp->project, MSG_INFO,
-                    "[coproc] Assigning %f of %s free instance %d to %s",
-                    usage, cp->type, i, rp->name
-                );
-            }
-            return true;
+        if (candidate < 0) candidate = i;
+    }
+    if (candidate >= 0) {
+        rp->coproc_indices[0] = candidate;
+        cp->usage[candidate] += usage;
+        if (log_flags.coproc_debug) {
+            msg_printf(rp->project, MSG_INFO,
+                "[coproc] Assigning %f of %s instance %d to %s",
+                usage, cp->type, candidate, rp->name
+            );
         }
+        return true;
     }
     if (log_flags.coproc_debug) {
         msg_printf(rp->project, MSG_INFO,
