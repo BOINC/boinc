@@ -404,11 +404,11 @@ void CLIENT_STATE::assign_results_to_projects() {
     for (RESULT *rp: results) {
         if (rp->already_selected) continue;
         if (rp->uses_coprocs()) continue;
+        PROJECT *project = rp->project;
+        if (project->next_runnable_result) continue;
         if (lookup_active_task_by_result(rp)) continue;
         if (!rp->runnable()) continue;
 
-        PROJECT *project = rp->project;
-        if (project->next_runnable_result) continue;
         project->next_runnable_result = rp;
     }
 }
