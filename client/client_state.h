@@ -375,7 +375,7 @@ struct CLIENT_STATE {
     double get_fraction_done(RESULT* result);
     int task_files_present(RESULT*, bool check_size, FILE_INFO** f=0);
     int verify_app_version_files(RESULT*);
-    ACTIVE_TASK* lookup_active_task_by_result(RESULT*);
+    ACTIVE_TASK* lookup_active_task_by_result(const RESULT*);
     int n_usable_cpus;
         // number of usable CPUs
         // By default this is the # of physical CPUs,

@@ -191,7 +191,10 @@ struct COPROC {
     // during instance assignment
     //
     double usage[MAX_COPROC_INSTANCES];
+        // assignments for jobs we're committed to run
     double pending_usage[MAX_COPROC_INSTANCES];
+        // usage by currently running jobs,
+        // which we might preempt if there are more important jobs
 
     // The vendor-specific APIs (CUDA etc.) return instances in some order.
     // We call an instance's order its  'device_num'.
