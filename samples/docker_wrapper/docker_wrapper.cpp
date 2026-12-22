@@ -225,11 +225,18 @@ int parse_config_file() {
     config.use_cvmfs = false;
     config.verbose = VERBOSE_STD;
 
-    if (!strlen(config_file)) return 0;
+    // if no config file specified, check for "job.toml"
+    //
+    if (!strlen(config_file)) {
+        config_file = "job.toml";
+        if (!boinc_file_exists(config_file)) {
+            return 0;
+        }
+    }
 
     std::ifstream ifs(config_file);
     if (ifs.fail()) {
-        fprintf(stderr, "no config file %s\n", config_file);
+        fprintf(stderr, "Can't read config file %s\n", config_file);
         return 0;
     }
     toml::ParseResult r = toml::parse(ifs);
