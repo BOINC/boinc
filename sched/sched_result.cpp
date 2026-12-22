@@ -139,9 +139,10 @@ int handle_results() {
     retval = result_handler.enumerate();
     if (retval) {
         log_messages.printf(MSG_CRITICAL,
-            "[HOST#%lu] Batch query failed\n",
-            g_reply->host.id
+            "[HOST#%lu] Batch query failed: %d\n",
+            g_reply->host.id, retval
         );
+        return retval;
     }
 
     // loop over results reported by client
