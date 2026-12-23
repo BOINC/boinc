@@ -287,7 +287,7 @@ function process_file($a, $v, $p, $name, $fds) {
             $fd->signature = fread($handle, 8192);
             pclose($handle);
         } else {
-            die("   Error: no .sig file for $name, and no code signing private key\n");
+            die("   Error: no .sig file for $name, and no code signing private key.   Did you forget to decrypt code_sign_private?\n");
         }
     }
 
@@ -602,6 +602,40 @@ function scan_apps() {
     closedir($d);
 }
 
+function remind_to_encrypt_key() {
+    global $key_dir;
+    $keypath = "$key_dir/code_sign_private";
+    while (1) {
+        if (!file_exists($keypath)) {
+            break;
+        }
+        echo "Your project's code signing private key file
+($keypath)
+is unencrypted.
+This is a security risk; hackers could break into your server
+and use your project to distribute malware.
+You can either
+1) Encrypt the file:
+
+    gpg -c code_sign_private
+
+    You'll be asked for a passphrase;
+    keep the passphrase in a safe place, and don't lose it.
+
+    Check that 'code_sign_private.gpg' exists; then
+
+    rm code_sign_private
+
+2) Put the file on a secure device, like a USB flash drive
+    (preferably more than one, since they can fail).
+    Then delete the file from this computer.
+
+Do one of these, then press Enter.
+";
+        fgets(STDIN);
+    }
+}
+
 foreach (array_slice($argv, 1) as $arg) {
     if ($arg == '--noconfirm') {
         $confirm = false;
@@ -614,5 +648,6 @@ foreach (array_slice($argv, 1) as $arg) {
 
 scan_apps();
 touch("reread_db");     // if feeder is running, tell it to reread DB
+remind_to_encrypt_key();
 
 ?>
