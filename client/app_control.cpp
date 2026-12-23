@@ -1127,6 +1127,10 @@ int ACTIVE_TASK_SET::exit_tasks(bool will_restart, PROJECT* proj) {
         }
     }
 
+    // get final checkpoint_cpu_times
+    //
+    get_msgs();
+
     gstate.request_schedule_cpus("exit_tasks");
     return 0;
 }
