@@ -33,6 +33,8 @@
 #include <ctype.h>
 #endif
 
+#include <regex.h>
+
 #include "boinc_stdio.h"
 #include "error_numbers.h"
 #include "common_defs.h"
@@ -842,25 +844,27 @@ vector<string> split(string s, char delim, bool add_delim) {
     return result;
 }
 
-// check whether filename is legit
-// - can't start with /
-// - can't have control chars
-// - can't have ..
+// check whether filename is 'POSIX fully portable'
+// it can have only A-Z a-z 0-9 . - _
 //
 bool is_valid_filename(const char* name) {
-    size_t n = strlen(name);
-    for (size_t i=0; i<n; i++) {
-        if (iscntrl(name[i])) {
+    static regex_t re;
+    static bool inited = false;
+    char buf[1024];
+    int status;
+
+    if (!inited) {
+        const char* pattern = R"(^[-[:alnum:]\.]+$)";
+        status = regcomp(&re, pattern, REG_EXTENDED);
+        if (status) {
+            regerror(status, &re, buf, 1024);
+            boinc::fprintf(stderr, "regcomp failed: %s\n", buf);
             return false;
         }
+        inited = true;
     }
-    if (strstr(name, "..")) {
-        return false;
-    }
-    if (name[0] == '/') {
-        return false;
-    }
-    return true;
+    status = regexec(&re, name, (size_t) 0, NULL, 0);
+    return status == 0;
 }
 
 // get the name part of a filepath

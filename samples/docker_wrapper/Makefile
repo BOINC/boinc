@@ -84,5 +84,5 @@ install: all
 
 docker_wrapper$(DOCKERWRAPPER_RELEASE_SUFFIX): docker_wrapper.o $(MAKEFILE_STDLIB) $(BOINC_API_DIR)/libboinc_api.a $(BOINC_LIB_DIR)/libboinc.a
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) $(LDFLAGS) -o docker_wrapper$(DOCKERWRAPPER_RELEASE_SUFFIX) docker_wrapper.o \
-	-lboinc_api -lboinc $(MAKEFILE_LDFLAGS) \
+	-lboinc_api -lboinc $(MAKEFILE_LDFLAGS) -lfmt \
 	$(STDCPPTC)
