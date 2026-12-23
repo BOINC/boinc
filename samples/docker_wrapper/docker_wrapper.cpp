@@ -276,6 +276,7 @@ int parse_config_file() {
                 config.portmaps.push_back(s2);
             } else {
                 fprintf(stderr, "bad portmap: %s\n", s.c_str());
+                return 1;
             }
         }
     }
