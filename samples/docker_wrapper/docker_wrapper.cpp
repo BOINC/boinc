@@ -243,7 +243,7 @@ int parse_config_file() {
     x = v.find("image_name");
     if (x) {
         config.image_name = x->as<string>();
-        if (!is_valid_filename(config.image_name.c_str())) {
+        if (!is_valid_filename(config.image_name)) {
             fprintf(stderr, "bad image name: %s\n", config.image_name.c_str());
             return 1;
         }

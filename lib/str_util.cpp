@@ -834,7 +834,7 @@ char* lf_terminate(char* p) {
 // split a string with the given delimiter (e.g. \n).
 // If add_delim is true, append the delimiter to each piece
 //
-vector<string> split(string s, char delim, bool add_delim) {
+vector<string> split(const string &s, char delim, bool add_delim) {
     vector<string> result;
     stringstream ss(s);
     string item;
@@ -847,7 +847,7 @@ vector<string> split(string s, char delim, bool add_delim) {
 // check whether filename is 'POSIX fully portable'
 // it can have only A-Z a-z 0-9 . - _
 //
-bool is_valid_filename(string name) {
+bool is_valid_filename(const string &name) {
     std::regex pattern(R"(^[-[:alnum:]\.]+$)");
     std::smatch matches;
     return std::regex_search(name, matches, pattern);
@@ -858,7 +858,8 @@ bool is_valid_filename(string name) {
 //   0 on success
 //  -1 when fpath is empty
 //  -2 when fpath is a directory
-int path_to_filename(string fpath, string& fname) {
+//
+int path_to_filename(const string &fpath, string& fname) {
     std::string::size_type n;
     if (fpath.size() == 0) {
         return -1;
@@ -877,7 +878,8 @@ int path_to_filename(string fpath, string& fname) {
 // get the name part of a filepath
 //
 // wrapper for path_to_filename(string, string&)
-int path_to_filename(string fpath, char* &fname) {
+//
+int path_to_filename(const string &fpath, char* &fname) {
     string name;
     int retval = path_to_filename(fpath, name);
     if (retval) {
