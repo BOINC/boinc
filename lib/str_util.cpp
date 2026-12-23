@@ -33,7 +33,7 @@
 #include <ctype.h>
 #endif
 
-#include <regex.h>
+#include <regex>
 
 #include "boinc_stdio.h"
 #include "error_numbers.h"
@@ -847,24 +847,10 @@ vector<string> split(string s, char delim, bool add_delim) {
 // check whether filename is 'POSIX fully portable'
 // it can have only A-Z a-z 0-9 . - _
 //
-bool is_valid_filename(const char* name) {
-    static regex_t re;
-    static bool inited = false;
-    char buf[1024];
-    int status;
-
-    if (!inited) {
-        const char* pattern = R"(^[-[:alnum:]\.]+$)";
-        status = regcomp(&re, pattern, REG_EXTENDED);
-        if (status) {
-            regerror(status, &re, buf, 1024);
-            boinc::fprintf(stderr, "regcomp failed: %s\n", buf);
-            return false;
-        }
-        inited = true;
-    }
-    status = regexec(&re, name, (size_t) 0, NULL, 0);
-    return status == 0;
+bool is_valid_filename(string name) {
+    std::regex pattern(R"(^[-[:alnum:]\.]+$)");
+    std::smatch matches;
+    return std::regex_search(name, matches, pattern);
 }
 
 // get the name part of a filepath
