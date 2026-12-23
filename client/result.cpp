@@ -459,8 +459,7 @@ int RESULT::write_gui(MIOFILE& out, bool check_resources) {
 
 #endif
 
-// Only successful uploads may advance the result to FILES_UPLOADED.
-// Let garbage collection report any permanent upload failure.
+// return true if all output files have been successfully uploaded.
 //
 bool RESULT::is_upload_done() {
     int retval;
@@ -468,7 +467,9 @@ bool RESULT::is_upload_done() {
     for (const FILE_REF& fref: output_files) {
         FILE_INFO* fip = fref.file_info;
         if (fip->uploadable()) {
-            if (fip->had_failure(retval)) return false;
+            if (fip->had_failure(retval)) {
+                return false;
+            }
             if (!fip->uploaded) {
                 return false;
             }
