@@ -52,6 +52,7 @@
     <ItemDefinitionGroup>
         <ClCompile>
             <AdditionalIncludeDirectories>$(VcpkgInstalledDir)/include/;../;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+            <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
             <BasicRuntimeChecks Condition="'$(Configuration)' == 'Debug'">EnableFastChecks</BasicRuntimeChecks>
             <ExceptionHandling>Async</ExceptionHandling>
             <FloatingPointModel>Fast</FloatingPointModel>

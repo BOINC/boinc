@@ -95,6 +95,8 @@
 #include <vector>
 #include <algorithm>
 #include <signal.h>
+#include <fmt/format.h>
+using fmt::format;
 
 #include "toml.h"
     // from https://github.com/mayah/tinytoml
@@ -159,8 +161,6 @@ struct CONFIG {
     string image_name;
         // use this as the image name, and don't delete it when done.
         // For testing.
-    string build_args;
-        // additional args for docker build command
     int verbose;    // see above
     bool use_gpu;
         // tell Docker to enable GPU access
@@ -184,9 +184,6 @@ struct CONFIG {
         }
         for (string& s: portmaps) {
             fprintf(stderr, "   portmap: %s\n", s.c_str());
-        }
-        if (!build_args.empty()) {
-            fprintf(stderr, "   build args: %s\n", build_args.c_str());
         }
         fprintf(stderr, "   verbose: %d\n", verbose);
     }
@@ -218,6 +215,9 @@ inline bool verbose_all() {
 }
 
 // parse job config file
+// Note: in some cases (e.g. BOINC Central) the job submitter is not trusted.
+// So check things (like the image name) that could be used
+// to do shell injection etc.
 //
 int parse_config_file() {
     // defaults
@@ -250,6 +250,10 @@ int parse_config_file() {
     x = v.find("image_name");
     if (x) {
         config.image_name = x->as<string>();
+        if (!is_valid_filename(config.image_name)) {
+            fprintf(stderr, "bad image name: %s\n", config.image_name.c_str());
+            return 1;
+        }
     }
 
     x = v.find("use_gpu");
@@ -272,12 +276,16 @@ int parse_config_file() {
         const toml::Array& ar = x->as<toml::Array>();
         for (const toml::Value& val: ar) {
             string s = val.as<string>();
-            config.portmaps.push_back(s);
+            int p1, p2;
+            int n = sscanf(s.c_str(), "%d:%d", &p1, &p2);
+            if (n == 2) {
+                string s2 = format("{}:{}", p1, p2);
+                config.portmaps.push_back(s2);
+            } else {
+                fprintf(stderr, "bad portmap: %s\n", s.c_str());
+                return 1;
+            }
         }
-    }
-    x = v.find("build_args");
-    if (x) {
-        config.build_args = x->as<string>();
     }
     x = v.find("verbose");
     if (x) {
@@ -411,10 +419,10 @@ int build_image() {
 #endif
 
     snprintf(cmd, sizeof(cmd),
-        "build \"%s\" %s -t %s -f %s %s",
+        "build \"%s\" %s -t %s -f %s",
         escaped_cwd,
         docker_type == PODMAN?"--retry 0":"",
-        image_name, dockerfile, config.build_args.c_str()
+        image_name, dockerfile
     );
 
     // build command might fail because network is disconnected

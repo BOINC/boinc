@@ -106,11 +106,11 @@ extern const char* batch_state_string(int state);
 extern void strip_translation(char* p);
 
 extern std::vector<std::string> split(
-    std::string, char delim, bool add_delim=false
+    const std::string&, char delim, bool add_delim=false
 );
 
-extern bool is_valid_filename(const char*);
+extern bool is_valid_filename(const std::string&);
 
-extern int path_to_filename(std::string fpath, std::string& fname);
-extern int path_to_filename(std::string fpath, char* &fname);
+extern int path_to_filename(const std::string &fpath, std::string& fname);
+extern int path_to_filename(const std::string &fpath, char* &fname);
 #endif
