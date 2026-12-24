@@ -848,9 +848,13 @@ vector<string> split(const string &s, char delim, bool add_delim) {
 // it can have only A-Z a-z 0-9 . - _
 //
 bool is_valid_filename(const string &name) {
-    std::regex pattern(R"(^[-[:alnum:]\.]+$)");
-    std::smatch matches;
-    return std::regex_search(name, matches, pattern);
+    try {
+        std::regex pattern(R"(^[-[:alnum:]\.]+$)");
+        std::smatch matches;
+        return std::regex_search(name, matches, pattern);
+    } catch (const std::regex_error&) {
+        return false;
+    }
 }
 
 // get the name part of a filepath
