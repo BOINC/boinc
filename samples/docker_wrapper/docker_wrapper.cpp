@@ -645,7 +645,7 @@ int get_container_state(int &state, int& exit_code) {
     // but the Status field is always blank - WTF??
 
     cmd = format(
-        "ps --all --filter \"name=^{}$\" --format \"{{.State}}|{{.Status}}\"",
+        "ps --all --filter \"name=^{}$\" --format \"{{{{.State}}}}|{{{{.Status}}}}\"",
         container_name
     );
     retval = docker_conn.command(cmd.c_str(), out, verbose_all());
@@ -725,7 +725,7 @@ int create_container() {
     // multithread
     //
     if (aid.ncpus > 1) {
-        cmd += format(" --cpus {}", aid.ncpus);
+        cmd += format(" --cpus {}", (int)aid.ncpus);
     }
 
     // GPU access
@@ -972,12 +972,12 @@ int get_stats(RSC_USAGE &ru) {
     } else {
 #ifdef __APPLE__
         cmd = format(
-            "stats --no-stream  --format \"{{.CPUPerc}}\\ {{.MemUsage}}\" {}",
+            "stats --no-stream  --format \"{{{{.CPUPerc}}}}\\ {{{{.MemUsage}}}}\" {}",
             container_name
         );
 #else
         cmd = format(
-            "stats --no-stream  --format \"{{.CPUPerc}} {{.MemUsage}}\" {}",
+            "stats --no-stream  --format \"{{{{.CPUPerc}}}} \{\{.MemUsage}}}}\" {}",
             container_name
         );
 #endif
