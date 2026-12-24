@@ -1,6 +1,6 @@
 // This file is part of BOINC.
 // https://boinc.berkeley.edu
-// Copyright (C) 2024 University of California
+// Copyright (C) 2026 University of California
 //
 // BOINC is free software; you can redistribute it and/or modify it
 // under the terms of the GNU Lesser General Public License
@@ -279,8 +279,7 @@ int parse_config_file() {
             int p1, p2;
             int n = sscanf(s.c_str(), "%d:%d", &p1, &p2);
             if (n == 2) {
-                string s2 = format("{}:{}", p1, p2);
-                config.portmaps.push_back(s2);
+                config.portmaps.emplace_back(format("{}:{}", p1, p2));
             } else {
                 fprintf(stderr, "bad portmap: %s\n", s.c_str());
                 return 1;
