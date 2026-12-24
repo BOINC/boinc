@@ -346,21 +346,22 @@ void get_escaped_cwd() {
 #endif
 }
 
-void get_app_args(char* buf) {
-    buf[0] = 0;
+string get_app_args() {
+    string out;
 #ifdef __APPLE__
     for (string arg: app_args) {
         char buf2[4096];
-        strcat(buf, "\\ ");
+        out += "\\ ";
         escape_spaces(arg.c_str(), buf2);
-        strcat(buf, buf2);
+        out += buf2;
     }
 #else
     for (string arg: app_args) {
-        strcat(buf, " ");
-        strcat(buf, arg.c_str());
+        out += " ";
+        out += arg;
     }
 #endif
+    return out;
 }
 
 //////////  IMAGE  ////////////
@@ -405,7 +406,6 @@ int image_exists(bool &exists) {
 }
 
 int build_image() {
-    char cmd[1024];
     vector<string> out;
     int retval;
 
@@ -418,8 +418,8 @@ int build_image() {
     }
 #endif
 
-    snprintf(cmd, sizeof(cmd),
-        "build \"%s\" %s -t %s -f %s",
+    string cmd = format(
+        "build \"{}\" {} -t {} -f {}",
         escaped_cwd,
         docker_type == PODMAN?"--retry 0":"",
         image_name, dockerfile
@@ -469,7 +469,7 @@ int build_image() {
             }
         }
 #endif
-        retval = docker_conn.command(cmd, out, verbose_std());
+        retval = docker_conn.command(cmd.c_str(), out, verbose_std());
 #ifdef _WIN32
         if (docker_type == WSLC) {
             release_mutex(mutex);
@@ -590,9 +590,9 @@ void parse_state(
 // called at startup
 //
 int get_container_state(int &state, int& exit_code) {
-    char cmd[1024];
     int retval;
     vector<string> out;
+    string cmd;
 
     state = CONTAINER_ABSENT;
     exit_code = 0;
@@ -602,11 +602,11 @@ int get_container_state(int &state, int& exit_code) {
     // no surrounding [ ]
     //
     if (docker_type == WSLC) {
-        snprintf(cmd, sizeof(cmd),
-            "ps --all --filter \"name=%s\" --format json",
+        cmd = format(
+            "ps --all --filter \"name={}\" --format json",
             container_name
         );
-        retval = docker_conn.command(cmd, out, verbose_all());
+        retval = docker_conn.command(cmd.c_str(), out, verbose_all());
         if (retval) {
             fprintf(stderr, "ps command failed\n");
             return retval;
@@ -644,11 +644,11 @@ int get_container_state(int &state, int& exit_code) {
     // If you use --format {{json .}} you get one container per line, no [],
     // but the Status field is always blank - WTF??
 
-    snprintf(cmd, sizeof(cmd),
-        "ps --all --filter \"name=^%s$\" --format \"{{.State}}|{{.Status}}\"",
+    cmd = format(
+        "ps --all --filter \"name=^{}$\" --format \"{{{{.State}}}}|{{{{.Status}}}}\"",
         container_name
     );
-    retval = docker_conn.command(cmd, out, verbose_all());
+    retval = docker_conn.command(cmd.c_str(), out, verbose_all());
     if (retval) return retval;
     for (string line: out) {
         char buf[1024];
@@ -667,10 +667,9 @@ int get_container_state(int &state, int& exit_code) {
 }
 
 int create_container() {
-    char cmd[4096];
-    char slot_cmd[1024], project_cmd[1024], buf[1024];
     vector<string> out;
     int retval;
+    string project_cmd, slot_cmd;
 
     retval = get_image();
     if (retval) return retval;
@@ -678,22 +677,19 @@ int create_container() {
     // mount slot dir at /app (or whatever is specified)
     // Needs quotes since paths can contain spaces
     //
-    snprintf(slot_cmd, sizeof(slot_cmd),
-        " -v \"%s/\":\"%s\"",
+    slot_cmd = format(" -v \"{}/\":\"{}\"",
         escaped_cwd, APP_MOUNT_POINT
     );
     if (boinc_is_standalone()) {
-        snprintf(project_cmd, sizeof(project_cmd),
-            " -v \"%s/%s/\":\"%s:ro\"",
+        project_cmd = format(" -v \"{}/{}/\":\"{}:ro\"",
             escaped_cwd, project_dir, PROJECT_MOUNT_POINT
         );
     } else {
-        snprintf(project_cmd, sizeof(project_cmd),
-            " -v \"%s/../../projects/%s/\":\"%s:ro\"",
+        project_cmd = format(" -v \"{}/../../projects/{}/\":\"{}:ro\"",
             escaped_cwd, project_dir, PROJECT_MOUNT_POINT
         );
     }
-    snprintf(cmd, sizeof(cmd), "create --name %s %s %s %s ",
+    string cmd = format("create --name {} {} {} {} ",
         container_name,
         slot_cmd, project_cmd,
         config.use_cvmfs?cvmfs_args:""
@@ -702,11 +698,9 @@ int create_container() {
     // add env var for command-line args, space-escaped if needed (Mac)
     //
     if (app_args.size()) {
-        char arg_buf[1024];
-        strcat(cmd, " -e ARGS=\"");
-        get_app_args(arg_buf);
-        strcat(cmd, arg_buf);
-        strcat(cmd, "\"");
+        cmd += " -e ARGS=\"";
+        cmd += get_app_args();
+        cmd += "\"";
     }
 
     // pass proxy env vars to container
@@ -719,28 +713,25 @@ int create_container() {
             fprintf(stderr, "bad env var value %s\n", v);
             continue;
         }
-        snprintf(buf, sizeof(buf), " -e %s='%s'", e.name.c_str(), v);
-        strcat(cmd, buf);
+        cmd += format(" -e {}='{}'", e.name.c_str(), v);
     }
 
     // add portmaps
     //
     for (string s: config.portmaps) {
-        snprintf(buf, sizeof(buf), " -p %s", s.c_str());
-        strcat(cmd, buf);
+        cmd += format(" -p {}", s);
     }
 
     // multithread
     //
     if (aid.ncpus > 1) {
-        snprintf(buf, sizeof(buf), " --cpus %f", aid.ncpus);
-        strcat(cmd, buf);
+        cmd += format(" --cpus {}", (int)aid.ncpus);
     }
 
     // GPU access
     //
     if (config.use_gpu) {
-        strcat(cmd, " --gpus all");
+        cmd += " --gpus all";
     }
 
     // web graphics
@@ -756,24 +747,23 @@ int create_container() {
             fprintf(stderr, "web graphics: host port %d, guest port %d\n",
                 host_port, config.web_graphics_guest_port
             );
-            snprintf(buf, sizeof(buf), " -p %d:%d",
+            cmd += format(" -p {}:{}",
                 host_port, config.web_graphics_guest_port
             );
-            strcat(cmd, buf);
-            snprintf(buf, sizeof(buf), "http://localhost:%d", host_port);
-            boinc_web_graphics_url(buf);
+            string url = format("http://localhost:{}", host_port);
+            boinc_web_graphics_url(url.c_str());
         }
     }
 
     // podman sends logging to journald otherwise
     //
     if (docker_type == PODMAN) {
-        strcat(cmd, " --log-driver=k8s-file");
+        cmd += " --log-driver=k8s-file";
     }
 
-    strcat(cmd, " ");
-    strcat(cmd, image_name);
-    retval = docker_conn.command(cmd, out, verbose_std());
+    cmd += " ";
+    cmd += image_name;
+    retval = docker_conn.command(cmd.c_str(), out, verbose_std());
     if (retval) {
         fprintf(stderr, "create command failed: %d\n", retval);
         return retval;
@@ -791,10 +781,9 @@ int create_container() {
 // If it fails, print error msgs and return nonzero.
 //
 int container_op(const char *op) {
-    char cmd[1024];
     vector<string> out;
-    snprintf(cmd, sizeof(cmd), "%s %s", op, container_name);
-    int retval = docker_conn.command(cmd, out, verbose_std());
+    string cmd = format("{} {}", op, container_name);
+    int retval = docker_conn.command(cmd.c_str(), out, verbose_std());
     if (retval) {
         fprintf(stderr, "%s command failed: %d\n", op, retval);
         return retval;
@@ -812,25 +801,24 @@ int container_op(const char *op) {
 // Remove container and image
 //
 void cleanup() {
-    char cmd[1024];
     vector<string> out;
 
-    snprintf(cmd, sizeof(cmd), "logs %s", container_name);
-    docker_conn.command(cmd, out, verbose_std());
+    string cmd = format("logs {}", container_name);
+    docker_conn.command(cmd.c_str(), out, verbose_std());
     fprintf(stderr, "stderr from container:\n");
     for (string line: out) {
         fprintf(stderr, "%s", line.c_str());
     }
     fprintf(stderr, "stderr end\n");
 
-    snprintf(cmd, sizeof(cmd), "container rm %s", container_name);
-    docker_conn.command(cmd, out, verbose_std());
+    cmd = format("container rm {}", container_name);
+    docker_conn.command(cmd.c_str(), out, verbose_std());
 
     // don't remove image if it was specified in config
     //
     if (config.image_name.empty()) {
-        snprintf(cmd, sizeof(cmd), "image rm %s", image_name);
-        docker_conn.command(cmd, out, verbose_std());
+        cmd = format("image rm {}", image_name);
+        docker_conn.command(cmd.c_str(), out, verbose_std());
     }
 }
 
@@ -942,18 +930,16 @@ void print_once(const string& msg) {
 // This is also surprisingly slow; do it every 10 sec
 //
 int get_stats(RSC_USAGE &ru) {
-    char cmd[1024];
     vector<string> out;
     int retval;
     size_t n;
     double cpu_pct=0, mem=0;
     char mem_unit=0;
+    string cmd;
 
     if (docker_type == WSLC) {
-        snprintf(cmd, sizeof(cmd),
-            "stats --format json %s", container_name
-        );
-        retval = docker_conn.command(cmd, out, verbose_all());
+        cmd = format("stats --format json {}", container_name);
+        retval = docker_conn.command(cmd.c_str(), out, verbose_all());
         if (retval) {
             print_once(string("stats command failed\n"));
             return -1;
@@ -985,17 +971,17 @@ int get_stats(RSC_USAGE &ru) {
         }
     } else {
 #ifdef __APPLE__
-        snprintf(cmd, sizeof(cmd),
-            "stats --no-stream  --format \"{{.CPUPerc}}\\ {{.MemUsage}}\" %s",
+        cmd = format(
+            "stats --no-stream  --format \"{{{{.CPUPerc}}}}\\ {{{{.MemUsage}}}}\" {}",
             container_name
         );
 #else
-        snprintf(cmd, sizeof(cmd),
-            "stats --no-stream  --format \"{{.CPUPerc}} {{.MemUsage}}\" %s",
+        cmd = format(
+            "stats --no-stream  --format \"{{{{.CPUPerc}}}} \{\{.MemUsage}}}}\" {}",
             container_name
         );
 #endif
-        retval = docker_conn.command(cmd, out, verbose_all());
+        retval = docker_conn.command(cmd.c_str(), out, verbose_all());
         if (retval) {
             print_once(string("stats command failed\n"));
             return -1;
@@ -1129,9 +1115,8 @@ void init_signal_handler() {
 void set_env_var(const char* name, const char* value) {
 #ifdef _WIN32
     vector<string> out;
-    char buf[1024];
-    sprintf(buf, "export %s=\"%s\"", name, value);
-    docker_conn.shell_command(buf, out, verbose_std());
+    string buf = format("export {}=\"{}\"", name, value);
+    docker_conn.shell_command(buf.c_str(), out, verbose_std());
 #else
     setenv(name, value, 1);
 #endif
@@ -1162,33 +1147,29 @@ void set_env_var(const char* name, const char* value) {
 // no_proxy="localhost,127.0.0.1"
 //
 void set_proxy_env_vars() {
-    char auth_buf[540], host_buf[600], value[2096];
     PROXY_INFO &pi = aid.proxy_info;
+    string host, auth, value;
     if (strlen(pi.http_server_name)) {
-        sprintf(host_buf, "%s:%d", pi.http_server_name, pi.http_server_port);
+        host = format("{}:{}", pi.http_server_name, pi.http_server_port);
         if (strlen(pi.http_user_name)) {
-            sprintf(auth_buf, "%s:%s@", pi.http_user_name, pi.http_user_passwd);
-        } else {
-            auth_buf[0] = 0;
+            auth = format("{}:{}@", pi.http_user_name, pi.http_user_passwd);
         }
-        sprintf(value, "http://%s%s", auth_buf, host_buf);
-        set_env_var("http_proxy", value);
-        set_env_var("https_proxy", value);
-        //set_env_var("HTTP_PROXY", value);
-        set_env_var("HTTPS_PROXY", value);
+        value = format("http://{}{}", auth, host);
+        set_env_var("http_proxy", value.c_str());
+        set_env_var("https_proxy", value.c_str());
+        //set_env_var("HTTP_PROXY", value.c_str());
+        set_env_var("HTTPS_PROXY", value.c_str());
     } else if (strlen(pi.socks_server_name)) {
-        sprintf(host_buf, "%s:%d", pi.socks_server_name, pi.socks_server_port);
+        host = format("{}:{}", pi.socks_server_name, pi.socks_server_port);
         if (strlen(pi.socks5_user_name)) {
-            sprintf(auth_buf, "%s:%s@", pi.socks5_user_name, pi.socks5_user_passwd);
-        } else {
-            auth_buf[0] = 0;
+            auth = format("{}:{}@", pi.socks5_user_name, pi.socks5_user_passwd);
         }
         const char* protocol = pi.socks5_remote_dns?"socks5h":"socks5";
-        sprintf(value, "%s://%s%s", protocol, auth_buf, host_buf);
-        set_env_var("http_proxy", value);
-        set_env_var("https_proxy", value);
-        //set_env_var("HTTP_PROXY", value);
-        set_env_var("HTTPS_PROXY", value);
+        value = format("{}://{}{}", protocol, auth, host);
+        set_env_var("http_proxy", value.c_str());
+        set_env_var("https_proxy", value.c_str());
+        //set_env_var("HTTP_PROXY", value.c_str());
+        set_env_var("HTTPS_PROXY", value.c_str());
     }
     if (strlen(pi.noproxy_hosts)) {
         set_env_var("no_proxy", pi.noproxy_hosts);

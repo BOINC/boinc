@@ -1819,13 +1819,13 @@ double boinc_elapsed_time() {
     return running_interrupt_count*TIMER_PERIOD;
 }
 
-void boinc_web_graphics_url(char* url) {
+void boinc_web_graphics_url(const char* url) {
     if (standalone) return;
     strlcpy(web_graphics_url, url, sizeof(web_graphics_url));
     send_web_graphics_url = true;
 }
 
-void boinc_remote_desktop_addr(char* addr) {
+void boinc_remote_desktop_addr(const char* addr) {
     if (standalone) return;
     strlcpy(remote_desktop_addr, addr, sizeof(remote_desktop_addr));
     send_remote_desktop_addr = true;

@@ -111,8 +111,8 @@ extern double boinc_get_fraction_done(void);
 extern void boinc_register_timer_callback(FUNC_PTR);
 extern double boinc_worker_thread_cpu_time(void);
 extern int boinc_init_parallel(void);
-extern void boinc_web_graphics_url(char*);
-extern void boinc_remote_desktop_addr(char*);
+extern void boinc_web_graphics_url(const char*);
+extern void boinc_remote_desktop_addr(const char*);
 
 #ifdef __APPLE__
 extern int setMacPList(void);
