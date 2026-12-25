@@ -212,7 +212,7 @@ verify_product_archs "${rootPath}/zip/build/${style}"
 
 target="UpperCase2"
 echo "Building ${target}..."
-echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "../samples/mac_build/UpperCase2.xcconfig"
+echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "${rootPath}/samples/mac_build/UpperCase2.xcconfig"
 result=$?
 if [ $result -eq 0 ]; then
     echo "${target}: Failed to set deployment target MacOS version number"
@@ -228,7 +228,7 @@ verify_product_archs "${rootPath}/samples/mac_build/build/${style}"
 
 target="VBoxWrapper"
 echo "Building ${target}..."
-echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "../samples/mac_build/VBoxWrapper.xcconfig"
+echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "${rootPath}/samples/vboxwrapper/VBoxWrapper.xcconfig"
 result=$?
 if [ $result -eq 0 ]; then
     echo "${target}: Failed to set deployment target MacOS version number"
@@ -250,7 +250,7 @@ echo "Building ${target}..."
         if [ $result -eq 0 ]; then
             targetOSVers=13.3
         fi
-echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "../samples/mac_build/docker_wrapper.xcconfig"
+echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "${rootPath}/samples/docker_wrapperdocker_wrapper.xcconfig"
 result=$?
 if [ $result -eq 0 ]; then
     echo "${target}: Failed to set deployment target MacOS version number"
@@ -266,7 +266,7 @@ verify_product_archs "${rootPath}/samples/docker_wrapper/build/${style}"
 
 target="RemovePodman"
 echo "Building ${target}..."
-echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "..mac_RemovePodman/RemovePodman.xcconfig"
+echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > ".${rootPath}/mac_RemovePodman/RemovePodman.xcconfig"
 result=$?
 if [ $result -eq 0 ]; then
     echo "${target}: Failed to set deployment target MacOS version number"
