@@ -255,12 +255,17 @@
 					../../lib,
 					../../api,
 					../../clientgui/mac,
+					../../../fmt/include,
 					../../../json/include/,
 				);
-				LIBRARY_SEARCH_PATHS = ../../mac_build/build/Deployment;
+				LIBRARY_SEARCH_PATHS = (
+					../../mac_build/build/Deployment,
+					../../../fmt/lib,
+				);
 				OTHER_LDFLAGS = (
 					"-lboinc_api",
 					"-lboinc",
+					"-lfmt",
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
@@ -280,12 +285,17 @@
 					../../lib,
 					../../api,
 					../../clientgui/mac,
+					../../../fmt/include,
 					../../../json/include/,
 				);
-				LIBRARY_SEARCH_PATHS = ../../mac_build/build/Deployment;
+				LIBRARY_SEARCH_PATHS = (
+					../../mac_build/build/Deployment,
+					../../../fmt/lib,
+				);
 				OTHER_LDFLAGS = (
 					"-lboinc_api",
 					"-lboinc",
+					"-lfmt",
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
