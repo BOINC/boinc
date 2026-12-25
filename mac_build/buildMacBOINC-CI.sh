@@ -111,11 +111,10 @@ if [ $result -eq 0 ]; then
     result=$?
     echo ""
 fi
-    if [ $result -ne 0 ]; then
-        echo "Failed to Update_Info_Plists.sh minimum deployment target number"
-        return $result
-    fi
- fi
+if [ $result -ne 0 ]; then
+    echo "Failed to Update_Info_Plists.sh minimum deployment target number"
+    return $result
+fi
 
 if [ ${share_paths} = "yes" ]; then
     ## all targets share the same header and library search paths
