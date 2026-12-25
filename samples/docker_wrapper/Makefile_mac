@@ -26,7 +26,7 @@ ifeq (x$(PREFIX),x)
     # For local Mac builds
     PREFIX = ../../../json
     FMT_INCLUDE_DIR = ../../../fmt/include
-    FMT_LIB_DIR = ../../../fmt/lib
+    FMT_LIB_DIR = ../../../fmt
 else
     FMT_INCLUDE_DIR = $(PREFIX)/include
     FMT_LIB_DIR = $(PREFIX)/lib

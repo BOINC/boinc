@@ -278,11 +278,11 @@
 					../../api,
 					../../clientgui/mac,
 					../../../json/include/,
-					../../../fmt/include/,
+					../../../fmt_install/include/,
 				);
 				LIBRARY_SEARCH_PATHS = (
 					../../mac_build/build/Deployment,
-					../../../fmt/lib,
+					../../../fmt_install/lib,
 				);
 				OTHER_LDFLAGS = (
 					"-lboinc_api",
@@ -308,11 +308,11 @@
 					../../api,
 					../../clientgui/mac,
 					../../../json/include/,
-					../../../fmt/include/,
+					../../../fmt_install/include/,
 				);
 				LIBRARY_SEARCH_PATHS = (
 					../../mac_build/build/Deployment,
-					../../../fmt/lib,
+					../../../fmt_install/lib,
 				);
 				OTHER_LDFLAGS = (
 					"-lboinc_api",
