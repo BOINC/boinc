@@ -277,7 +277,6 @@
 					../../lib,
 					../../api,
 					../../clientgui/mac,
-					../../../fmt/include,
 					../../../json/include/,
 					../../../fmt/include/,
 				);
@@ -308,7 +307,6 @@
 					../../lib,
 					../../api,
 					../../clientgui/mac,
-					../../../fmt/include,
 					../../../json/include/,
 					../../../fmt/include/,
 				);
