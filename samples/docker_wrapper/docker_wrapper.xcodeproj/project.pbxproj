@@ -65,6 +65,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 81483B972D94E90E00592A5B /* Build configuration list for PBXNativeTarget "docker_wrapper" */;
 			buildPhases = (
+				DD49313C30DE13B600640707 /* ShellScript */,
 				81483B8C2D94E90E00592A5B /* Sources */,
 				81483B8D2D94E90E00592A5B /* Frameworks */,
 				81483B8E2D94E90E00592A5B /* CopyFiles */,
@@ -112,6 +113,27 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		DD49313C30DE13B600640707 /* ShellScript */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "source \"${PROJECT_DIR}/../../mac_build/dependencyNames.sh\"\nln -fhs ${fmtDirName} ../../../${fmtBaseName}\n# Type a script or drag a script file from your workspace to insert its path.\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		81483B8C2D94E90E00592A5B /* Sources */ = {
@@ -256,6 +278,7 @@
 					../../api,
 					../../clientgui/mac,
 					../../../json/include/,
+					../../../fmt/include/,
 				);
 				LIBRARY_SEARCH_PATHS = ../../mac_build/build/Deployment;
 				OTHER_LDFLAGS = (
@@ -281,6 +304,7 @@
 					../../api,
 					../../clientgui/mac,
 					../../../json/include/,
+					../../../fmt/include/,
 				);
 				LIBRARY_SEARCH_PATHS = ../../mac_build/build/Deployment;
 				OTHER_LDFLAGS = (
