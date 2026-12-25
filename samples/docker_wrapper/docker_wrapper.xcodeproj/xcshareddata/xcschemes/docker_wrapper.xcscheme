@@ -10,7 +10,7 @@
             ActionType = "Xcode.IDEStandardExecutionActionsCore.ExecutionActionType.ShellScriptAction">
             <ActionContent
                title = "Run Script"
-               scriptText = "##targetOSVers=`plutil -extract SupportedTargets.macosx.MinimumDeploymentTarget raw -n &quot;${SDK_DIR}/SDKSettings.plist&quot;`&#10;##result=$?&#10;targetOSVers=13.3 ### Temporary workaround for fmt/format.h requiring to_chars API&#10;##if [ $result -eq 0 ]; then&#10;    echo &quot;MACOSX_DEPLOYMENT_TARGET = $targetOSVers&quot; &gt; &quot;${SRCROOT}/docker_wrapper.xcconfig&quot;&#10;##    result=$?&#10;##fi&#10;##exit $result&#10;exit 0&#10;">
+               scriptText = "targetOSVers=`plutil -extract SupportedTargets.macosx.MinimumDeploymentTarget raw -n &quot;${SDK_DIR}/SDKSettings.plist&quot;`&#10;result=$?&#10;if [ $result -eq 0 ]; then&#10;    ### Temporary workaround for fmt/format.h requiring to_chars API&#10;    if [ &quot;$(printf &apos;%s\n&apos; &quot;13.3&quot; &quot;$targetOSVers&quot; | sort -V | head -n1)&quot; = &quot;$targetOSVers&quot; ]; then &#10;    echo &quot;changing targetOSVers to 13.3&quot;&#10;        targetOSVers=13.3&#10;    fi&#10;fi&#10;if [ $result -eq 0 ]; then&#10;    echo &quot;MACOSX_DEPLOYMENT_TARGET = $targetOSVers&quot; &gt; &quot;${SRCROOT}/docker_wrapper.xcconfig&quot;&#10;    result=$?&#10;fi&#10;exit $result&#10;">
                <EnvironmentBuildable>
                   <BuildableReference
                      BuildableIdentifier = "primary"

@@ -284,6 +284,12 @@ fi
 if [ $result -eq 0 ]; then
     # build docker_wrapper app for -docker_wrapper
     if [ "${builddocker_wrapper}" = "1" ]; then
+    ### Temporary workaround for fmt/format.h requiring to_chars API
+        at_least() [[ $1 = ${${(On)@}[1]} ]] ## result = 0 if $1 is at least $targetOSVers
+        at_least $targetOSVers 13.3
+        if [ $result -eq 0 ]; then
+            targetOSVers=13.3
+        fi
         echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "../samples/docker_wrapper/docker_wrapper.xcconfig"
         result=$?
         if [ $result -eq 0 ]; then
