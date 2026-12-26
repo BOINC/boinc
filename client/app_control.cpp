@@ -465,6 +465,11 @@ void ACTIVE_TASK::handle_exited_app(int stat) {
         will_restart = true;
     } else {
 #ifdef _WIN32
+        // A forced quit can return zero even if the app reported an error.
+        //
+        if (finished_on_quit && exit_code == STATUS_SUCCESS) {
+            exit_code = finish_code;
+        }
         result->exit_status = exit_code;
         switch(exit_code) {
         case STATUS_SUCCESS:
@@ -531,6 +536,9 @@ void ACTIVE_TASK::handle_exited_app(int stat) {
             if (temporary_exit_file_present(x, buf, is_notice)) {
                 handle_temporary_exit(will_restart, x, buf, is_notice);
             } else {
+                if (finished_on_quit && !result->exit_status) {
+                    result->exit_status = finish_code;
+                }
                 if (log_flags.task_debug) {
                     msg_printf(result->project, MSG_INFO,
                         "[task] process exited with status %d\n",
