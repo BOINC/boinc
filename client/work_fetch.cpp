@@ -79,7 +79,7 @@ void RSC_PROJECT_WORK_FETCH::rr_init(PROJECT *p) {
             if (avp->project != p) continue;
             if (rsc_type && (avp->resource_usage.rsc_type == rsc_type)) {
                 if (avp->resource_usage.coproc_usage > x) x = avp->resource_usage.coproc_usage;
-            } else {
+            } else if (!rsc_type) {
                 if (avp->resource_usage.avg_ncpus > x) x = avp->resource_usage.avg_ncpus;
             }
         }
@@ -280,6 +280,7 @@ void RSC_WORK_FETCH::set_request(PROJECT* p) {
     // if this project has max concurrent,
     // use the project-specific "MC shortfall" instead of global shortfall
     //
+    double proj_shortfall = shortfall;
     if (p->app_configs.project_has_mc) {
         RSC_PROJECT_WORK_FETCH& rsc_pwf = p->rsc_pwf[rsc_type];
         if (log_flags.work_fetch_debug) {
@@ -288,17 +289,17 @@ void RSC_WORK_FETCH::set_request(PROJECT* p) {
                 rsc_pwf.mc_shortfall, shortfall
             );
         }
-        shortfall = rsc_pwf.mc_shortfall;
+        proj_shortfall = rsc_pwf.mc_shortfall;
     }
 
-    if (shortfall) {
+    if (proj_shortfall) {
         if (wacky_dcf(p)) {
             // if project's DCF is too big or small,
             // its completion time estimates are useless; just ask for 1 second
             //
             req_secs = 1;
         } else {
-            req_secs = shortfall;
+            req_secs = proj_shortfall;
             if (w.ncoprocs_excluded) {
                 req_secs *= non_excl_inst/ninstances;
             }
