@@ -254,7 +254,7 @@ echo "Building ${target}..."
         fi
 echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "${rootPath}/samples/docker_wrapper/docker_wrapper.xcconfig"
 result=$?
-if [ $result -be 0 ]; then
+if [ $result -ne 0 ]; then
     echo "${target}: Failed to set deployment target MacOS version number"
 else
     source BuildMacBOINC.sh ${config} ${doclean} -docker_wrapper -setting HEADER_SEARCH_PATHS "../../ ../../api/ ../../lib/ ../../clientgui/mac/ ../samples/jpeglib ${cache_dir}/include \\\${HEADER_SEARCH_PATHS}"  -setting LIBRARY_SEARCH_PATHS "../../mac_build/build/Deployment ${cache_dir}/lib \\\${LIBRARY_SEARCH_PATHS}" | tee xcodebuild_${target}.log | $beautifier; retval=${PIPESTATUS[0]}
