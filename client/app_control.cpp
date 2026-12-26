@@ -452,13 +452,15 @@ void ACTIVE_TASK::handle_exited_app(int stat) {
     get_trickle_up_msg();
     copy_final_info();
 
-    // if an abort or quit is pending,
-    // the process may have exited itself, or we may have killed it.
-    // Ignore exit status.
+    // A task can finish while a quit request is pending.
+    // In that case handle its exit normally instead of restarting it.
     //
+    int finish_code;
+    bool finished_on_quit = task_state() == PROCESS_QUIT_PENDING
+        && finish_file_present(finish_code);
     if (task_state() == PROCESS_ABORT_PENDING) {
         set_task_state(PROCESS_ABORTED, "handle_exited_app");
-    } else if (task_state() == PROCESS_QUIT_PENDING) {
+    } else if (task_state() == PROCESS_QUIT_PENDING && !finished_on_quit) {
         set_task_state(PROCESS_UNINITIALIZED, "handle_exited_app");
         will_restart = true;
     } else {
@@ -470,7 +472,7 @@ void ACTIVE_TASK::handle_exited_app(int stat) {
             // So check for the finish file
             //
             int e;
-            if (finish_file_present(e)) {
+            if (finished_on_quit || finish_file_present(e)) {
                 set_task_state(PROCESS_EXITED, "handle_exited_app");
                 break;
             }
@@ -544,7 +546,7 @@ void ACTIVE_TASK::handle_exited_app(int stat) {
                     );
                     gstate.report_result_error(*result, err_msg);
                 } else {
-                    if (finish_file_present(e)) {
+                    if (finished_on_quit || finish_file_present(e)) {
                         set_task_state(PROCESS_EXITED, "handle_exited_app");
                     } else {
                         handle_premature_exit(will_restart);
