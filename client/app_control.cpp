@@ -314,6 +314,11 @@ bool ACTIVE_TASK::has_task_exited() {
         exited = true;
     }
 #endif
+    // Read the final checkpoint before cleanup_task() detaches shared memory.
+    //
+    if (app_client_shm.shm && app_client_shm.shm->app_status.has_msg()) {
+        gstate.active_tasks.get_msgs();
+    }
     if (exited) {
         set_task_state(PROCESS_EXITED, "has_task_exited");
         cleanup_task();
@@ -1090,6 +1095,9 @@ int ACTIVE_TASK_SET::exit_tasks(bool will_restart, PROJECT* proj) {
             will_restart ? "quit" : "abort"
         );
     }
+    // Make room in the single-message status channels before requesting exit.
+    //
+    get_msgs();
     request_tasks_exit(will_restart, proj);
 
     // Wait for tasks to exit normally; if they don't then kill them
@@ -1133,18 +1141,20 @@ int ACTIVE_TASK_SET::exit_tasks(bool will_restart, PROJECT* proj) {
 // Return 0 if they all exit.
 //
 int ACTIVE_TASK_SET::wait_for_exit(double wait_time, PROJECT* proj) {
-    for (int i=0; i<10; i++) {
+    // Keep reading status from all tasks while they save their checkpoints.
+    //
+    const double interval = 0.5;
+    for (double t=0; t<=wait_time; t+=interval) {
         bool all_exited = true;
         for (ACTIVE_TASK* atp: active_tasks) {
             if (proj && atp->wup->project != proj) continue;
             if (!atp->has_task_exited()) {
                 all_exited = false;
-                break;
             }
         }
 
         if (all_exited) return 0;
-        boinc_sleep(wait_time/10.0);
+        if (t < wait_time) boinc_sleep(interval);
     }
 
     return ERR_NOT_EXITED;
