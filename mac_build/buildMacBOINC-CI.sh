@@ -266,7 +266,7 @@ verify_product_archs "${rootPath}/samples/docker_wrapper/build/${style}"
 
 target="RemovePodman"
 echo "Building ${target}..."
-echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > ".${rootPath}/mac_RemovePodman/RemovePodman.xcconfig"
+echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "${rootPath}/mac_RemovePodman/RemovePodman.xcconfig"
 result=$?
 if [ $result -ne 0 ]; then
     echo "${target}: Failed to set deployment target MacOS version number"
