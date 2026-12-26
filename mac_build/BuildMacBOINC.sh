@@ -300,7 +300,7 @@ if [ $result -eq 0 ]; then
 fi
 
 if [ $result -eq 0 ]; then
-    # build RemovePodman app for -docker_wrapper
+    # build RemovePodman app for -RemovePodman
     if [ "${buildRemovePodman}" = "1" ]; then
         if [ ${style} = "Deployment" ]; then
             newStyle="Release"
