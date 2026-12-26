@@ -420,33 +420,38 @@ void COPROCS::get_opencl(
 // But it returns CL_SUCCESS when asking separately
 // for CL_DEVICE_TYPE_GPU or CL_DEVICE_TYPE_ACCELERATOR
 // So ask for CL_DEVICE_TYPE_GPU and CL_DEVICE_TYPE_ACCELERATOR separately
-#ifdef ANDROID
-        cl_device_id android_gpu[MAX_COPROC_INSTANCES];
-        cl_uint num_android_gpu = 0;
+// This was detected first on Android
+// Now it looks like Windows on ARM has the same issue
+// There is no information about Linux so keep a workaround
+// for Android and Windows only
+#if defined(ANDROID) || defined (_WIN32)
+        num_devices = 0;
+        cl_device_id device_gpu[MAX_COPROC_INSTANCES];
+        cl_uint num_device_gpu = 0;
         ciErrNum = (*p_clGetDeviceIDs)(
             platforms[platform_index],
             (CL_DEVICE_TYPE_GPU),
-            MAX_COPROC_INSTANCES, android_gpu, &num_android_gpu
+            MAX_COPROC_INSTANCES, device_gpu, &num_device_gpu
         );
-        if (ciErrNum == CL_SUCCESS && num_android_gpu > 0) {
-            for (int i=0; i<num_android_gpu; ++i) {
-                devices[i] = android_gpu[i];
+        if (ciErrNum == CL_SUCCESS && num_device_gpu > 0) {
+            for (int i = 0; i < num_device_gpu; ++i) {
+                devices[i] = device_gpu[i];
             }
-            num_devices = num_android_gpu;
+            num_devices = num_device_gpu;
         }
 
-        cl_device_id android_acc[MAX_COPROC_INSTANCES];
-        cl_uint num_android_acc = 0;
+        cl_device_id device_acc[MAX_COPROC_INSTANCES];
+        cl_uint num_device_acc = 0;
         ciErrNum = (*p_clGetDeviceIDs)(
             platforms[platform_index],
             (CL_DEVICE_TYPE_ACCELERATOR),
-            MAX_COPROC_INSTANCES - num_devices, android_acc, &num_android_acc
+            MAX_COPROC_INSTANCES - num_devices, device_acc, &num_device_acc
         );
-        if (ciErrNum == CL_SUCCESS && num_android_acc > 0) {
-            for (int i=0; i<num_android_acc; ++i) {
-                devices[num_devices+i] = android_acc[i];
+        if (ciErrNum == CL_SUCCESS && num_device_acc > 0) {
+            for (int i = 0; i < num_device_acc; ++i) {
+                devices[num_devices + i] = device_acc[i];
             }
-            num_devices += num_android_acc;
+            num_devices += num_device_acc;
         }
 #else
         ciErrNum = (*p_clGetDeviceIDs)(
