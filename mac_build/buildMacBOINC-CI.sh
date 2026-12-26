@@ -216,7 +216,7 @@ target="UpperCase2"
 echo "Building ${target}..."
 echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "${rootPath}/samples/mac_build/UpperCase2.xcconfig"
 result=$?
-if [ $result -eq 0 ]; then
+if [ $result -ne 0 ]; then
     echo "${target}: Failed to set deployment target MacOS version number"
 else
     source BuildMacBOINC.sh ${config} ${doclean} -uc2 -setting HEADER_SEARCH_PATHS "../../ ../../api/ ../../lib/ ../../zip/ ../../clientgui/mac/ ../jpeglib/ ../samples/jpeglib/ ${cache_dir}/include ${cache_dir}/include/freetype2 \\\${HEADER_SEARCH_PATHS}"  -setting LIBRARY_SEARCH_PATHS "../../mac_build/build/Deployment ${cache_dir}/lib \\\${LIBRARY_SEARCH_PATHS}" | tee xcodebuild_${target}.log | $beautifier; retval=${PIPESTATUS[0]}
@@ -232,7 +232,7 @@ target="VBoxWrapper"
 echo "Building ${target}..."
 echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "${rootPath}/samples/vboxwrapper/VBoxWrapper.xcconfig"
 result=$?
-if [ $result -eq 0 ]; then
+if [ $result -ne 0 ]; then
     echo "${target}: Failed to set deployment target MacOS version number"
 else
     source BuildMacBOINC.sh ${config} ${doclean} -vboxwrapper -setting HEADER_SEARCH_PATHS "../../ ../../api/ ../../lib/ ../../clientgui/mac/ ../samples/jpeglib ${cache_dir}/include \\\${HEADER_SEARCH_PATHS}"  -setting LIBRARY_SEARCH_PATHS "../../mac_build/build/Deployment ${cache_dir}/lib \\\${LIBRARY_SEARCH_PATHS}" | tee xcodebuild_${target}.log | $beautifier; retval=${PIPESTATUS[0]}
@@ -254,7 +254,7 @@ echo "Building ${target}..."
         fi
 echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "${rootPath}/samples/docker_wrapper/docker_wrapper.xcconfig"
 result=$?
-if [ $result -eq 0 ]; then
+if [ $result -be 0 ]; then
     echo "${target}: Failed to set deployment target MacOS version number"
 else
     source BuildMacBOINC.sh ${config} ${doclean} -docker_wrapper -setting HEADER_SEARCH_PATHS "../../ ../../api/ ../../lib/ ../../clientgui/mac/ ../samples/jpeglib ${cache_dir}/include \\\${HEADER_SEARCH_PATHS}"  -setting LIBRARY_SEARCH_PATHS "../../mac_build/build/Deployment ${cache_dir}/lib \\\${LIBRARY_SEARCH_PATHS}" | tee xcodebuild_${target}.log | $beautifier; retval=${PIPESTATUS[0]}
@@ -270,7 +270,7 @@ target="RemovePodman"
 echo "Building ${target}..."
 echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > ".${rootPath}/mac_RemovePodman/RemovePodman.xcconfig"
 result=$?
-if [ $result -eq 0 ]; then
+if [ $result -ne 0 ]; then
     echo "${target}: Failed to set deployment target MacOS version number"
 else
     source BuildMacBOINC.sh ${config} ${doclean} -RemovePodman | tee xcodebuild_${target}.log | $beautifier; retval=${PIPESTATUS[0]}
