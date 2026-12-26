@@ -437,7 +437,7 @@ void ACTIVE_TASK::handle_exited_app(unsigned long exit_code) {
         );
     }
 #else
-void ACTIVE_TASK::handle_exited_app(int stat) {
+void ACTIVE_TASK::handle_exited_app(int stat, bool from_finish_file) {
     if (log_flags.task_debug) {
         msg_printf(result->project, MSG_INFO,
             "[task] Process for %s exited, status %d, task state %d",
@@ -519,8 +519,8 @@ void ACTIVE_TASK::handle_exited_app(int stat) {
             break;
         }
 #else
-        if (WIFEXITED(stat)) {
-            result->exit_status = WEXITSTATUS(stat);
+        if (from_finish_file || WIFEXITED(stat)) {
+            result->exit_status = from_finish_file ? (stat & 0xff) : WEXITSTATUS(stat);
 
             double x;
             char buf[256];
