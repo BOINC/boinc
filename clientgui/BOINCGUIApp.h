@@ -128,6 +128,7 @@ protected:
     bool                m_bAboutDialogIsOpen;
     bool                m_bRunDaemon;
     bool                m_bNeedRunDaemon;
+    bool                m_bHideReadNotices;
 
     std::vector<GUI_SUPPORTED_LANG> m_astrLanguages;
     wxString            m_strISOLanguageCode;
@@ -204,6 +205,10 @@ public:
 
     bool                GetNeedRunDaemon()
                                                     { return m_bNeedRunDaemon; }
+    bool                GetHideReadNotices()
+                                                    { return m_bHideReadNotices; }
+    void                SetHideReadNotices(bool bHideReadNotices)
+                                                    { m_bHideReadNotices = bHideReadNotices; }
 
     const std::vector<GUI_SUPPORTED_LANG>& GetSupportedLanguages() const { return m_astrLanguages; }
     wxString            GetISOLanguageCode()        { return m_strISOLanguageCode; }

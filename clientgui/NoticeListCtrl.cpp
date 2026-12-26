@@ -296,6 +296,9 @@ bool CNoticeListCtrl::UpdateUI() {
     // Call Freeze() / Thaw() only when actually needed;
     // otherwise it causes unnecessary redraws
     int noticeCount = pDoc->GetNoticeCount();
+    if (wxGetApp().GetHideReadNotices() && noticeCount > 0) {
+        noticeCount = pDoc->GetUnreadNoticeCount();
+    }
     if ((noticeCount < 0) || (!pDoc->IsConnected()) || m_bNeedsReloading) {
         if (GetItemCount()) {
             SetItemCount(0);

@@ -1,7 +1,7 @@
 <!--
   This file is part of BOINC.
-  http://boinc.berkeley.edu
-  Copyright (C) 2022 University of California
+  https://boinc.berkeley.edu
+  Copyright (C) 2026 University of California
 
   BOINC is free software; you can redistribute it and/or modify it
   under the terms of the GNU Lesser General Public License
@@ -34,6 +34,13 @@
                 app:iconSpaceReserved="false"
                 app:key="showNotifications"
                 app:title="@string/prefs_show_notification_notices_header" />
+
+        <CheckBoxPreference
+                app:defaultValue="false"
+                app:iconSpaceReserved="false"
+                app:key="hideReadNotices"
+                app:title="@string/prefs_hide_read_notices_header"
+                app:summary="@string/prefs_hide_read_notices_summary" />
 
         <CheckBoxPreference
                 app:defaultValue="@bool/prefs_default_notification_suspended"

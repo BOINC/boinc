@@ -34,6 +34,7 @@
 #define ID_ENABLERUNDAEMON 10033
 #define ID_ENABLESHUTDOWNMESSAGE 10034
 #define ID_ENABLEMENUBARICON 10035
+#define ID_HIDEREADNOTICES 10036
 #define ID_CONNECTONS 10019
 #define ID_NETWORKAUTODETECT 10020
 #define ID_NETWORKLAN 10021
@@ -136,6 +137,7 @@ private:
     wxCheckBox* m_EnableBOINCClientShutdownMessageCtrl = nullptr;
     wxCheckBox* m_EnableBOINCMenuBarIconCtrl = nullptr;
     wxCheckBox* m_EnableRunDaemonCtrl = nullptr;
+    wxCheckBox* m_HideReadNoticesCtrl = nullptr;
     wxStaticBoxSizer* m_DialupStaticBoxCtrl = nullptr;
     wxListBox* m_DialupConnectionsCtrl = nullptr;
     wxButton* m_DialupSetDefaultCtrl = nullptr;

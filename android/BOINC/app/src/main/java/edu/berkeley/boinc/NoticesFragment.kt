@@ -1,7 +1,7 @@
 /*
  * This file is part of BOINC.
- * http://boinc.berkeley.edu
- * Copyright (C) 2021 University of California
+ * https://boinc.berkeley.edu
+ * Copyright (C) 2026 University of California
  *
  * BOINC is free software; you can redistribute it and/or modify it
  * under the terms of the GNU Lesser General Public License
@@ -27,6 +27,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import edu.berkeley.boinc.adapter.NoticesRecyclerViewAdapter
 import edu.berkeley.boinc.databinding.NoticesLayoutBinding
@@ -39,11 +40,7 @@ class NoticesFragment : Fragment() {
         override fun onReceive(context: Context, intent: Intent) {
             Logging.logVerbose(Logging.Category.GUI_VIEW, "NoticesFragment ClientStatusChange - onReceive()")
 
-            // data retrieval
-            val notices = updateNotices()
-            data.clear()
-            data.addAll(notices)
-            noticesRecyclerViewAdapter.notifyDataSetChanged()
+            refreshNotices()
         }
     }
 
@@ -72,6 +69,7 @@ class NoticesFragment : Fragment() {
         } catch (e: Exception) {
             Logging.logException(Logging.Category.GUI_VIEW, "NoticesFragment.onResume error: ", e)
         }
+        refreshNotices()
         super.onResume()
     }
 
@@ -91,6 +89,36 @@ class NoticesFragment : Fragment() {
             Logging.logException(Logging.Category.GUI_VIEW, "NoticesFragment.updateNotices error: ", e)
 
             emptyList()
+        }
+    }
+
+    private fun refreshNotices() {
+        try {
+            val notices = updateNotices()
+            val sharedPreferences = PreferenceManager.getDefaultSharedPreferences(requireContext())
+            val hostName = BOINCActivity.monitor!!.hostInfo.domainName
+            val lastReadNoticeTimeKey = "lastReadNoticeTime:$hostName"
+            val lastReadNoticeTime = sharedPreferences.getString(lastReadNoticeTimeKey, null)
+                    ?.toDoubleOrNull() ?: 0.0
+
+            data.clear()
+            data.addAll(
+                    if (sharedPreferences.getBoolean("hideReadNotices", false)) {
+                        notices.filter { it.arrivalTime > lastReadNoticeTime }
+                    } else {
+                        notices
+                    }
+            )
+            noticesRecyclerViewAdapter.notifyDataSetChanged()
+
+            val newestNoticeArrivalTime = notices.maxOfOrNull { it.arrivalTime }
+            if (newestNoticeArrivalTime != null && newestNoticeArrivalTime > lastReadNoticeTime) {
+                sharedPreferences.edit()
+                        .putString(lastReadNoticeTimeKey, newestNoticeArrivalTime.toString())
+                        .apply()
+            }
+        } catch (e: Exception) {
+            Logging.logException(Logging.Category.GUI_VIEW, "NoticesFragment.refreshNotices error: ", e)
         }
     }
 }
