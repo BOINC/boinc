@@ -284,6 +284,10 @@ fi
 if [ $result -eq 0 ]; then
     # build docker_wrapper app for -docker_wrapper
     if [ "${builddocker_wrapper}" = "1" ]; then
+        ### Temporary workaround for fmt/format.h requiring to_chars API
+        if [ "$(printf '%s\n' "13.3" "$targetOSVers" | sort -V | head -n1)" = "$targetOSVers" ]; then
+            targetOSVers=13.3
+        fi
         echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "../samples/docker_wrapper/docker_wrapper.xcconfig"
         result=$?
         if [ $result -eq 0 ]; then
@@ -294,7 +298,7 @@ if [ $result -eq 0 ]; then
 fi
 
 if [ $result -eq 0 ]; then
-    # build RemovePodman app for -docker_wrapper
+    # build RemovePodman app for -RemovePodman
     if [ "${buildRemovePodman}" = "1" ]; then
         if [ ${style} = "Deployment" ]; then
             newStyle="Release"

@@ -25,6 +25,11 @@ BOINC_MAC_CONFIG_DIR =  $(BOINC_DIR)/clientgui/mac
 ifeq (x$(PREFIX),x)
     # For local Mac builds
     PREFIX = ../../../json
+    FMT_INCLUDE_DIR = ../../../fmt/include
+    FMT_LIB_DIR = ../../../fmt
+else
+    FMT_INCLUDE_DIR = $(PREFIX)/include
+    FMT_LIB_DIR = $(PREFIX)/lib
 endif
 
 CXXFLAGS_ALL = -g \
@@ -42,7 +47,8 @@ CXXFLAGS_ALL = -g \
     -I$(BOINC_DIR) \
     -I$(BOINC_API_DIR) \
     -I$(BOINC_LIB_DIR) \
-    -I$(PREFIX)/include
+    -I$(PREFIX)/include \
+    -I"$(FMT_INCLUDE_DIR)"
 
 CXXFLAGS_X86_64 = -arch x86_64 $(CXXFLAGS_ALL)
 CXXFLAGS_ARM64 = -arch arm64 $(CXXFLAGS_ALL)
@@ -63,11 +69,11 @@ install: all
 
 docker_wrapper_x86_64: docker_wrapper_x86_64.o
 	$(CXX) $(CXXFLAGS_X86_64) $(LDFLAGS_x86_64) -o docker_wrapper_x86_64 docker_wrapper_x86_64.o \
-	-lboinc_api -lboinc -L$(BOINC_BUILD_DIR)
+	-L$(BOINC_BUILD_DIR) -L"$(FMT_LIB_DIR)" -lboinc_api -lboinc -lfmt
 
 docker_wrapper_arm64: docker_wrapper_arm64.o
 	$(CXX) $(CXXFLAGS_ARM64) $(LDFLAGS_arm64) -o docker_wrapper_arm64 docker_wrapper_arm64.o \
-	-lboinc_api -lboinc -L$(BOINC_BUILD_DIR)
+	-L$(BOINC_BUILD_DIR) -L"$(FMT_LIB_DIR)" -lboinc_api -lboinc -lfmt
 
 docker_wrapper_x86_64.o: docker_wrapper.cpp
 	$(CXX) $(CXXFLAGS_X86_64) -c docker_wrapper.cpp -o docker_wrapper_x86_64.o
