@@ -17,6 +17,11 @@
 *.c					    text eol=lf
 *.hpp					text eol=lf
 
+# Shell scripts
+#
+*.sh                    text eol=lf
+_autosetup              text eol=lf
+
 # Project files
 #
 *.vcproj                text eol=crlf

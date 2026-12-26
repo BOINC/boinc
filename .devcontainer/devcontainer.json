@@ -1,0 +1,17 @@
+// Dev container for building BOINC on Linux (Ubuntu 24.04).
+// Build the libraries, client and boinccmd with:
+//   ./_autosetup
+//   ./configure --disable-server --enable-client --disable-manager
+//   make -j$(nproc)
+{
+    "name": "BOINC (Ubuntu 24.04)",
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+    "remoteUser": "vscode",
+    "customizations": {
+        "vscode": {
+            "extensions": ["ms-vscode.cpptools"]
+        }
+    }
+}
