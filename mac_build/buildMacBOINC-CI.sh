@@ -94,6 +94,8 @@ if [ "${style}" == "Development" ]; then
 fi
 
 ## Apparently xcodebuild ignores build pre-actions, so we do this explicitly
+SDKPATH=`xcodebuild -version -sdk macosx Path`
+
 targetOSVers=`plutil -extract SupportedTargets.macosx.MinimumDeploymentTarget raw -n "${SDKPATH}/SDKSettings.plist"`
 result=$?
 if [ $result -ne 0 ]; then
@@ -102,7 +104,7 @@ if [ $result -ne 0 ]; then
 fi
 
 ## Finish performing the build pre-actions
-echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "BOINC.xcconfig"
+echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "${rootPath}/mac_build/BOINC.xcconfig"
 result=$?
 if [ $result -eq 0 ]; then
 ## Update_Info_Plists.sh calls xcodebuild, so it
@@ -250,7 +252,7 @@ echo "Building ${target}..."
         if [ $result -eq 0 ]; then
             targetOSVers=13.3
         fi
-echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "${rootPath}/samples/docker_wrapperdocker_wrapper.xcconfig"
+echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "${rootPath}/samples/docker_wrapper/docker_wrapper.xcconfig"
 result=$?
 if [ $result -eq 0 ]; then
     echo "${target}: Failed to set deployment target MacOS version number"
