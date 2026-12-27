@@ -34,7 +34,7 @@ jobs:
           run-id: ${{ github.event.workflow_run.id }}
           path: test-reports
           pattern: '*_tests_results'
-      - uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525
+      - uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13
         with:
           name: 'Tests Report'
           path: 'test-reports/**/*.xml'
