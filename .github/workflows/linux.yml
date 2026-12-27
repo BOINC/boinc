@@ -565,6 +565,6 @@ jobs:
 
       - name: Upload coverage report
         if: success() && matrix.type == 'unit-test'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
