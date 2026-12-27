@@ -246,11 +246,12 @@ verify_product_archs "${rootPath}/samples/vboxwrapper/build/${style}"
 
 target="docker_wrapper"
 echo "Building ${target}..."
-### Temporary workaround for fmt/format.h requiring to_chars API
-if [ "$(printf '%s\n' "13.3" "$targetOSVers" | sort -V | head -n1)" = "$targetOSVers" ]; then
-    targetOSVers=13.3
+### Workaround for fmt/format.h requiring to_chars API
+OSVersionForLibfmt=$targetOSVers
+if [ "$(printf '%s\n' "13.3" "$OSVersionForLibfmt" | sort -V | head -n1)" = "$OSVersionForLibfmt" ]; then
+    OSVersionForLibfmt=13.3
 fi
-echo "MACOSX_DEPLOYMENT_TARGET = $targetOSVers" > "${rootPath}/samples/docker_wrapper/docker_wrapper.xcconfig"
+echo "MACOSX_DEPLOYMENT_TARGET = $OSVersionForLibfmt" > "${rootPath}/samples/docker_wrapper/docker_wrapper.xcconfig"
 retval=$?
 if [ $retval -ne 0 ]; then
     echo "${target}: Failed to set deployment target MacOS version number"
