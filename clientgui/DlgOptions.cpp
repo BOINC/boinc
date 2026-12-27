@@ -60,6 +60,7 @@ bool CDlgOptions::Create(wxWindow* parent, wxWindowID id, const wxString& captio
     m_ReminderFrequencyCtrl = NULL;
     m_EnableBOINCManagerAutoStartCtrl = NULL;
     m_EnableRunDaemonCtrl = NULL;
+    m_HideReadNoticesCtrl = NULL;
     m_EnableBOINCManagerExitMessageCtrl = NULL;
     m_EnableBOINCClientShutdownMessageCtrl = NULL;
 #if defined(__WXMAC__)
@@ -174,6 +175,16 @@ void CDlgOptions::CreateControls() {
     if (ShowToolTips())
         m_ReminderFrequencyCtrl->SetToolTip(_("How often should BOINC remind you of new notices?"));
     itemFlexGridSizer6->Add(m_ReminderFrequencyCtrl, 0, wxALIGN_LEFT|wxALIGN_CENTER_VERTICAL|wxALL, 5);
+
+    wxStaticText* itemStaticText15 = new wxStaticText;
+    itemStaticText15->Create( itemPanel4, wxID_STATIC, _("Hide read notices?"), wxDefaultPosition, wxDefaultSize, 0 );
+    itemFlexGridSizer6->Add(itemStaticText15, 0, wxALIGN_RIGHT|wxALIGN_CENTER_VERTICAL|wxALL, 5);
+
+    m_HideReadNoticesCtrl = new wxCheckBox;
+    m_HideReadNoticesCtrl->Create( itemPanel4, ID_HIDEREADNOTICES, wxT(""), wxDefaultPosition, wxDefaultSize, wxCHK_2STATE);
+    if (ShowToolTips())
+        m_HideReadNoticesCtrl->SetToolTip(_("Hide notices that have already been read."));
+    itemFlexGridSizer6->Add(m_HideReadNoticesCtrl, 0, wxALIGN_LEFT|wxALIGN_CENTER_VERTICAL|wxALL, 5);
 
 #ifdef __WXMSW__
     wxStaticText* itemStaticText10 = new wxStaticText;
@@ -678,6 +689,7 @@ bool CDlgOptions::ReadSettings() {
     }
 #endif
     m_EnableRunDaemonCtrl->SetValue(wxGetApp().GetRunDaemon());
+    m_HideReadNoticesCtrl->SetValue(wxGetApp().GetHideReadNotices());
 
     // Proxy Tabs
     m_bRetrievedProxyConfiguration = (0 == pDoc->GetProxyConfiguration());
@@ -808,6 +820,7 @@ bool CDlgOptions::SaveSettings() {
     pFrame->SetDialupConnectionName(GetDefaultDialupConnection());
 #endif
     wxGetApp().SetRunDaemon(m_EnableRunDaemonCtrl->GetValue());
+    wxGetApp().SetHideReadNotices(m_HideReadNoticesCtrl->GetValue());
 
     // Proxy Tabs
     if (m_bRetrievedProxyConfiguration) {

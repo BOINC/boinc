@@ -159,6 +159,7 @@ bool CBOINCGUIApp::OnInit() {
     m_bSafeMessageBoxDisplayed = 0;
     m_bRunDaemon = true;
     m_bNeedRunDaemon = true;
+    m_bHideReadNotices = false;
 
     // Initialize local variables
     int      iDesiredLanguageCode = wxLANGUAGE_DEFAULT;
@@ -272,6 +273,7 @@ bool CBOINCGUIApp::OnInit() {
     m_pConfig->Read(wxT("GUISelection"), &m_iGUISelected, BOINC_SIMPLEGUI);
     m_pConfig->Read(wxT("EventLogOpen"), &bOpenEventLog);
     m_pConfig->Read(wxT("RunDaemon"), &m_bRunDaemon, 1L);
+    m_pConfig->Read(wxT("HideReadNotices"), &m_bHideReadNotices, 0L);
 
     // Detect if the daemon should be launched
     m_bNeedRunDaemon = m_bNeedRunDaemon && m_bRunDaemon;
@@ -731,6 +733,7 @@ void CBOINCGUIApp::SaveState() {
 #endif
     m_pConfig->Write(wxT("DisableAutoStart"), m_iBOINCMGRDisableAutoStart);
     m_pConfig->Write(wxT("RunDaemon"), m_bRunDaemon);
+    m_pConfig->Write(wxT("HideReadNotices"), m_bHideReadNotices);
 }
 
 
