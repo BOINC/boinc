@@ -35,7 +35,7 @@ function send_email($user, $subject, $body, $body_html=null, $email_addr=null) {
         return send_cmd($user, $subject, $body, $body_html, $email_addr);
     } else if (function_exists("make_php_mailer")) {
         return send_php_mailer($user, $subject, $body, $body_html, $email_addr);
-    } else if (defined('GOOGLE_SMPT_APP_PWD')) {
+    } else if (defined('GOOGLE_SMTP_APP_PWD')) {
         return send_google($user, $subject, $body, $body_html, $email_addr);
     } else {
         return send_php($user, $subject, $body, $body_html, $email_addr);
@@ -121,33 +121,51 @@ function send_php($user, $subject, $body, $body_html, $email_addr) {
     return mail($email_addr, $subject, $body, $headers);
 }
 
+// if string contains CR or LF, return null
+// else return trimmed version
+//
+function check_str($x) {
+    if (str_contains($x, "\r")) return null;
+    if (str_contains($x, "\n")) return null;
+    return trim($x);
+}
+
 // send via Google's SMTP server.
 // To use this you need to create a Google account
 // and create an 'app password' for it.
 //
 function send_google($user, $subject, $body, $body_html, $email_addr) {
+    $subject = check_str($subject);
+    if ($subject === null) die('bad subject');
+    $email_addr = check_str($email_addr);
+    if ($email_addr === null) die('bad email_addr');
+
     $path = tempnam('/tmp', 'boinc_email');
     file_put_contents($path,
         sprintf(
 'To: %s
+From: %s
 Subject: %s
+
 %s
 ',
             $email_addr,
+            EMAIL_FROM,
             $subject,
             $body
         )
     );
     $cmd = sprintf(
-        "curl --url 'smtp.gmail.com' --ssl-reqd --mail-from '%s' --mail-rcpt '%s' --upload-file %s --user '%s:%s'",
+        "curl --url 'smtp.gmail.com' --ssl-reqd --mail-from '%s' --mail-rcpt %s --upload-file %s --user '%s:%s'",
         EMAIL_FROM,
-        $email_addr,
+        escapeshellarg($email_addr),
         $path,
-        EMAIL_FROM, GOOGLE_SMPT_APP_PWD
+        EMAIL_FROM,
+        GOOGLE_SMTP_APP_PWD
     );
-    $ret = system($cmd);
+    system($cmd, $ret);
     unlink($path);
-    return $ret !== false;
+    return $ret === 0;
 }
 
 // Send an email describing an account to the user.
