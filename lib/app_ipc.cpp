@@ -305,11 +305,13 @@ void APP_INIT_DATA::clear() {
     no_priority_change = false;
     process_priority = -1;
     process_priority_special = -1;
+    app_files.clear();
 }
 
 int parse_init_data_file(FILE* f, APP_INIT_DATA& ai) {
     int retval;
     bool flag;
+    string s;
 
     MIOFILE mf;
     mf.init_file(f);
@@ -406,6 +408,10 @@ int parse_init_data_file(FILE* f, APP_INIT_DATA& ai) {
         if (xp.parse_bool("no_priority_change", ai.no_priority_change)) continue;
         if (xp.parse_int("process_priority", ai.process_priority)) continue;
         if (xp.parse_int("process_priority_special", ai.process_priority_special)) continue;
+        if (xp.parse_string("app_file", s)) {
+            ai.app_files.push_back(s);
+            continue;
+        }
         xp.skip_unexpected(false, "parse_init_data_file");
     }
     fprintf(stderr, "parse_init_data_file(): no end tag\n");
