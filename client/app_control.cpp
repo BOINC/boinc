@@ -129,7 +129,7 @@ bool ACTIVE_TASK_SET::poll() {
         last_finish_check_time = gstate.now;
         int exit_code;
         for (ACTIVE_TASK* atp: active_tasks) {
-            if (atp->task_state() == PROCESS_UNINITIALIZED) continue;
+            if (!atp->process_exists()) continue;
             if (atp->finish_file_time) {
                 if (gstate.now - atp->finish_file_time > FINISH_FILE_TIMEOUT) {
                     // process is still there 5 min after it wrote finish file.
