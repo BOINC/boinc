@@ -424,7 +424,7 @@ void COPROCS::get_opencl(
 // Now it looks like Windows on ARM has the same issue
 // There is no information about Linux so keep a workaround
 // for Android and Windows only
-#if defined(ANDROID) || defined (_WIN32)
+#if defined(ANDROID) || (defined(_WIN32) && (defined(_M_ARM64) || defined(__aarch64__)))
         num_devices = 0;
         cl_device_id device_gpu[MAX_COPROC_INSTANCES];
         cl_uint num_device_gpu = 0;
