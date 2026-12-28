@@ -205,7 +205,7 @@ struct APP_INIT_DATA {
     int process_priority;
     int process_priority_special;
 
-    // list of files in the app version (for wrappers)
+    // physical names of files in the app version (for wrappers)
     //
     std::vector<std::string> app_files;
 

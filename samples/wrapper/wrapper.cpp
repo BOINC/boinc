@@ -46,7 +46,7 @@
 // executables are signed.
 // Doing so introduces a security vulnerability.
 //
-#define CHECK_EXECUTABLES
+#define CHECK_APP_FILES
 
 #ifndef _WIN32
 #include "config.h"
@@ -122,6 +122,10 @@ vector<string> unzip_filenames;
 string zip_filename;
 vector<std::regex> zip_patterns;
 APP_INIT_DATA aid;
+
+// list of app version files (other than task executables) from job.xml
+//
+vector<string> other_app_files;
 
 struct TASK {
     string application;
@@ -542,9 +546,25 @@ int parse_zip_output(XML_PARSER& xp) {
     return ERR_XML_PARSE;
 }
 
+int parse_other_app_files(XML_PARSER &xp) {
+    string s;
+    while (!xp.get_tag()) {
+        if (xp.match_tag("/other_app_files")) {
+            return 0;
+        }
+        if (xp.parse_string("log_name", s)) {
+            other_app_files.push_back(s);
+            continue;
+        }
+        fprintf(stderr, "unexpected tag in job.xml: %s\n", xp.parsed_tag);
+    }
+    return ERR_XML_PARSE;
+}
+
 int parse_job_file() {
     MIOFILE mf;
     char buf[256], buf2[256];
+    int retval;
 
     boinc_resolve_filename(JOB_FILENAME, buf, sizeof(buf));
     FILE* f = boinc_fopen(buf, "r");
@@ -560,20 +580,13 @@ int parse_job_file() {
 
     if (!xp.parse_start("job_desc")) return ERR_XML_PARSE;
     while (!xp.get_tag()) {
-        if (!xp.is_tag) {
-            fprintf(stderr,
-                "%s unexpected text in job.xml: %s\n",
-                boinc_msg_prefix(buf2, sizeof(buf2)), xp.parsed_tag
-            );
-            continue;
-        }
         if (xp.match_tag("/job_desc")) {
             fclose(f);
             return 0;
         }
         if (xp.match_tag("task")) {
             TASK task;
-            int retval = task.parse(xp);
+            retval = task.parse(xp);
             if (!retval) {
                 if (task.is_daemon) {
                     daemons.push_back(task);
@@ -592,6 +605,17 @@ int parse_job_file() {
             continue;
         }
         if (xp.parse_bool("enable_graphics_support", enable_graphics_support)) continue;
+        if (xp.match_tag("other_app_files")) {
+            retval = parse_other_app_files(xp);
+            if (retval) {
+                fprintf(stderr,
+                    "%s can't parse <other_app_files> in job.xml: %s\n",
+                    boinc_msg_prefix(buf2, sizeof(buf2)), xp.parsed_tag
+                );
+                return retval;
+            }
+            continue;
+        }
         fprintf(stderr,
             "%s unexpected tag in job.xml: %s\n",
             boinc_msg_prefix(buf2, sizeof(buf2)), xp.parsed_tag
@@ -1171,38 +1195,47 @@ string resolve_proj_soft_link(const char* project_dir, const char* file) {
     return string(physical_name + strlen(buf));
 }
 
-// Check whether executable files (tasks and daemons) are code-signed.
-// The client supplies a list of app version files, which are code-signed.
-// For each executable file:
+// Check whether the given logical name
+// is part of the app version, and therefore code-signed.
 // - check that it's a soft link
 // - check that it's of the form ../../project_url/x
-// - check that "x" is in the list of app version files
+// - check that "x" is in the list of app version files passed from client
 //
-void check_execs(vector<TASK> &t) {
-    for (unsigned int i=0; i<t.size(); i++) {
-        TASK &task = t[i];
-        string phys_name = resolve_proj_soft_link(
-            aid.project_dir, task.application.c_str()
-        );
-        if (phys_name.empty()) {
-            fprintf(stderr, "task executable %s is not a link\n",
-                phys_name.c_str()
-            );
-            boinc_finish(1);
-        }
-        if (std::find(aid.app_files.begin(), aid.app_files.end(), phys_name) == aid.app_files.end()) {
-            fprintf(stderr, "task executable %s is not in app version\n",
-                task.application.c_str()
-            );
-            boinc_finish(1);
-        }
+void check_file(const string &name) {
+    string phys_name = resolve_proj_soft_link(
+        aid.project_dir, name.c_str()
+    );
+    if (phys_name.empty()) {
+        fprintf(stderr, "app file %s is not a link\n", name.c_str());
+        boinc_finish(1);
+    }
+    if (std::find(aid.app_files.begin(), aid.app_files.end(), phys_name)
+        == aid.app_files.end()
+    ) {
+        fprintf(stderr, "app file %s is not in app version\n", name.c_str());
+        boinc_finish(1);
     }
 }
 
-void check_executables() {
-    if (aid.app_files.size() == 0) return;
-    check_execs(tasks);
-    check_execs(daemons);
+void check_app_files() {
+    if (aid.app_files.empty()) {
+        fprintf(stderr, "No app version file list; client is too old.\n");
+        boinc_finish(1);
+    }
+
+    // job.xml itself must be part of app version
+    //
+    check_file(JOB_FILENAME);
+
+    for (TASK &t: tasks) {
+        check_file(t.application);
+    }
+    for (TASK &t: daemons) {
+        check_file(t.application);
+    }
+    for (string &s: other_app_files) {
+        check_file(s);
+    }
 }
 
 void usage() {
@@ -1300,8 +1333,8 @@ int main(int argc, char** argv) {
     boinc_init_options(&options);
     boinc_get_init_data(aid);
 
-#ifdef CHECK_EXECUTABLES
-    check_executables();
+#ifdef CHECK_APP_FILES
+    check_app_files();
 #endif
 
     if (ntasks_completed > (int)tasks.size()) {
