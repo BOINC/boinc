@@ -293,7 +293,7 @@ int ACTIVE_TASK::kill_subsidiary_processes() {
     return 0;
 }
 
-// We have sent a quit request to the process; see if it's exited.
+// We sent a quit request to the process; see if it's exited.
 // This is called when the client exits,
 // or when a project is detached or reset
 //
@@ -314,7 +314,9 @@ bool ACTIVE_TASK::has_task_exited() {
         exited = true;
     }
 #endif
-    // Read the final checkpoint before cleanup_task() detaches shared memory.
+    // Get the final process info before cleanup_task() detaches shared memory.
+    // Some programs write a checkpoint after getting a quit message,
+    // in which case there's a new checkpoint CPU time etc.
     //
     if (app_client_shm.shm && app_client_shm.shm->app_status.has_msg()) {
         gstate.active_tasks.get_msgs();
