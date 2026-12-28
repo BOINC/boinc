@@ -94,14 +94,10 @@ private:
 public:
    void                     PostDrawProgressBarEvent();
 #ifdef __WXMSW__
-   // Windows notification handler override (delegates to HandleDarkModeCustomDraw in dark mode)
    bool                     MSWOnNotify(int idCtrl, WXLPARAM lParam, WXLPARAM *result) override;
 #endif
 private:
 #ifdef __WXMSW__
-   // Windows dark mode: draw progress bars inside NM_CUSTOMDRAW back buffer
-   // instead of post-WM_PAINT wxClientDC (see BOINCListCtrl.cpp).
-    bool                    HandleDarkModeCustomDraw(int idCtrl, WXLPARAM lParam, WXLPARAM *result);
     void                    DrawItemProgressBar(HDC hdc, int item, int progressColumn);
 #endif
     void                    OnDrawProgressBar(CDrawProgressBarEvent& event);

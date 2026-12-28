@@ -446,6 +446,9 @@ void CBOINCListCtrl::SelectRow(int row, bool setSelected) {
 
 
 void CBOINCListCtrl::AddPendingProgressBar(int row) {
+#if defined(__WXMSW__) && USE_NATIVE_LISTCONTROL
+    wxUnusedVar(row);
+#else
     bool duplicate = false;
     int n = (int)m_iRowsNeedingProgressBars.GetCount();
     for (int i=0; i<n; ++i) {
@@ -456,6 +459,7 @@ void CBOINCListCtrl::AddPendingProgressBar(int row) {
     if (!duplicate) {
         m_iRowsNeedingProgressBars.Add(row);
     }
+#endif
 }
 
 
@@ -628,15 +632,11 @@ void CBOINCListCtrl::DrawProgressBars()
 void MyEvtHandler::OnPaint(wxPaintEvent & event)
 {
     event.Skip();
-#ifdef __WXMSW__
-    // In dark mode, progress bars are drawn via NM_CUSTOMDRAW instead,
-    // so skip posting the deferred-paint event entirely.
-    if (wxGetApp().GetIsDarkMode()) return;
-#endif
-
+#ifndef __WXMSW__
     if (m_listCtrl) {
         m_listCtrl->PostDrawProgressBarEvent();
     }
+#endif
 }
 
 void CBOINCListCtrl::PostDrawProgressBarEvent() {
@@ -653,114 +653,40 @@ void CBOINCListCtrl::OnDrawProgressBar(CDrawProgressBarEvent& event) {
 }
 
 #ifdef __WXMSW__
-// -----------------------------------------------------------------------
-// Dark mode progress bar rendering via NM_CUSTOMDRAW
-// -----------------------------------------------------------------------
-//
-// WHY THIS IS NEEDED:
-//
-// BOINC's list views (Tasks, Transfers, Projects) show progress bars
-// inside a wxListCtrl column. These aren't native progress bar controls --
-// they are custom-drawn rectangles with text on top, painted by
-// DrawProgressBars() above.
-//
-// In light mode, the rendering flow works like this:
-//
-//   1. Windows sends WM_PAINT to the ListView.
-//   2. wxWidgets' MyEvtHandler::OnPaint() fires (we pushed it onto the
-//      event handler chain in the constructor). It calls event.Skip()
-//      to let the native ListView paint itself, then posts a custom
-//      wxEVT_DRAW_PROGRESSBAR event via PostDrawProgressBarEvent().
-//   3. That posted event is processed after WM_PAINT completes, calling
-//      DrawProgressBars(), which uses wxClientDC to draw directly onto
-//      the screen surface -- on top of whatever the ListView just painted.
-//
-// This works fine in light mode because the native Win32 ListView paints
-// directly to the screen, so our wxClientDC drawing persists until the
-// next WM_PAINT.
-//
-// In dark mode, wxWidgets enables full owner-draw rendering for the
-// ListView via MSWEnableDarkMode(). This changes the painting pipeline:
-//
-//   1. wxWidgets intercepts NM_CUSTOMDRAW notifications from the ListView.
-//   2. For each item, wxWidgets' HandleItemPaint() calls FillRect() to
-//      paint the entire row background, draws the item text, and returns
-//      CDRF_SKIPDEFAULT to suppress the native theme rendering.
-//   3. Critically, all of this drawing happens on a BACK BUFFER HDC --
-//      the ListView uses double-buffering (LVS_EX_DOUBLEBUFFER) to
-//      eliminate flicker. The back buffer is blitted to the screen only
-//      after the entire NM_CUSTOMDRAW cycle completes.
-//
-// This breaks the old approach: our wxClientDC draws onto the screen
-// surface AFTER WM_PAINT, but the back buffer doesn't contain our
-// progress bars. The next time the ListView needs to repaint (e.g. on
-// hover, which triggers hot-tracking animation via the Explorer theme),
-// it blits its back buffer to screen -- erasing our progress bars.
-// On hover this happens rapidly, making progress bars flicker or vanish.
-//
-// THE FIX:
-//
-// We override MSWOnNotify() which delegates to HandleDarkModeCustomDraw()
-// in dark mode to intercept NM_CUSTOMDRAW at two stages:
-//
-//   CDDS_ITEMPREPAINT: We let wxWidgets do its normal dark-mode row
-//   painting via the base class, but we OR in CDRF_NOTIFYPOSTPAINT
-//   into the return value. This tells the ListView to send us another
-//   notification after it's done painting the item.
-//
-//   CDDS_ITEMPOSTPAINT: We draw the progress bar directly onto the
-//   back buffer's HDC (provided in NMLVCUSTOMDRAW::nmcd.hdc). Since
-//   we're drawing on the same HDC that gets blitted to screen, the
-//   progress bars survive the double-buffer blit and persist across
-//   hover/repaint cycles.
-//
-// In light mode, MSWOnNotify() delegates to the base class for all
-// notifications, and the PostDrawProgressBarEvent() path handles
-// progress bars as before.
-//
-// This entire block is compiled only on Windows (#if USE_NATIVE_LISTCONTROL).
-// -----------------------------------------------------------------------
+// Draw progress bars on the list view's double-buffered custom-draw HDC
+// rather than over its completed paint, which exposes the native text and
+// causes flicker. wxWidgets 3.4 paints dark-mode rows during item prepaint
+// and skips default drawing; other paths draw the bar during item postpaint.
 bool CBOINCListCtrl::MSWOnNotify(int idCtrl, WXLPARAM lParam, WXLPARAM *result) {
-    if (wxGetApp().GetIsDarkMode()) {
-        return HandleDarkModeCustomDraw(idCtrl, lParam, result);
-    }
-    // In light mode, delegate to wxListCtrl's default processing.
-    return LISTCTRL_BASE::MSWOnNotify(idCtrl, lParam, result);
-}
-
-bool CBOINCListCtrl::HandleDarkModeCustomDraw(int idCtrl, WXLPARAM lParam, WXLPARAM *result) {
     // lParam points to an NMHDR; for NM_CUSTOMDRAW it's actually the
     // larger NMLVCUSTOMDRAW struct (NMHDR is the first member).
     NMHDR* nmhdr = (NMHDR*)lParam;
-    if (nmhdr->code == NM_CUSTOMDRAW) {
+    if (nmhdr->code == NM_CUSTOMDRAW && nmhdr->hwndFrom == (HWND)GetHWND()) {
         NMLVCUSTOMDRAW* pcd = (NMLVCUSTOMDRAW*)lParam;
         DWORD dwDrawStage = pcd->nmcd.dwDrawStage;
 
         if (dwDrawStage == CDDS_ITEMPREPAINT) {
-            // The base class (wxListCtrl) handles dark-mode row painting
-            // here -- background fill, text, selection highlight, etc.
-            // We delegate to it, then OR in CDRF_NOTIFYPOSTPAINT so the
-            // ListView will send us a CDDS_ITEMPOSTPAINT notification
-            // after the row is fully painted. wxWidgets doesn't request
-            // post-paint by default, so we must add it ourselves.
             bool handled = LISTCTRL_BASE::MSWOnNotify(idCtrl, lParam, result);
-            if (handled) {
+            if (!handled) return false;
+
+            // If wxWidgets has already painted the row and skipped default
+            // drawing, Windows may not send the requested postpaint event.
+            if (!(*result & CDRF_SKIPDEFAULT)) {
                 *result |= CDRF_NOTIFYPOSTPAINT;
+                return true;
             }
-            return handled;
+        } else if (dwDrawStage != CDDS_ITEMPOSTPAINT) {
+            return LISTCTRL_BASE::MSWOnNotify(idCtrl, lParam, result);
         }
 
-        if (dwDrawStage == CDDS_ITEMPOSTPAINT) {
-            // The row has been fully painted (background, text, selection).
-            // Now draw the progress bar on top, using the back buffer's
-            // HDC so it survives the double-buffer blit to screen.
+        int item = (int)pcd->nmcd.dwItemSpec;
+        if (item >= 0 && item < GetItemCount()) {
             int progressColumnID = m_pParentView->GetProgressColumn();
             if (progressColumnID >= 0) {
                 // Map the column ID (e.g. COLUMN_PROGRESS) to the actual
                 // display index, which may differ if columns are reordered.
                 int progressColumn = m_pParentView->m_iColumnIDToColumnIndex[progressColumnID];
                 if (progressColumn >= 0) {
-                    int item = (int)pcd->nmcd.dwItemSpec;
                     DrawItemProgressBar(pcd->nmcd.hdc, item, progressColumn);
                 }
             }
@@ -771,9 +697,10 @@ bool CBOINCListCtrl::HandleDarkModeCustomDraw(int idCtrl, WXLPARAM lParam, WXLPA
             // Skip for focused items (preserves the dotted focus rect)
             // and selected items (preserves consistent selection padding
             // on all four sides).
-            if (!(pcd->nmcd.uItemState & (CDIS_FOCUS | CDIS_SELECTED))) {
+            if (wxGetApp().GetIsDarkMode() &&
+                !(pcd->nmcd.uItemState & (CDIS_FOCUS | CDIS_SELECTED))) {
                 wxRect itemRect;
-                if (GetItemRect((int)pcd->nmcd.dwItemSpec, itemRect)) {
+                if (GetItemRect(item, itemRect)) {
                     RECT rcBorder = {
                         itemRect.x,
                         itemRect.y + itemRect.height - 1,
@@ -785,10 +712,11 @@ bool CBOINCListCtrl::HandleDarkModeCustomDraw(int idCtrl, WXLPARAM lParam, WXLPA
                     DeleteObject(hBorderBrush);
                 }
             }
-
-            *result = CDRF_DODEFAULT;
-            return true;
         }
+        if (dwDrawStage == CDDS_ITEMPOSTPAINT) {
+            *result = CDRF_DODEFAULT;
+        }
+        return true;
     }
     // For any notification we don't handle, delegate to wxListCtrl's default processing.
     return LISTCTRL_BASE::MSWOnNotify(idCtrl, lParam, result);
@@ -865,8 +793,8 @@ void CBOINCListCtrl::DrawItemProgressBar(HDC hdc, int item, int progressColumn) 
 
     // Draw the percentage text (e.g. "42.50%") on top of the bar.
     RECT rcText = { r.x, r.y, r.x + r.width, r.y + r.height };
-    SetBkMode(hdc, TRANSPARENT);
-    SetTextColor(hdc, textColor);
+    int oldBkMode = SetBkMode(hdc, TRANSPARENT);
+    COLORREF oldTextColor = SetTextColor(hdc, textColor);
 
     // Use the wxListCtrl's font for consistent appearance.
     // GetFont().GetHFONT() returns the native Win32 HFONT handle.
@@ -890,8 +818,9 @@ void CBOINCListCtrl::DrawItemProgressBar(HDC hdc, int item, int progressColumn) 
 
     DrawTextW(hdc, progressString.wc_str(), progressString.length(), &rcText, dtFlags);
 
-    // Restore the original font to avoid leaking GDI state.
     SelectObject(hdc, hOldFont);
+    SetTextColor(hdc, oldTextColor);
+    SetBkMode(hdc, oldBkMode);
 }
 #endif // __WXMSW__
 
