@@ -414,67 +414,50 @@ void COPROCS::get_opencl(
 
         //////////// GPUs and Accelerators //////////////
 
-// implementation of Qualcomm has problems with clGetDeviceIDs
-// It returns CL_DEVICE_NOT_FOUND for CL_DEVICE_TYPE_GPU
-// and CL_DEVICE_TYPE_ACCELERATOR combined
-// But it returns CL_SUCCESS when asking separately
-// for CL_DEVICE_TYPE_GPU or CL_DEVICE_TYPE_ACCELERATOR
-// So ask for CL_DEVICE_TYPE_GPU and CL_DEVICE_TYPE_ACCELERATOR separately
-// This was detected first on Android
-// Now it looks like Windows on ARM has the same issue
-// There is no information about Linux so keep a workaround
-// for Android and Windows only
-#if defined(ANDROID) || (defined(_WIN32) && (defined(_M_ARM64) || defined(__aarch64__)))
+        // Qualcomm OpenCL implementation of clGetDeviceIDs()
+        // returns CL_DEVICE_NOT_FOUND for
+        // CL_DEVICE_TYPE_GPU|CL_DEVICE_TYPE_ACCELERATOR
+        // but returns CL_SUCCESS when queried separately.
+        // So always do this.
+        //
         num_devices = 0;
-        cl_device_id device_gpu[MAX_COPROC_INSTANCES];
-        cl_uint num_device_gpu = 0;
+        cl_device_id ids[MAX_COPROC_INSTANCES];
+        cl_uint n_ids = 0;
         ciErrNum = (*p_clGetDeviceIDs)(
             platforms[platform_index],
-            (CL_DEVICE_TYPE_GPU),
-            MAX_COPROC_INSTANCES, device_gpu, &num_device_gpu
+            CL_DEVICE_TYPE_GPU,
+            MAX_COPROC_INSTANCES, ids, &n_ids
         );
-        if (ciErrNum == CL_SUCCESS && num_device_gpu > 0) {
-            for (int i = 0; i < num_device_gpu; ++i) {
-                devices[i] = device_gpu[i];
+        if (ciErrNum == CL_SUCCESS) {
+            for (int i=0; i<(int)n_ids; i++) {
+                devices[num_devices++] = ids[i];
             }
-            num_devices = num_device_gpu;
-        }
-
-        cl_device_id device_acc[MAX_COPROC_INSTANCES];
-        cl_uint num_device_acc = 0;
-        ciErrNum = (*p_clGetDeviceIDs)(
-            platforms[platform_index],
-            (CL_DEVICE_TYPE_ACCELERATOR),
-            MAX_COPROC_INSTANCES - num_devices, device_acc, &num_device_acc
-        );
-        if (ciErrNum == CL_SUCCESS && num_device_acc > 0) {
-            for (int i = 0; i < num_device_acc; ++i) {
-                devices[num_devices + i] = device_acc[i];
-            }
-            num_devices += num_device_acc;
-        }
-#else
-        ciErrNum = (*p_clGetDeviceIDs)(
-            platforms[platform_index],
-            (CL_DEVICE_TYPE_GPU | CL_DEVICE_TYPE_ACCELERATOR),
-            MAX_COPROC_INSTANCES, devices, &num_devices
-        );
-
-        if (ciErrNum == CL_DEVICE_NOT_FOUND) {
-            gpu_warning(warnings, "No OpenCL GPUs or Accelerators found");
-            continue;  // No devices
-        }
-
-        if (ciErrNum != CL_SUCCESS) {
+        } else if (ciErrNum != CL_DEVICE_NOT_FOUND) {
             snprintf(buf, sizeof(buf),
-                "Couldn't get Device IDs for platform #%u: error %d",
+                "Couldn't get GPU device IDs for platform #%u: error %d",
                 platform_index, ciErrNum
             );
             gpu_warning(warnings, buf);
-            continue;
         }
-#endif
-        if (num_devices == 0) continue;                 // No devices
+
+        ciErrNum = (*p_clGetDeviceIDs)(
+            platforms[platform_index],
+            CL_DEVICE_TYPE_ACCELERATOR,
+            MAX_COPROC_INSTANCES, ids, &n_ids
+        );
+        if (ciErrNum == CL_SUCCESS) {
+            for (int i=0; i<(int)n_ids; i++) {
+                if (num_devices == MAX_COPROC_INSTANCES) break;
+                devices[num_devices++] = ids[i];
+            }
+        } else if (ciErrNum != CL_DEVICE_NOT_FOUND) {
+            snprintf(buf, sizeof(buf),
+                "Couldn't get accelerator device IDs for platform #%u: error %d",
+                platform_index, ciErrNum
+            );
+            gpu_warning(warnings, buf);
+        }
+        if (num_devices == 0) continue;
 
         // Mac OpenCL does not recognize all NVIDIA GPUs returned by CUDA
         // Fortunately, CUDA and OpenCL return the same GPU model name on
