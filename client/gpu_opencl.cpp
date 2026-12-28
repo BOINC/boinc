@@ -432,12 +432,12 @@ void COPROCS::get_opencl(
             for (int i=0; i<(int)n_ids; i++) {
                 devices[num_devices++] = ids[i];
             }
-        } else {
+        } else if (ciErrNum != CL_DEVICE_NOT_FOUND) {
             snprintf(buf, sizeof(buf),
-                "Couldn't get GPU device IDs for platform #%ul: error %d",
+                "Couldn't get GPU device IDs for platform #%u: error %d",
                 platform_index, ciErrNum
             );
-            gpu_warning(warnings, s.c_str());
+            gpu_warning(warnings, buf);
         }
 
         ciErrNum = (*p_clGetDeviceIDs)(
@@ -447,15 +447,15 @@ void COPROCS::get_opencl(
         );
         if (ciErrNum == CL_SUCCESS) {
             for (int i=0; i<(int)n_ids; i++) {
-                devices[num_devices++] = ids[i];
                 if (num_devices == MAX_COPROC_INSTANCES) break;
+                devices[num_devices++] = ids[i];
             }
-        } else {
+        } else if (ciErrNum != CL_DEVICE_NOT_FOUND) {
             snprintf(buf, sizeof(buf),
-                "Couldn't get accelerator device IDs for platform #%ul: error %d",
+                "Couldn't get accelerator device IDs for platform #%u: error %d",
                 platform_index, ciErrNum
             );
-            gpu_warning(warnings, s.c_str());
+            gpu_warning(warnings, buf);
         }
         if (num_devices == 0) continue;
 
