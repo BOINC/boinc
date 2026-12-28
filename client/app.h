@@ -303,7 +303,7 @@ struct ACTIVE_TASK {
 #ifdef _WIN32
     void handle_exited_app(unsigned long);
 #else
-    void handle_exited_app(int stat);
+    void handle_exited_app(int stat, bool from_finish_file = false);
 #endif
     void handle_premature_exit(bool&);
     void handle_temporary_exit(bool&, double, const char*, bool);

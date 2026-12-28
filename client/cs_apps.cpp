@@ -361,7 +361,13 @@ void ACTIVE_TASK_SET::check_for_finished_jobs() {
                 "Found finish file for %s; exit code %d",
                 atp->result->name, exit_code
             );
+#ifdef _WIN32
             atp->handle_exited_app(exit_code);
+#else
+            // The finish file contains an exit code, not a waitpid() status.
+            //
+            atp->handle_exited_app(exit_code, true);
+#endif
         }
     }
 }
