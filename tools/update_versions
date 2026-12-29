@@ -617,6 +617,7 @@ and use your project to distribute malware.
 You can either
 1) Encrypt the file:
 
+    cd $key_dir
     gpg -c code_sign_private
 
     You'll be asked for a passphrase;
@@ -632,7 +633,10 @@ You can either
 
 Do one of these, then press Enter.
 ";
-        fgets(STDIN);
+        if (fgets(STDIN) === false) {
+            die("\nend of input\n");
+
+        }
     }
 }
 
