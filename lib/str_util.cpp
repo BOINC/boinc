@@ -852,6 +852,9 @@ bool is_valid_filename(const string &name) {
     if (name == ".") return false;
     if (name == "..") return false;
     if (name[0] == '-') return false;
+    if (name.size() > 255) return false;
+        // we often store filenames in a char[256]
+        // technically the limit is 14
     try {
         std::regex pattern(R"(^[-[:alnum:]_\.]+$)");
         std::smatch matches;
