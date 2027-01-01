@@ -489,7 +489,7 @@ function make_manifest($a, $v, $p, $fds, $vers) {
         $f->gzip = $fd->gzip;
         $files[] = $f;
     }
-    
+
     $x = new StdClass;
     $x->type = "app version manifest";
     $x->app_name = $a;
