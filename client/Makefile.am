@@ -34,6 +34,7 @@ endif
 endif ## ENABLE_CLIENT_RELEASE
 
 LIBS += $(CLIENTLIBS)
+LIBS += -lfmt
 
 bin_PROGRAMS = boinc_client boinccmd boinc
 

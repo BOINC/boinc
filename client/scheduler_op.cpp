@@ -563,6 +563,7 @@ void SCHEDULER_REPLY::clear() {
     scheduler_version = 0;
     got_rss_feeds = false;
     too_recent = false;
+    manifested = false;
 }
 
 SCHEDULER_REPLY::SCHEDULER_REPLY() {
@@ -926,6 +927,8 @@ int SCHEDULER_REPLY::parse(FILE* in, PROJECT* project) {
         } else if (xp.parse_int("teamid", project->teamid)) {
             continue;
         } else if (xp.parse_double("desired_disk_usage", project->desired_disk_usage)) {
+            continue;
+        } else if (xp.parse_bool("manifested", manifested)) {
             continue;
         } else {
             if (log_flags.unparsed_xml) {

@@ -784,6 +784,9 @@ int SCHEDULER_REPLY::write(FILE* fout, SCHEDULER_REQUEST& sreq) {
     if (config.ended) {
         boinc::fprintf(fout, "   <ended>1</ended>\n");
     }
+    if (config.manifested) {
+        boinc::fprintf(fout, "   <manifested>1</manifested>\n");
+    }
 
     // if the scheduler has requested a delay OR the sysadmin has configured
     // the scheduler with a minimum time between RPCs, send a delay request.

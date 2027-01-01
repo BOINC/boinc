@@ -186,6 +186,10 @@ if ($min_core_client_version) {
     echo "<min_client_version>$min_core_client_version</min_client_version>\n";
 }
 
+if (project_config_bool('manifested')) {
+    echo "    <manifested/>\n";
+}
+
 show_platforms();
 
 // Conditional added to allow for backwards-compatibility. If a

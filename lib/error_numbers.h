@@ -219,6 +219,8 @@
 #define ERR_ACCT_REQUIRE_CONSENT -242
 #define ERR_INVALID_STATE   -243
 #define ERR_MMAP            -244
+#define ERR_MANIFEST_INVALID -245
+#define ERR_BAD_SIGNATURE   -246
 
 // PLEASE: add a text description of your error to
 // the text description function boincerror() in str_util.cpp.

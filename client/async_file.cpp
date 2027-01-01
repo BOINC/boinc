@@ -221,30 +221,15 @@ int ASYNC_VERIFY::init(FILE_INFO* _fip) {
 void ASYNC_VERIFY::finish() {
     unsigned char binout[16];
     char md5_buf[64];
-    int retval;
 
     md5_finish(&md5_state, binout);
     for (int i=0; i<16; i++) {
         sprintf(md5_buf+2*i, "%02x", binout[i]);
     }
     md5_buf[32] = 0;
-    if (fip->signature_required) {
-        bool verified = false;
-        std::tie(retval, verified) = check_file_signature(md5_buf,
-            fip->file_signature, fip->project->code_sign_key);
-        if (retval) {
-            error(retval);
-            return;
-        }
-        if (!verified) {
-            error(ERR_RSA_FAILED);
-            return;
-        }
-    } else {
-        if (strcmp(md5_buf, fip->md5_cksum)) {
-            error(ERR_MD5_FAILED);
-            return;
-        }
+    if (strcmp(md5_buf, fip->md5_cksum)) {
+        error(ERR_MD5_FAILED);
+        return;
     }
     if (log_flags.async_file_debug) {
         msg_printf(fip->project, MSG_INFO,

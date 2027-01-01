@@ -1329,6 +1329,7 @@ bool CLIENT_STATE::poll_slow_events() {
     );
     POLL_ACTION(handle_finished_apps   , handle_finished_apps   );
     POLL_ACTION(update_results         , update_results         );
+    POLL_ACTION(check_app_versions     , check_app_versions     );
     if (!tasks_suspended) {
         POLL_ACTION(schedule_cpus, schedule_cpus          );
         tasks_restarted = true;
@@ -1497,12 +1498,6 @@ int CLIENT_STATE::link_app_version(PROJECT* p, APP_VERSION* avp) {
 
         if (!strcmp(file_ref.open_name, GRAPHICS_APP_FILENAME)) {
             avp->graphics_exec_fip = fip;
-        }
-
-        // any file associated with an app version must be signed
-        //
-        if (!cc_config.unsigned_apps_ok) {
-            fip->signature_required = true;
         }
 
         file_ref.file_info = fip;

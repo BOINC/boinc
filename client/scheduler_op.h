@@ -93,6 +93,8 @@ struct USER_MESSAGE {
     USER_MESSAGE(char*, char*);
 };
 
+// if you add anything, initialize in clear()
+//
 struct SCHEDULER_REPLY {
     int hostid;
     double request_delay;
@@ -136,6 +138,7 @@ struct SCHEDULER_REPLY {
         // whether scheduler reply included <rss_feeds>
     bool too_recent;
         // whether reply included "too recent" message
+    bool manifested;
 
     void clear();
     SCHEDULER_REPLY();

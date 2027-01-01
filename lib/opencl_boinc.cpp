@@ -72,7 +72,7 @@ void OPENCL_DEVICE_PROP::write_xml(
         double_fp_config,
         endian_little ? 1 : 0,
         execution_capabilities,
-        extensions.c_str(),
+        extensions,
         global_mem_size,
         local_mem_size,
         (unsigned long)max_clock_frequency,
@@ -144,7 +144,7 @@ int OPENCL_DEVICE_PROP::parse(XML_PARSER& xp, const char* end_tag) {
             execution_capabilities = ull;
             continue;
         }
-        if (xp.parse_string("extensions", extensions)) {
+        if (xp.parse_str("extensions", extensions, sizeof(extensions))) {
             continue;
         }
         if (xp.parse_ulonglong("global_mem_size", ull)) {
@@ -297,10 +297,6 @@ void OPENCL_DEVICE_PROP::description(char* buf, int buflen, const char* type) {
 
 // CPU OpenCL does not really describe a coprocessor but
 // this is here to take advantage of the other OpenCL code.
-void OPENCL_CPU_PROP::clear() {
-    platform_vendor[0] = 0;
-    opencl_prop.clear();
-}
 
 void OPENCL_CPU_PROP::write_xml(MIOFILE&
 #ifndef _USING_FCGI_

@@ -166,8 +166,9 @@ static void send_message(const char* msg, int delay) {
         "    <message priority=\"low\">%s</message>\n"
         "    <request_delay>%d</request_delay>\n"
         "    <project_is_down/>\n"
-        "%s</scheduler_reply>\n",
+        "%s%s</scheduler_reply>\n",
         msg, delay,
+        config.manifested?"    <manifested>1</manifested>\n":"",
         config.ended?"    <ended>1</ended>\n":""
     );
 }

@@ -103,7 +103,7 @@ LIBS = ../lib/boinc.a libsched.a \
     -L /usr/local/lib/ \
     -lmariadb \
     -lcurl -lssl -lcrypto \
-    -lz
+    -lz -lfmt
 
 .cpp.o:
 	$(CC) -c -o $*.o $<
@@ -122,7 +122,7 @@ LIBS2 = libsched.a \
     -L /usr/local/lib/ \
     -lmariadb \
     -lcurl -lssl -lcrypto \
-    -lz
+    -lz -lfmt
 # for some reason ../lib/boinc.a doesn't work; use -lboinc instead
 plan_class_test: $(PC_TEST_OBJS)
 	$(CC) $(PC_TEST_OBJS) $(LIBS2) -L../lib -lboinc -o plan_class_test

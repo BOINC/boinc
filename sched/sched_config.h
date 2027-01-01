@@ -202,6 +202,9 @@ struct SCHED_CONFIG {
     double maintenance_delay;
         // if stop_sched is set, tell clients to delay this much
 
+    // does project include manifests in app versions?
+    bool manifested;
+
     // scheduler log flags
     //
     bool debug_assignment;

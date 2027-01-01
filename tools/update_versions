@@ -24,6 +24,7 @@
 // options:
 // --noconfirm: don't ask for confirmation of anything
 // --verbose: print details
+// --no_manifest: don't create manifests
 
 error_reporting(E_ALL);
 ini_set('display_errors', true);
@@ -38,6 +39,7 @@ $apps = BoincApp::enum("");
 $platforms = BoincPlatform::enum("");
 $confirm = true;
 $verbose = false;
+$no_manifest = false;
 
 $c = simplexml_load_file("config.xml");
 if (!$c) {
@@ -85,8 +87,11 @@ function readdir_aux($d) {
 //  physical_name
 //  logical_name
 //  main_program
-//  url
-// etc.
+//  url (URL or list of URLs)
+//  copy_file
+//  signature
+//  gzip
+//  gzipped_nbytes
 // This are parsed from version.xml, or created by us
 //
 // Variables named $fd refer to such objects
@@ -119,7 +124,8 @@ function file_info_xml($fd) {
     $xml .= $fd->signature;
     $xml .=
         "    </file_signature>\n".
-        "    <nbytes>".$fd->nbytes."</nbytes>\n"
+        "    <nbytes>".$fd->nbytes."</nbytes>\n".
+        "    <md5_cksum>".$fd->md5_cksum."</md5_cksum>\n"
     ;
     if ($fd->gzip) {
         $xml .= "    <gzipped_nbytes>".$fd->gzipped_nbytes."</gzipped_nbytes>\n";
@@ -156,9 +162,9 @@ function lookup_file($fds, $name) {
     return null;
 }
 
-// update file in list, or add to list
+// update file desc in list, or add to list
 //
-function update_file($fds, $fd) {
+function update_file_desc_list($fds, $fd) {
     for ($i=0; $i<sizeof($fds); $i++) {
         if ($fds[$i]->physical_name == $fd->physical_name) {
             $fds[$i] = $fd;
@@ -177,19 +183,21 @@ function stage_file($a, $v, $p, $fd) {
     $name = $fd->physical_name;
     $path = "apps/$a/$v/$p/$name";
     $dl_path = "$download_dir/$name";
+    $fd->md5_cksum = md5_file($path);
     if (is_file($dl_path)) {
         if ($verbose) echo "         md5 check start\n";
-        if (md5_file($path) != md5_file($dl_path)) {
+        if ($fd->md5_cksum != md5_file($dl_path)) {
             die ("Error: files $path and $dl_path differ.\nBOINC files are immutable.\nIf you change a file, you must give it a new name.\n");
         }
         if ($verbose) echo "md5 check end\n";
     } else {
         $subdirs = dirname($name);
         if ($subdirs) {
+            $cmd = "mkdir -p $download_dir/$subdirs";
             if ($verbose) {
-                echo '         mkdir -p '.$download_dir.'/'.$subdirs.PHP_EOL;
+                echo "         $cmd\n";
             }
-            system('mkdir -p '.$download_dir.'/'.$subdirs);
+            system($cmd);
         }
         if ($verbose) {
             echo("         cp $path $dl_path\n");
@@ -197,7 +205,7 @@ function stage_file($a, $v, $p, $fd) {
         system("cp $path $dl_path");
     }
 
-    if (!sizeof($fd->url)) {
+    if (empty($fd->url)) {
         $fd->url = "$download_url/$name";
     }
     if ($fd->gzip) {
@@ -250,7 +258,10 @@ function confirm_sig_gen($name) {
     $sig_gen_confirmed = true;
 }
 
-// process a file
+// process an app file:
+// create a descriptor for it; get its signature.
+// Stage the file.
+// Add descriptor to $fds list, return new list
 //
 function process_file($a, $v, $p, $name, $fds) {
     global $key_dir, $confirm, $verbose;
@@ -276,7 +287,7 @@ function process_file($a, $v, $p, $name, $fds) {
 
     $sigpath = "apps/$a/$v/$p/$name.sig";
     if (is_file($sigpath)) {
-        $fd->signature = file_get_contents($sigpath);
+        $fd->signature = trim(file_get_contents($sigpath));
     } else {
         $keypath = "$key_dir/code_sign_private";
         if (is_file($keypath)) {
@@ -284,7 +295,7 @@ function process_file($a, $v, $p, $name, $fds) {
                 confirm_sig_gen($name);
             }
             $handle = popen("bin/sign_executable $path $keypath", "r");
-            $fd->signature = fread($handle, 8192);
+            $fd->signature = trim(fread($handle, 8192));
             pclose($handle);
         } else {
             die("   Error: no .sig file for $name, and no code signing private key\n");
@@ -301,7 +312,7 @@ function process_file($a, $v, $p, $name, $fds) {
     }
 
     $fd->present = true;
-    $fds = update_file($fds, $fd);
+    $fds = update_file_desc_list($fds, $fd);
     return $fds;
 }
 
@@ -309,13 +320,12 @@ function process_file($a, $v, $p, $name, $fds) {
 // "fds" is the list of files described in version.xml;
 // return this list, augmented with any files not in version.xml
 //
-//
 function process_files($a, $v, $p, $fds) {
     $d = opendir("apps/$a/$v/$p");
     while ($f = readdir_aux($d)) {
         if ($f == "version.xml") continue;
         if (strstr($f, ".sig") == ".sig") continue;
-        if (is_dir('apps/'.$a.'/'.$v.'/'.$p.'/'.$f)) {
+        if (is_dir("apps/$a/$v/$p/$f")) {
             // Skip folder structure, it will get processed later
             continue;
         }
@@ -452,8 +462,67 @@ function convert_simplexml($x) {
     return $v;
 }
 
+function manifest_fname($a, $v, $p) {
+    return sprintf('%s_%s_%s_manifest.json', $a, $v, $p);
+}
+
+// create and stage a manifest file for the app version
+//
+function make_manifest($a, $v, $p, $fds, $vers) {
+    global $download_dir;
+
+    $fname = manifest_fname($a, $v, $p);
+    $files = [];
+    foreach ($fds as $fd) {
+        $f = new StdClass;
+        $f->physical_name = $fd->physical_name;
+        $f->logical_name = $fd->logical_name;
+        $f->signature = $fd->signature;
+        $f->url = $fd->url;
+        $f->copy_file = $fd->copy_file;
+        $f->executable = $fd->executable;
+        $f->main_program = $fd->main_program;
+        $f->gzip = $fd->gzip;
+        $files[] = $f;
+    }
+    
+    $x = new StdClass;
+    $x->type = "app version manifest";
+    $x->app_name = $a;
+    $x->version_num = $v;
+    [$x->platform, $x->plan_class] = parse_platform_name($p);
+    $x->file_prefix = $vers->file_prefix;
+    $x->api_version = $vers->api_version;
+    $x->dont_throttle = $vers->dont_throttle;
+    $x->needs_network = $vers->needs_network;
+    $x->is_wrapper = $vers->is_wrapper;
+    $x->beta = $vers->beta;
+    $x->files = $files;
+
+    $j = json_encode($x, JSON_PRETTY_PRINT);
+    $dir = "apps/$a/$v/$p";
+    file_put_contents("$dir/$fname", $j);
+
+    // add manifest file to app version
+    //
+    $fd = new StdClass;
+    $fd->logical_name = 'manifest.json';
+    $fd->physical_name = $fname;
+    $fd->main_program = false;
+    $fd->gzip = false;
+    $fd->copy_file = true;
+    $fds[] = $fd;
+
+    // delete manifest file in download dir from previous run
+    //
+    @unlink("$download_dir/$fname");
+
+    process_file($a, $v, $p, $fname, $fds);
+    return $fds;
+}
+
 function process_version($a, $v, $p) {
-    global $confirm, $verbose;
+    global $confirm, $verbose, $no_manifest;
     if ($verbose) {
         echo "      App version: $p\n";
     }
@@ -470,11 +539,18 @@ function process_version($a, $v, $p) {
         }
         return;
     }
-    $vfile = "apps/$a/$v/$p/version.xml";
+
+    $dir = "apps/$a/$v/$p";
+
+    // delete any manifest file from previous run
+    //
+    @unlink("$dir/".manifest_fname($a, $v, $p));
+
+    $vfile = "$dir/version.xml";
     if (is_file($vfile)) {
         $x = simplexml_load_file($vfile);
         if (!$x) {
-            die("         Can't load XML file apps/$a/$v/$p.  Check that it exists and is valid.");
+            die("         Can't load XML file $vfile.  Check that it exists and is valid.");
         }
         $vers = convert_simplexml($x);
     } else {
@@ -500,7 +576,9 @@ function process_version($a, $v, $p) {
         $fds = process_file($a, $v, $p, $fd->physical_name, $fds);
     }
 
-    if (missing_files($fds)) return;
+    if (missing_files($fds)) {
+        return;
+    }
     if (sizeof($fds) == 1) {
         $fds[0]->main_program = true;
     }
@@ -515,12 +593,17 @@ function process_version($a, $v, $p) {
         $vers->api_version = get_api_version($a, $v, $p, $fds);
     }
 
+    if (!$no_manifest) {
+        $fds = make_manifest($a, $v, $p, $fds, $vers);
+    }
+
     if ($confirm) {
         echo "Found new app version for: $a $v $p\n";
         if (!confirm_update($fds, $vers)) {
             return;
         }
     }
+
 
     $xml = "";
     foreach ($fds as $fd) {
@@ -605,8 +688,10 @@ function scan_apps() {
 foreach (array_slice($argv, 1) as $arg) {
     if ($arg == '--noconfirm') {
         $confirm = false;
-    } else if ($arg == '--verbose') {
+    } else if ($arg == '--verbose' || $arg == '-v') {
         $verbose = true;
+    } else if ($arg == '--no_manifest') {
+        $no_manifest = true;
     } else {
         die("unknown arg $arg\n");
     }

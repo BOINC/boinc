@@ -69,7 +69,6 @@ void APP_VERSION::clear() {memset(this, 0, sizeof(*this));}
 void USER::clear() {memset(this, 0, sizeof(*this));}
 void USER_DELETED::clear() {memset(this, 0, sizeof(*this));}
 void TEAM::clear() {memset(this, 0, sizeof(*this));}
-void HOST::clear() {memset(this, 0, sizeof(*this));}
 void HOST_DELETED::clear() {memset(this, 0, sizeof(*this));}
 void RESULT::clear() {
     memset(this, 0, sizeof(*this));

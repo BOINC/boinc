@@ -208,7 +208,6 @@ FILE_INFO::FILE_INFO() {
     gzip_when_done = false;
     ref_cnt = 0;
     download_gzipped = false;
-    signature_required = false;
     is_user_file = false;
     is_project_file = false;
     is_auto_update_file = false;
@@ -391,7 +390,6 @@ int FILE_INFO::parse(XML_PARSER& xp) {
             // scheduler RPC reply has this
         if (xp.parse_bool("gzip_when_done", gzip_when_done)) continue;
         if (xp.parse_bool("download_gzipped", download_gzipped)) continue;
-        if (xp.parse_bool("signature_required", signature_required)) continue;
         if (xp.parse_bool("is_project_file", is_project_file)) continue;
         if (xp.parse_bool("no_delete", btemp)) continue;
         if (xp.match_tag("persistent_file_xfer")) {
@@ -468,7 +466,6 @@ int FILE_INFO::write(MIOFILE& out, bool to_server) {
             out.printf("    <download_gzipped/>\n");
             out.printf("    <gzipped_nbytes>%.0f</gzipped_nbytes>\n", gzipped_nbytes);
         }
-        if (signature_required) out.printf("    <signature_required/>\n");
         if (is_user_file) out.printf("    <is_user_file/>\n");
         if (strlen(file_signature)) out.printf("    <file_signature>\n%s\n</file_signature>\n", file_signature);
     }
@@ -603,11 +600,29 @@ const char* URL_LIST::get_current_url(FILE_INFO& fi) {
     return urls[current_index].c_str();
 }
 
-// merges information from a new FILE_INFO that has the same name as one
-// that is already present in the client state file.
+// new_info is a FILE_INFO from a scheduler reply,
+// and *this is our existing record with the same physical name.
+// If these differ:
+// - there are a few cases where it's legit, and we update *this
+// - in general we delete the file, and set *this to new_info
 //
 int FILE_INFO::merge_info(FILE_INFO& new_info) {
     char buf[256];
+
+    if (new_info.downloadable()) {
+        if (
+            strcmp(md5_cksum, new_info.md5_cksum)
+            || strcmp(file_signature, new_info.file_signature)
+        ) {
+            msg_printf(project, MSG_INTERNAL_ERROR,
+                "received inconsistent MD5 or signature for file %s",
+                name
+            );
+            delete_file();
+            *this = new_info;
+            return 0;
+        }
+    }
 
     if (max_nbytes <= 0 && new_info.max_nbytes) {
         max_nbytes = new_info.max_nbytes;
@@ -616,16 +631,12 @@ int FILE_INFO::merge_info(FILE_INFO& new_info) {
 
     // replace existing URLs with new ones
     //
-
     download_urls.replace(new_info.download_urls);
     upload_urls.replace(new_info.upload_urls);
     download_gzipped = new_info.download_gzipped;
 
     // replace signatures
     //
-    if (strlen(new_info.file_signature)) {
-        safe_strcpy(file_signature, new_info.file_signature);
-    }
     if (strlen(new_info.xml_signature)) {
         safe_strcpy(xml_signature, new_info.xml_signature);
     }
@@ -877,6 +888,7 @@ void APP_VERSION::init() {
     is_docker_app = false;
     is_wrapper = false;
     index = 0;
+    ready = false;
 #ifdef SIM
     dont_use = false;
 #endif
@@ -1020,6 +1032,7 @@ int APP_VERSION::parse(XML_PARSER& xp) {
         if (xp.parse_bool("dont_throttle", dont_throttle)) continue;
         if (xp.parse_bool("is_wrapper", is_wrapper)) continue;
         if (xp.parse_bool("needs_network", needs_network)) continue;
+        if (xp.parse_bool("ready", ready)) continue;
         if (log_flags.unparsed_xml) {
             msg_printf(0, MSG_INFO,
                 "[unparsed_xml] APP_VERSION::parse(): unrecognized: %s\n",
@@ -1063,25 +1076,33 @@ int APP_VERSION::write(MIOFILE& out, bool write_file_info) {
     }
     resource_usage.write(out);
     if (dont_throttle) {
-        out.printf(
-            "    <dont_throttle/>\n"
-        );
+        out.printf("    <dont_throttle/>\n");
     }
     if (is_wrapper) {
-        out.printf(
-            "    <is_wrapper/>\n"
-        );
+        out.printf("    <is_wrapper/>\n");
     }
     if (needs_network) {
-        out.printf(
-            "    <needs_network/>\n"
-        );
+        out.printf("    <needs_network/>\n");
+    }
+    if (ready) {
+        out.printf("    <ready/>\n");
     }
 
     out.printf(
         "</app_version>\n"
     );
     return 0;
+}
+
+// does app version have a manifest file?
+//
+bool APP_VERSION::manifested() {
+    for (const FILE_REF& fref: app_files) {
+        if (!strcmp(fref.open_name, MANIFEST_FILENAME)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool APP_VERSION::had_download_failure(int& failnum) {
