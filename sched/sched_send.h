@@ -35,7 +35,8 @@ extern void send_work();
 extern int add_result_to_reply(
     SCHED_DB_RESULT& result, WORKUNIT& wu, BEST_APP_VERSION* bavp,
     HOST_USAGE&, BUDA_VARIANT*,
-    bool locality_scheduling
+    bool locality_scheduling,
+    bool preserve_deadline=false
 );
 
 inline bool is_anonymous(PLATFORM* platform) {

@@ -962,7 +962,8 @@ int add_result_to_reply(
     BEST_APP_VERSION* bavp,
     HOST_USAGE &host_usage,
     BUDA_VARIANT *bvp,
-    bool locality_scheduling
+    bool locality_scheduling,
+    bool preserve_deadline
 ) {
     (void) locality_scheduling;
 
@@ -981,8 +982,10 @@ int add_result_to_reply(
 
     result.hostid = g_reply->host.id;
     result.userid = g_reply->user.id;
-    result.sent_time = time(0);
-    result.report_deadline = result.sent_time + wu.delay_bound;
+    if (!preserve_deadline) {
+        result.sent_time = time(0);
+        result.report_deadline = result.sent_time + wu.delay_bound;
+    }
     result.flops_estimate = host_usage.peak_flops;
     result.app_version_id = get_app_version_id(bavp);
 
@@ -1159,7 +1162,7 @@ int add_result_to_reply(
     // add this result to workload for simulation
     //
     if (config.workload_sim && g_request->have_other_results_list) {
-        IP_RESULT ipr ("", time(0)+wu.delay_bound, est_dur);
+        IP_RESULT ipr ("", preserve_deadline ? result.report_deadline : time(0)+wu.delay_bound, est_dur);
         g_request->ip_results.push_back(ipr);
     }
 
