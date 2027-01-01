@@ -108,6 +108,9 @@
 #endif
 #endif
 
+#include <mutex>
+#include <unordered_map>
+
 #include "app_ipc.h"
 #include "common_defs.h"
 #include "diagnostics.h"
@@ -243,12 +246,13 @@ static FILE* fout;
 #endif
 
 // vars related to intermediate file upload
-struct UPLOAD_FILE_STATUS {
-    std::string name;
-    int status;
-};
 static bool have_new_upload_file;
-static std::vector<UPLOAD_FILE_STATUS> upload_file_status;
+static std::mutex upload_file_status_mutex;
+static std::unordered_map<std::string, int> upload_file_status;
+#ifndef MSGS_FROM_FILE
+// Timer-thread only flag set on <upload_file_status/> messages.
+static bool upload_file_status_dirty = false;
+#endif
 
 static int resume_activities();
 static void boinc_exit(int);
@@ -1220,6 +1224,7 @@ int resume_activities() {
 }
 
 #ifndef MSGS_FROM_FILE
+// Precondition: caller holds upload_file_status_mutex.
 static void handle_upload_file_status() {
     char path[MAXPATHLEN], buf[256], log_name[256], *p, log_buf[256];
     std::string filename;
@@ -1243,10 +1248,7 @@ static void handle_upload_file_status() {
         p = fgets(buf, sizeof(buf), f);
         fclose(f);
         if (p && parse_int(buf, "<status>", status)) {
-            UPLOAD_FILE_STATUS uf;
-            uf.name = std::string(log_name);
-            uf.status = status;
-            upload_file_status.push_back(std::move(uf));
+            upload_file_status[log_name] = status;
         } else {
             fprintf(stderr, "%s handle_upload_file_status: can't parse %s\n",
                 boinc_msg_prefix(log_buf, sizeof(log_buf)), buf
@@ -1265,7 +1267,14 @@ static void handle_trickle_down_msg() {
             have_trickle_down = true;
         }
         if (match_tag(buf, "<upload_file_status/>")) {
+            upload_file_status_dirty = true;
+        }
+    }
+    if (upload_file_status_dirty) {
+        std::unique_lock<std::mutex> lock(upload_file_status_mutex, std::try_to_lock);
+        if (lock.owns_lock()) {
             handle_upload_file_status();
+            upload_file_status_dirty = false;
         }
     }
 }
@@ -1783,11 +1792,10 @@ int boinc_upload_file(std::string& name) {
 }
 
 int boinc_upload_status(std::string& name) {
-    for (unsigned int i=0; i<upload_file_status.size(); i++) {
-        UPLOAD_FILE_STATUS& ufs = upload_file_status[i];
-        if (ufs.name == name) {
-            return ufs.status;
-        }
+    std::lock_guard<std::mutex> lock(upload_file_status_mutex);
+    auto it = upload_file_status.find(name);
+    if (it != upload_file_status.end()) {
+        return it->second;
     }
     return ERR_NOT_FOUND;
 }
