@@ -286,6 +286,9 @@ int FILE_INFO::verify_file(
     return 0;
 }
 
+// make sure the file has a signature,
+// and that it matches the file's actual MD5
+//
 int FILE_INFO::check_signature() {
     int retval;
     if (!strlen(file_signature)) {

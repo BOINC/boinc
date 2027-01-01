@@ -227,9 +227,13 @@ void ASYNC_VERIFY::finish() {
         sprintf(md5_buf+2*i, "%02x", binout[i]);
     }
     md5_buf[32] = 0;
-    if (strcmp(md5_buf, fip->md5_cksum)) {
-        error(ERR_MD5_FAILED);
-        return;
+    if (strlen(fip->md5_cksum)) {
+        if (strcmp(md5_buf, fip->md5_cksum)) {
+            error(ERR_MD5_FAILED);
+            return;
+        }
+    } else {
+        safe_strcpy(fip->md5_cksum, md5_buf);
     }
     if (log_flags.async_file_debug) {
         msg_printf(fip->project, MSG_INFO,

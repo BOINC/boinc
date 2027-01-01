@@ -618,8 +618,10 @@ int FILE_INFO::merge_info(FILE_INFO& new_info) {
                 "received inconsistent MD5 or signature for file %s",
                 name
             );
+            safe_strcpy(md5_cksum, new_info.md5_cksum);
+            safe_strcpy(file_signature, new_info.file_signature);
             delete_file();
-            *this = new_info;
+            status = FILE_NOT_PRESENT;
             return 0;
         }
     }
@@ -1032,7 +1034,6 @@ int APP_VERSION::parse(XML_PARSER& xp) {
         if (xp.parse_bool("dont_throttle", dont_throttle)) continue;
         if (xp.parse_bool("is_wrapper", is_wrapper)) continue;
         if (xp.parse_bool("needs_network", needs_network)) continue;
-        if (xp.parse_bool("ready", ready)) continue;
         if (log_flags.unparsed_xml) {
             msg_printf(0, MSG_INFO,
                 "[unparsed_xml] APP_VERSION::parse(): unrecognized: %s\n",
@@ -1083,9 +1084,6 @@ int APP_VERSION::write(MIOFILE& out, bool write_file_info) {
     }
     if (needs_network) {
         out.printf("    <needs_network/>\n");
-    }
-    if (ready) {
-        out.printf("    <ready/>\n");
     }
 
     out.printf(

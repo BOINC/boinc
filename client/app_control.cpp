@@ -457,7 +457,7 @@ void ACTIVE_TASK::handle_exited_app(int stat, bool is_exit_code) {
     // A task can finish while a quit request is pending.
     // In that case handle its exit normally instead of restarting it.
     //
-    int finish_code;
+    int finish_code = 0;
     bool finished_during_quit = task_state() == PROCESS_QUIT_PENDING
         && finish_file_present(finish_code);
     if (task_state() == PROCESS_ABORT_PENDING) {

@@ -390,7 +390,6 @@ struct CLIENT_STATE {
     void check_overdue();
     void docker_cleanup();
     bool check_app_versions();
-    int delete_app_version(APP_VERSION*);
     int delete_results(APP_VERSION*);
     int delete_active_tasks(RESULT*);
 

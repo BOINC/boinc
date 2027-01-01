@@ -301,39 +301,29 @@ int APP_VERSION::check_ready() {
 //
 bool CLIENT_STATE::check_app_versions() {
     bool change = false;
-    for (APP_VERSION *avp: app_versions) {
-        if (avp->ready) continue;
+    auto avi = app_versions.begin();
+    while (avi != app_versions.end()) {
+        APP_VERSION *avp = *avi;
+        if (avp->ready) {
+            ++avi;
+            continue;
+        }
         switch (avp->check_ready()) {
         case 0:
             avp->ready = true;
             change = true;
             break;
         case ERR_MANIFEST_INVALID:
-            delete_app_version(avp);
+            delete_results(avp);
+            avi = app_versions.erase(avi);
             change = true;
-            break;
+            continue;
         default:
-            break;
-        }
-    }
-    return change;
-}
-
-// The app version failed manifest check.
-// delete it, and any results and active tasks that refer to it
-//
-int CLIENT_STATE::delete_app_version(APP_VERSION *avp) {
-    auto avi = app_versions.begin();
-    while (avi != app_versions.end()) {
-        if (*avi == avp) {
-            app_versions.erase(avi);
             break;
         }
         ++avi;
     }
-    delete_results(avp);
-    delete avp;
-    return 0;
+    return change;
 }
 
 int CLIENT_STATE::delete_results(APP_VERSION *avp) {
@@ -628,8 +618,15 @@ string file_matches_manifest(json &f, APP_VERSION &av) {
             if (fi.file_signature != f["signature"].get<string>()) {
                 return "signature";
             }
-            if (fi.download_urls.urls[0] != f["url"].get<string>()) {
-                return "url";
+            json urls = f["urls"];
+            size_t n = urls.size();
+            if (n != fi.download_urls.urls.size()) {
+                return "number of URLs";
+            }
+            for (size_t i=0; i<n; i++) {
+                if (fi.download_urls.urls[i] != urls.at(i).get<string>()) {
+                    return "url";
+                }
             }
             if (fref.copy_file != f["copy_file"].get<bool>()) {
                 return "copy_file";
@@ -643,11 +640,10 @@ string file_matches_manifest(json &f, APP_VERSION &av) {
             if (fi.download_gzipped != f["gzip"].get<bool>()) {
                 return "gzip";
             }
-            break;
+            return "";
         }
-        return format("no file ref for {}", pname);
     }
-    return "";
+    return format("no file ref for {}", pname);
 }
 
 string APP_VERSION::matches_manifest() {
@@ -679,14 +675,20 @@ string APP_VERSION::matches_manifest() {
         if (m["app_name"].get<string>() != app->name) {
             return "app_name";
         }
-        //if (m["version_num"].get<string>() != version_num) {
-        //    return "version_num";
-        //}
+        if (m["version_num"].get<int>() != version_num) {
+            return "version_num";
+        }
         if (m["platform"].get<string>() != platform) {
             return "platform";
         }
         if (m["plan_class"].get<string>() != plan_class) {
             return "plan_class";
+        }
+        if (m["file_prefix"].get<string>() != file_prefix) {
+            return "file_prefix";
+        }
+        if (m["api_version"].get<string>() != api_version) {
+            return "api_version";
         }
         if (m["dont_throttle"].get<bool>() != dont_throttle) {
             return "dont_throttle";

@@ -478,7 +478,11 @@ function make_manifest($a, $v, $p, $fds, $vers) {
         $f->physical_name = $fd->physical_name;
         $f->logical_name = $fd->logical_name;
         $f->signature = $fd->signature;
-        $f->url = $fd->url;
+        if (is_array($fd->url)) {
+            $f->urls = $fd->url;
+        } else {
+            $f->urls = [$fd->url];
+        }
         $f->copy_file = $fd->copy_file;
         $f->executable = $fd->executable;
         $f->main_program = $fd->main_program;
@@ -489,7 +493,7 @@ function make_manifest($a, $v, $p, $fds, $vers) {
     $x = new StdClass;
     $x->type = "app version manifest";
     $x->app_name = $a;
-    $x->version_num = $v;
+    $x->version_num = parse_version($v);
     [$x->platform, $x->plan_class] = parse_platform_name($p);
     $x->file_prefix = $vers->file_prefix;
     $x->api_version = $vers->api_version;
@@ -501,7 +505,10 @@ function make_manifest($a, $v, $p, $fds, $vers) {
 
     $j = json_encode($x, JSON_PRETTY_PRINT);
     $dir = "apps/$a/$v/$p";
-    file_put_contents("$dir/$fname", $j);
+    $ret = file_put_contents("$dir/$fname", $j);
+    if ($ref === false) {
+        die("file_put_contents");
+    }
 
     // add manifest file to app version
     //
@@ -560,7 +567,7 @@ function process_version($a, $v, $p) {
         $vers->needs_network = false;
         $vers->is_wrapper = false;
         $vers->beta = false;
-        $vers->file_prefix = false;
+        $vers->file_prefix = '';
     }
 
     $fds = process_files($a, $v, $p, $vers->files);
