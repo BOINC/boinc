@@ -305,6 +305,14 @@ int CLIENT_STATE::parse_state_file_aux(const char* fname) {
                     );
                 }
             }
+            if (project->manifested && !avp->manifested()) {
+                // should never happen
+                msg_printf(project, MSG_INTERNAL_ERROR,
+                    "project is manifested but app version is not"
+                );
+                delete avp;
+                continue;
+            }
             retval = link_app_version(project, avp);
             if (retval) {
                 delete avp;

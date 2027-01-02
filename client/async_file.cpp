@@ -221,30 +221,19 @@ int ASYNC_VERIFY::init(FILE_INFO* _fip) {
 void ASYNC_VERIFY::finish() {
     unsigned char binout[16];
     char md5_buf[64];
-    int retval;
 
     md5_finish(&md5_state, binout);
     for (int i=0; i<16; i++) {
         sprintf(md5_buf+2*i, "%02x", binout[i]);
     }
     md5_buf[32] = 0;
-    if (fip->signature_required) {
-        bool verified = false;
-        std::tie(retval, verified) = check_file_signature(md5_buf,
-            fip->file_signature, fip->project->code_sign_key);
-        if (retval) {
-            error(retval);
-            return;
-        }
-        if (!verified) {
-            error(ERR_RSA_FAILED);
-            return;
-        }
-    } else {
+    if (strlen(fip->md5_cksum)) {
         if (strcmp(md5_buf, fip->md5_cksum)) {
             error(ERR_MD5_FAILED);
             return;
         }
+    } else {
+        safe_strcpy(fip->md5_cksum, md5_buf);
     }
     if (log_flags.async_file_debug) {
         msg_printf(fip->project, MSG_INFO,
@@ -268,11 +257,11 @@ void ASYNC_VERIFY::error(int retval) {
 }
 
 int ASYNC_VERIFY::verify_chunk() {
-    size_t n;
     unsigned char buf[BUFSIZE];
     if (fip->download_gzipped) {
+        int n;
         n = gzread(gzin, buf, BUFSIZE);
-        if (n <=0) {
+        if (n ==0) {
             // done
             //
             gzclose(gzin);
@@ -281,9 +270,16 @@ int ASYNC_VERIFY::verify_chunk() {
             boinc_rename(temp_path, outpath);
             finish();
             return 1;
+        } else if (n < 0) {
+            gzclose(gzin);
+            fclose(out);
+            delete_project_owned_file(inpath, true);
+            boinc_delete_file(outpath);
+            error(ERR_UNZIP);
+            return 1;
         } else {
             size_t m = fwrite(buf, 1, n, out);
-            if (m != n || ferror(out)) {
+            if ((int)m != n || ferror(out)) {
                 // write failed
                 //
                 error(ERR_FWRITE);
@@ -292,6 +288,7 @@ int ASYNC_VERIFY::verify_chunk() {
             md5_append(&md5_state, buf, (int)n);
         }
     } else {
+        size_t n;
         n = fread(buf, 1, BUFSIZE, in);
         if (!n || ferror(in)) {
             fclose(in);

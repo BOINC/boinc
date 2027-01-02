@@ -33,7 +33,7 @@ else
 endif
 endif ## ENABLE_CLIENT_RELEASE
 
-LIBS += $(CLIENTLIBS)
+LIBS += $(CLIENTLIBS) $(FMT_LIBS)
 
 bin_PROGRAMS = boinc_client boinccmd boinc
 

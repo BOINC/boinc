@@ -23,6 +23,10 @@
 
 // describes a project to which this client is attached
 //
+// IF YOU ADD ANYTHING:
+// - initialize it PROJECT::init()
+// - copy it in PROJECT::copy_state_fields()
+//
 struct PROJECT : PROJ_AM {
     char _project_dir[MAXPATHLEN];
     char _project_dir_absolute[MAXPATHLEN];
@@ -159,6 +163,8 @@ struct PROJECT : PROJ_AM {
     double disk_share;
         // computed by get_disk_shares();
     bool dont_use_dcf;
+    bool manifested;
+        // project use app version manifests
 
     ///////  END OF ITEMS STORED IN client_state.xml
 

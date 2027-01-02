@@ -136,12 +136,14 @@ bool FILE_INFO::verify_file_certs() {
 }
 
 #ifndef SIM
-// Check the existence and/or validity of a file.
-// Return 0 if it exists and is valid.
+// Check the existence and/or MD5 validity of a file.
+// Return:
+//  0 if it exists and is valid.
+//  ERR_IN_PROGRESS if (asynch) validation is in progress
+//  else other error codes
 //
 //  verify_contents
-//      if true, validate the contents of the file based either on =
-//      the digital signature of the file or its MD5 checksum.
+//      if true, validate the contents of the file based on its MD5 checksum.
 //      Otherwise just check its existence and size.
 //  show_errors
 //      write log msg on failure
@@ -161,20 +163,14 @@ bool FILE_INFO::verify_file_certs() {
 //        (CLIENT_STATE::create_and_delete_pers_file_xfers() in cs_files.cpp)
 //        precondition: status is FILE_NOT_PRESENT
 //        verify_contents: true
-//      show_errors: true
-//      allow_async: true
+//        show_errors: true
+//        allow_async: true
 // 2) to see if a file marked as NOT_PRESENT is actually on disk
 //        (PERS_FILE_XFER::create_xfer() in pers_file_xfer.cpp)
 //        precondition: status is FILE_NOT_PRESENT
 //        verify_contents: true
-//      show_errors: false
-//      allow_async: true
-// 3) when checking whether a result's input files are available
-//        (CLIENT_STATE::input_files_available( in cs_apps.cpp)).
-//        precondition: status is FILE_PRESENT
-//        verify_contents: either true or false
-//      show_errors: true
-//      allow_async: false
+//        show_errors: false
+//        allow_async: true
 //
 // If a failure occurs, set the file's "status" field to an error number.
 // This will cause the app_version or workunit that used the file to error out
@@ -184,7 +180,6 @@ int FILE_INFO::verify_file(
     bool verify_contents, bool show_errors, bool allow_async
 ) {
     char cksum[64], pathname[MAXPATHLEN];
-    bool verified;
     int retval;
     double size, local_nbytes;
 
@@ -227,7 +222,6 @@ int FILE_INFO::verify_file(
         }
     }
 
-
     // If the file isn't there at all, set status to FILE_NOT_PRESENT;
     // this will trigger a new download rather than erroring out
     //
@@ -254,32 +248,7 @@ int FILE_INFO::verify_file(
         return ERR_FILE_WRONG_SIZE;
     }
 
-    if (!verify_contents) return 0;
-
-    if (signature_required) {
-        if (!strlen(file_signature) && !cert_sigs) {
-            msg_printf(project, MSG_INTERNAL_ERROR,
-                "Application file %s missing signature", name
-            );
-            msg_printf(project, MSG_INTERNAL_ERROR,
-                "BOINC cannot accept this file"
-            );
-            error_msg = "missing signature";
-            status = ERR_NO_SIGNATURE;
-            return ERR_NO_SIGNATURE;
-        }
-        if (cc_config.use_certs || cc_config.use_certs_only) {
-            if (verify_file_certs()) {
-                verified = true;
-                return 0;
-            }
-        }
-        if (cc_config.use_certs_only) {
-            msg_printf(project, MSG_INTERNAL_ERROR,
-                "Unable to verify %s using certificates", name
-            );
-            return ERR_NO_SIGNATURE;
-        }
+    if (verify_contents && strlen(md5_cksum)) {
         if (allow_async && nbytes > ASYNC_FILE_THRESHOLD) {
             ASYNC_VERIFY* avp = new ASYNC_VERIFY();
             retval = avp->init(this);
@@ -290,60 +259,15 @@ int FILE_INFO::verify_file(
             status = FILE_VERIFY_PENDING;
             return ERR_IN_PROGRESS;
         }
-        if (!strlen(cksum)) {
-            double file_length;
-            retval = md5_file(pathname, cksum, file_length);
-            if (retval) {
-                status = retval;
-                msg_printf(project, MSG_INFO,
-                    "md5_file failed for %s: %s",
-                    pathname, boincerror(retval)
-                );
-                return retval;
-            }
-        }
-        std::tie(retval, verified) = check_file_signature(
-            cksum, file_signature, project->code_sign_key);
+        retval = md5_file(pathname, cksum, local_nbytes);
         if (retval) {
             msg_printf(project, MSG_INTERNAL_ERROR,
-                "Signature verification error for %s",
-                name
+                "MD5 computation error for %s: %s\n",
+                name, boincerror(retval)
             );
-            error_msg = "signature verification error";
-            status = ERR_RSA_FAILED;
-            return ERR_RSA_FAILED;
-        }
-        if (!verified && show_errors) {
-            msg_printf(project, MSG_INTERNAL_ERROR,
-                "Signature verification failed for %s",
-               name
-            );
-            error_msg = "signature verification failed";
-            status = ERR_RSA_FAILED;
-            return ERR_RSA_FAILED;
-        }
-    } else if (strlen(md5_cksum)) {
-        if (!strlen(cksum)) {
-            if (allow_async && nbytes > ASYNC_FILE_THRESHOLD) {
-                ASYNC_VERIFY* avp = new ASYNC_VERIFY();
-                retval = avp->init(this);
-                if (retval) {
-                    status = retval;
-                    return retval;
-                }
-                status = FILE_VERIFY_PENDING;
-                return ERR_IN_PROGRESS;
-            }
-            retval = md5_file(pathname, cksum, local_nbytes);
-            if (retval) {
-                msg_printf(project, MSG_INTERNAL_ERROR,
-                    "MD5 computation error for %s: %s\n",
-                    name, boincerror(retval)
-                );
-                error_msg = "MD5 computation error";
-                status = retval;
-                return retval;
-            }
+            error_msg = "MD5 computation error";
+            status = retval;
+            return retval;
         }
         if (strcmp(cksum, md5_cksum)) {
             if (show_errors) {
@@ -358,6 +282,60 @@ int FILE_INFO::verify_file(
             status = ERR_MD5_FAILED;
             return ERR_MD5_FAILED;
         }
+    }
+    return 0;
+}
+
+// make sure the file has a signature,
+// and that it matches the file's actual MD5
+//
+int FILE_INFO::check_signature() {
+    int retval;
+    if (!strlen(file_signature)) {
+        msg_printf(project, MSG_INTERNAL_ERROR,
+            "Application file %s missing signature or MD5", name
+        );
+        msg_printf(project, MSG_INTERNAL_ERROR,
+            "BOINC cannot accept this file"
+        );
+        error_msg = "missing signature or MD5";
+        status = ERR_NO_SIGNATURE;
+        return ERR_NO_SIGNATURE;
+    }
+    // pre-manifest signed files didn't include MD5
+    if (!strlen(md5_cksum)) {
+        char pathname[MAXPATHLEN];
+        double local_nbytes;
+        get_pathname(this, pathname, sizeof(pathname));
+        retval = md5_file(pathname, md5_cksum, local_nbytes);
+        if (retval) {
+            error_msg = "MD5 computation error";
+            status = retval;
+            return retval;
+        }
+    }
+
+    bool verified;
+    std::tie(retval, verified) = check_file_signature(
+        md5_cksum, file_signature, project->code_sign_key
+    );
+    if (retval) {
+        msg_printf(project, MSG_INTERNAL_ERROR,
+            "Signature verification error for %s",
+            name
+        );
+        error_msg = "signature verification error";
+        status = ERR_RSA_FAILED;
+        return ERR_RSA_FAILED;
+    }
+    if (!verified) {
+        msg_printf(project, MSG_INTERNAL_ERROR,
+            "Signature verification failed for %s",
+           name
+        );
+        error_msg = "signature verification failed";
+        status = ERR_RSA_FAILED;
+        return ERR_RSA_FAILED;
     }
     return 0;
 }

@@ -128,6 +128,7 @@ void PROJECT::init() {
     upload_backoff.is_upload = true;
     download_backoff.is_upload = false;
     app_test = false;
+    manifested = false;
 
 #ifdef SIM
     idle_time = 0;
@@ -348,6 +349,7 @@ int PROJECT::parse_state(XML_PARSER& xp) {
         if (xp.parse_double("gpu_time", gpu_time)) continue;
         if (xp.parse_double("disk_usage", disk_usage)) continue;
         if (xp.parse_double("disk_share", disk_share)) continue;
+        if (xp.parse_bool("manifested", manifested)) continue;
 #ifdef SIM
         if (xp.match_tag("available")) {
             available.parse(xp, "/available");
@@ -427,7 +429,7 @@ int PROJECT::write_state(MIOFILE& out, bool gui_rpc) {
         "    <njobs_error>%d</njobs_error>\n"
         "    <elapsed_time>%f</elapsed_time>\n"
         "    <last_rpc_time>%f</last_rpc_time>\n"
-        "%s%s%s%s%s%s%s%s%s%s%s%s%s%s",
+        "%s%s%s%s%s%s%s%s%s%s%s%s%s%s%s",
         master_url,
         project_name,
         symstore,
@@ -478,7 +480,8 @@ int PROJECT::write_state(MIOFILE& out, bool gui_rpc) {
         ended?"    <ended/>\n":"",
         attached_via_acct_mgr?"    <attached_via_acct_mgr/>\n":"",
         (this == gstate.scheduler_op->cur_proj)?"   <scheduler_rpc_in_progress/>\n":"",
-        use_symlinks?"    <use_symlinks/>\n":""
+        use_symlinks?"    <use_symlinks/>\n":"",
+        manifested?"    <manifested/>\n":""
     );
     for (int j=0; j<coprocs.n_rsc; j++) {
         out.printf(
@@ -634,6 +637,7 @@ void PROJECT::copy_state_fields(PROJECT& p) {
     cpu_time = p.cpu_time;
     gpu_ec = p.gpu_ec;
     gpu_time = p.gpu_time;
+    manifested = p.manifested;
 }
 
 // Write project statistic to GUI RPC reply

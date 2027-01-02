@@ -233,6 +233,8 @@ enum BATTERY_STATE {
 //
 #define FILE_NOT_PRESENT    0
 #define FILE_PRESENT        1
+    // the file is on disk,
+    // and (for downloaded files) the MD5 is correct
 #define FILE_VERIFY_PENDING 2
 
 // values of ACTIVE_TASK::task_state

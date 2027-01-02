@@ -102,7 +102,7 @@ struct URL_LIST {
 
 struct FILE_INFO {
     char name[256];         // physical name
-    char md5_cksum[MD5_LEN];
+    char md5_cksum[MD5_LEN];    // MD5 sent from server
     double max_nbytes;
     double nbytes;
     double gzipped_nbytes;  // defined if download_gzipped is true
@@ -117,7 +117,6 @@ struct FILE_INFO {
         // used by client to calculate sticky_expire_time.
     double sticky_expire_time;
         // if nonzero, when sticky status expires
-    bool signature_required;    // true iff associated with app version
     bool is_user_file;
     bool is_project_file;
     bool is_auto_update_file;
@@ -156,6 +155,7 @@ struct FILE_INFO {
     int merge_info(FILE_INFO&);
     int verify_file(bool, bool, bool);
     int check_size();
+    int check_signature();
     bool verify_file_certs();
     int gzip();
         // gzip file and add .gz to name
@@ -378,6 +378,9 @@ struct APP_VERSION {
         // set if plan class includes "docker"
     bool is_wrapper;
         // the main program is a wrapper; run it above idle priority
+    bool ready;
+        // app files are all present
+        // if manifested, the manifest has been validated
 
     int index;  // temp var for make_scheduler_request()
 #ifdef SIM
@@ -407,6 +410,9 @@ struct APP_VERSION {
         return (strstr(plan_class, "opencl") != NULL);
     }
     void check_graphics_exec();
+    int check_ready();
+    bool manifested();
+    std::string matches_manifest();
 };
 
 struct WORKUNIT {

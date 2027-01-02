@@ -25,6 +25,7 @@
 #include "average.h"
 #include "opencl_boinc.h"
 #include "parse.h"
+#include "common_defs.h"
 #include "wslinfo.h"
 #include "hostinfo.h"
 
@@ -405,7 +406,14 @@ struct HOST {
     int parse_disk_usage(XML_PARSER&);
 
     void fix_nans();
-    void clear();
+    HOST(DUMMY_TYPE) {}
+    void clear() {
+        static const HOST x(DUMMY);
+        *this = x;
+    }
+    HOST() {
+        clear();
+    };
     bool get_opencl_cpu_prop(const char* platform, OPENCL_CPU_PROP&);
     inline bool low_turnaround() {
         return _error_rate > 0;

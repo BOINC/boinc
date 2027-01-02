@@ -303,7 +303,7 @@ int parse_command_line(const char* cmdline, char** argv, size_t argv_size) {
         argv[i] = strdup(tokens[i].c_str());
     }
     argv[n] = NULL;
-    return n;
+    return (int)n;
 }
 
 
@@ -637,6 +637,10 @@ const char* boincerror(int which_error) {
         case ERR_FCLOSE : return "fclose() failed";
         case ERR_INVALID_STATE: return "invalid state";
         case ERR_MMAP: return "mmap() failed";
+        case ERR_MANIFEST_INVALID: return "can't parse app version manifest";
+        case ERR_BAD_SIGNATURE: return "invalid file signature";
+        case ERR_UNZIP: return "unzip failed";
+
         case HTTP_STATUS_NOT_FOUND: return "HTTP file not found";
         case HTTP_STATUS_PROXY_AUTH_REQ: return "HTTP proxy authentication failure";
         case HTTP_STATUS_RANGE_REQUEST_ERROR: return "HTTP range request error";

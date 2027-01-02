@@ -844,6 +844,23 @@ int CLIENT_STATE::handle_scheduler_reply(
         }
     }
 
+    if (sr.manifested) {
+        if (!project->manifested) {
+            msg_printf(project, MSG_INFO,
+                "Project is now using manifests for security; resetting"
+            );
+            gstate.reset_project(project, false);
+            project->manifested = true;
+        }
+    } else {
+        if (project->manifested) {
+            msg_printf(project, MSG_INTERNAL_ERROR,
+                "Project is manifested but scheduler reply says it's not"
+            );
+            // may as well continue; we'll rejected unmanifested AVs
+        }
+    }
+
     // copy new entities to client state
     //
     for (i=0; i<sr.apps.size(); i++) {
@@ -958,8 +975,15 @@ int CLIENT_STATE::handle_scheduler_reply(
         *avp = avpp;
         retval = link_app_version(project, avp);
         if (retval) {
-             delete avp;
-             continue;
+            delete avp;
+            continue;
+        }
+        if (project->manifested && !avp->manifested()) {
+            msg_printf(project, MSG_INTERNAL_ERROR,
+                "project is manifested but app version is not"
+            );
+            delete avp;
+            continue;
         }
         app_versions.push_back(avp);
     }

@@ -30,22 +30,29 @@
 #endif
 
 #include <algorithm>
+#include <fstream>
+#include <nlohmann/json.hpp>
+#include <string>
+#include <fmt/format.h>
 
+using std::vector;
+using std::string;
+using nlohmann::json;
+using fmt::format;
+
+#include "client_types.h"
 #include "error_numbers.h"
 #include "filesys.h"
 #include "md5_file.h"
 #include "shmem.h"
 #include "util.h"
 #include "url.h"
-
 #include "client_msgs.h"
 #include "client_state.h"
 #include "file_names.h"
 #include "log_flags.h"
 #include "project.h"
 #include "result.h"
-
-using std::vector;
 
 // Clean up after finished apps.
 // Called every second from the main polling loop.
@@ -238,19 +245,10 @@ int CLIENT_STATE::task_files_present(
     FILE_INFO* fip;
     APP_VERSION* avp = rp->avp;
     int retval, ret = 0;
+    if (fipp) *fipp = 0;
 
-    for (const FILE_REF &fref: avp->app_files) {
-        fip = fref.file_info;
-        if (fip->status != FILE_PRESENT) {
-            if (fipp) *fipp = fip;
-            ret = ERR_FILE_MISSING;
-        } else if (check_size) {
-            retval = fip->check_size();
-            if (retval) {
-                if (fipp) *fipp = fip;
-                ret = retval;
-            }
-        }
+    if (!avp->ready) {
+        return ERR_FILE_MISSING;
     }
 
     for (const FILE_REF &fref: wup->input_files) {
@@ -268,6 +266,98 @@ int CLIENT_STATE::task_files_present(
         }
     }
     return ret;
+}
+
+// see if the app version's files have finished downloading,
+// and check their signatures.
+// If the app version is manifested, validate the manifest.
+// If invalid, caller must delete the app version
+//
+int APP_VERSION::check_ready() {
+    for (const FILE_REF &fref: app_files) {
+        FILE_INFO *fip = fref.file_info;
+        if (fip->status == FILE_PRESENT) {
+            if (!cc_config.unsigned_apps_ok) {
+                int retval = fip->check_signature();
+                if (retval) return retval;
+            }
+        } else {
+            return ERR_FILE_MISSING;
+        }
+    }
+    if (manifested()) {
+        string s = matches_manifest();
+        if (!s.empty()) {
+            msg_printf(project, MSG_INTERNAL_ERROR,
+                "manifest invalid: %s", s.c_str()
+            );
+            return ERR_MANIFEST_INVALID;
+        }
+    }
+    return 0;
+}
+
+// see if non-ready app versions are now ready.
+//
+bool CLIENT_STATE::check_app_versions() {
+    bool change = false;
+    auto avi = app_versions.begin();
+    while (avi != app_versions.end()) {
+        APP_VERSION *avp = *avi;
+        if (avp->ready) {
+            ++avi;
+            continue;
+        }
+        switch (avp->check_ready()) {
+        case 0:
+            avp->ready = true;
+            change = true;
+            break;
+        case ERR_MANIFEST_INVALID:
+            delete_results(avp);
+            delete avp;
+            avi = app_versions.erase(avi);
+            change = true;
+            continue;
+        default:
+            break;
+        }
+        ++avi;
+    }
+    return change;
+}
+
+int CLIENT_STATE::delete_results(APP_VERSION *avp) {
+    auto ri = results.begin();
+    while (ri != results.end()) {
+        RESULT* rp = *ri;
+        if (rp->avp == avp) {
+            delete_active_tasks(rp);
+            results.erase(ri);
+            delete rp;
+        } else {
+            ++ri;
+        }
+    }
+    return 0;
+}
+
+// delete any active tasks that refer to the result
+// (there shouldn't be any, but may as well be sure)
+//
+int CLIENT_STATE::delete_active_tasks(RESULT *rp) {
+    auto ati = active_tasks.active_tasks.begin();
+    while (ati != active_tasks.active_tasks.end()) {
+        ACTIVE_TASK *atp = *ati;
+        if (atp->result == rp) {
+            atp->abort_task(ERR_MANIFEST_INVALID, "manifest invalid");
+            ati = active_tasks.active_tasks.erase(ati);
+            delete atp;
+        } else {
+            ++ati;
+        }
+    }
+    return 0;
 }
 
 // The app for the given result failed to start.
@@ -507,4 +597,123 @@ void CLIENT_STATE::docker_cleanup() {
         cleanup_docker(info, dc);
     }
 #endif
+}
+
+// f is a file entry in the app version's manifest.
+// Make sure it matches a file ref in the app version
+//
+string file_matches_manifest(json &f, APP_VERSION &av) {
+    string pname = f["physical_name"].get<string>();
+    for (FILE_REF& fref : av.app_files) {
+        FILE_INFO &fi = *fref.file_info;
+        if (fi.name == pname) {
+            if (f["logical_name"].is_null()) {
+                if (strlen(fref.open_name)) {
+                    return "logical name not empty";
+                }
+            } else {
+                if (fref.open_name != f["logical_name"].get<string>()) {
+                    return "logical name mismatch";
+                }
+            }
+            if (fi.file_signature != f["signature"].get<string>()) {
+                return "signature";
+            }
+            json urls = f["urls"];
+            size_t n = urls.size();
+            if (n != fi.download_urls.urls.size()) {
+                return "number of URLs";
+            }
+            for (size_t i=0; i<n; i++) {
+                if (fi.download_urls.urls[i] != urls.at(i).get<string>()) {
+                    return "url";
+                }
+            }
+            if (fref.copy_file != f["copy_file"].get<bool>()) {
+                return "copy_file";
+            }
+            if (fi.executable != f["executable"].get<bool>()) {
+                return "executable";
+            }
+            if (fref.main_program != f["main_program"].get<bool>()) {
+                return "main_program";
+            }
+            if (fi.download_gzipped != f["gzip"].get<bool>()) {
+                return "gzip";
+            }
+            return "";
+        }
+    }
+    return format("no file ref for {}", pname);
+}
+
+string APP_VERSION::matches_manifest() {
+    string path = "";
+    for (const FILE_REF& fref: app_files) {
+        if (!strcmp(fref.open_name, MANIFEST_FILENAME)) {
+            path = format("{}/{}", project->project_dir(), fref.file_info->name);
+            break;
+        }
+    }
+    if (path.empty()) {
+        msg_printf(project, MSG_INTERNAL_ERROR, "no manifest file");
+        return "no manifest file";
+    }
+
+    json m;
+    try {
+        m = json::parse(std::ifstream(path));
+    }
+    catch (...) {
+        return "JSON parse error";
+    }
+
+    size_t nfiles = 1;      // for the manifest file itself
+    try {
+        if (m["type"].get<string>() != "app version manifest") {
+            return "type";
+        }
+        if (m["app_name"].get<string>() != app->name) {
+            return "app_name";
+        }
+        if (m["version_num"].get<int>() != version_num) {
+            return "version_num";
+        }
+        if (m["platform"].get<string>() != platform) {
+            return "platform";
+        }
+        if (m["plan_class"].get<string>() != plan_class) {
+            return "plan_class";
+        }
+        if (m["file_prefix"].get<string>() != file_prefix) {
+            return "file_prefix";
+        }
+        if (m["api_version"].get<string>() != api_version) {
+            return "api_version";
+        }
+        if (m["dont_throttle"].get<bool>() != dont_throttle) {
+            return "dont_throttle";
+        }
+        if (m["needs_network"].get<bool>() != needs_network) {
+            return "needs_network";
+        }
+        if (m["is_wrapper"].get<bool>() != is_wrapper) {
+            return "is_wrapper";
+        }
+        for (auto f: m["files"]) {
+            string s = file_matches_manifest(f, *this);
+            if (!s.empty()) {
+                return s;
+            }
+            nfiles++;
+        }
+    }
+    catch (...) {
+        return "JSON field missing";
+    }
+
+    if (nfiles != app_files.size()) {
+        return "wrong nfiles";
+    }
+    return "";
 }

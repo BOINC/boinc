@@ -11,7 +11,7 @@ options:
      --templates in out     specify in/out template files
      --verbose
      --target_user ID
-     --command_line "X"     cmdline args to program
+     --command_line 'X'     cmdline args to program
 ";
 }
 

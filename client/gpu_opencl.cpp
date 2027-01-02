@@ -993,7 +993,7 @@ cl_int COPROCS::get_opencl_info(
             prop.device_id, CL_DEVICE_EXTENSIONS, ext_size, exts, NULL
         );
         if (ciErrNum == CL_SUCCESS) {
-            prop.extensions = exts;
+            safe_strcpy(prop.extensions, exts);
         }
         free(exts);
     }
@@ -1080,7 +1080,7 @@ cl_int COPROCS::get_opencl_info(
 
     // NVIDIA-specific extensions
     //
-    if (strstr(prop.extensions.c_str(), "cl_nv_device_attribute_query")) {
+    if (strstr(prop.extensions, "cl_nv_device_attribute_query")) {
         ciErrNum = (*p_clGetDeviceInfo)(prop.device_id, CL_DEVICE_COMPUTE_CAPABILITY_MAJOR_NV, sizeof(prop.nv_compute_capability_major), &prop.nv_compute_capability_major, NULL);
         if (ciErrNum != CL_SUCCESS) {
             snprintf(buf, sizeof(buf),
@@ -1104,7 +1104,7 @@ cl_int COPROCS::get_opencl_info(
 
     // AMD-specific extensions
     //
-    if (strstr(prop.extensions.c_str(), "cl_amd_device_attribute_query")) {
+    if (strstr(prop.extensions, "cl_amd_device_attribute_query")) {
         ciErrNum = (*p_clGetDeviceInfo)(prop.device_id, CL_DEVICE_BOARD_NAME_AMD, sizeof(buf), buf, NULL);
         if (strlen(buf) && ciErrNum == CL_SUCCESS) {
             safe_strcpy(prop.name, buf);
