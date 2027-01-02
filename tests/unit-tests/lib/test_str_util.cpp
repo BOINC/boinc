@@ -296,15 +296,22 @@ namespace test_str_util {
     }
 
     TEST_F(test_str_util, is_valid_filename) {
-        //char tmp = "filename.txt";
-        bool ret = is_valid_filename("filename.txt");
-        EXPECT_TRUE(ret);
-        ret = is_valid_filename("../filename.txt");
-        EXPECT_FALSE(ret);
-        ret = is_valid_filename("../file\nname.txt");
-        EXPECT_FALSE(ret);
-        ret = is_valid_filename("/filename.txt");
-        EXPECT_FALSE(ret);
+        EXPECT_TRUE(is_valid_filename("filename.txt"));
+        EXPECT_FALSE(is_valid_filename(""));
+        EXPECT_FALSE(is_valid_filename("."));
+        EXPECT_FALSE(is_valid_filename(".."));
+        EXPECT_FALSE(is_valid_filename("../filename.txt"));
+        EXPECT_FALSE(is_valid_filename("../file\nname.txt"));
+        EXPECT_FALSE(is_valid_filename("/filename.txt"));
+        EXPECT_FALSE(is_valid_filename("filename.txt/"));
+        EXPECT_FALSE(is_valid_filename("-filename.txt"));
+        EXPECT_TRUE(is_valid_filename("file-name.txt"));
+        EXPECT_TRUE(is_valid_filename("file_name.txt"));
+        EXPECT_FALSE(is_valid_filename("file name.txt"));
+        EXPECT_FALSE(is_valid_filename(" file name.txt"));
+        EXPECT_FALSE(is_valid_filename("file name.txt "));
+        std::string long_name(256, 'a');
+        EXPECT_FALSE(is_valid_filename(long_name));
     }
 
     TEST_F(test_str_util, path_to_filename) {
