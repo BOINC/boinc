@@ -313,7 +313,11 @@ function is_blank($x) {
 // whose OSs may have such restrictions.
 //
 function is_valid_filename($x, $allow_spaces=true) {
+    if (empty($x)) return false;
     if (strlen($x)>255) return false;
+    if ($x[0] == '-') return false;
+    if ($x == '.') return false;
+    if ($x == '..') return false;
     // \w means A-Za-z0-9_
     if ($allow_spaces) {
         return preg_match('/^[\w\-. ]+\z/', $x);
