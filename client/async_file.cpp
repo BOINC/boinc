@@ -271,6 +271,10 @@ int ASYNC_VERIFY::verify_chunk() {
             finish();
             return 1;
         } else if (n < 0) {
+            gzclose(gzin);
+            fclose(out);
+            delete_project_owned_file(inpath, true);
+            boinc_delete_file(outpath);
             error(ERR_UNZIP);
             return 1;
         } else {
