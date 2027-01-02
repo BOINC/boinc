@@ -605,6 +605,7 @@ function scan_apps() {
 
 function remind_to_encrypt_key() {
     global $key_dir;
+    global $dont_enforce_key_encryption;
     $keypath = "$key_dir/code_sign_private";
     while (1) {
         if (!file_exists($keypath)) {
