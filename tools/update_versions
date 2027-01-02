@@ -3,7 +3,7 @@
 <?php
 // This file is part of BOINC.
 // https://boinc.berkeley.edu
-// Copyright (C) 2024 University of California
+// Copyright (C) 2026 University of California
 //
 // BOINC is free software; you can redistribute it and/or modify it
 // under the terms of the GNU Lesser General Public License
@@ -38,6 +38,7 @@ $apps = BoincApp::enum("");
 $platforms = BoincPlatform::enum("");
 $confirm = true;
 $verbose = false;
+$dont_enforce_key_encryption = false;
 
 $c = simplexml_load_file("config.xml");
 if (!$c) {
@@ -630,7 +631,12 @@ You can either
 2) Put the file on a secure device, like a USB flash drive
     (preferably more than one, since they can fail).
     Then delete the file from this computer.
-
+";
+        if ($dont_enforce_key_encryption) {
+            echo "You have chosen to ignore this warning; please be careful.\n";
+            break;
+        }
+        echo "
 Do one of these, then press Enter.
 ";
         if (fgets(STDIN) === false) {
@@ -645,6 +651,8 @@ foreach (array_slice($argv, 1) as $arg) {
         $confirm = false;
     } else if ($arg == '--verbose') {
         $verbose = true;
+    } else if ($arg == '--dont-enforce-key-encryption') {
+        $dont_enforce_key_encryption = true;
     } else {
         die("unknown arg $arg\n");
     }
