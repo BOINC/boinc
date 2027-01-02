@@ -315,6 +315,7 @@ bool CLIENT_STATE::check_app_versions() {
             break;
         case ERR_MANIFEST_INVALID:
             delete_results(avp);
+            delete avp;
             avi = app_versions.erase(avi);
             change = true;
             continue;

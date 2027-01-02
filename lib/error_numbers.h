@@ -221,6 +221,7 @@
 #define ERR_MMAP            -244
 #define ERR_MANIFEST_INVALID -245
 #define ERR_BAD_SIGNATURE   -246
+#define ERR_UNZIP           -247
 
 // PLEASE: add a text description of your error to
 // the text description function boincerror() in str_util.cpp.

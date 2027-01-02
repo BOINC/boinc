@@ -639,6 +639,7 @@ const char* boincerror(int which_error) {
         case ERR_MMAP: return "mmap() failed";
         case ERR_MANIFEST_INVALID: return "can't parse app version manifest";
         case ERR_BAD_SIGNATURE: return "invalid file signature";
+        case ERR_UNZIP: return "unzip failed";
 
         case HTTP_STATUS_NOT_FOUND: return "HTTP file not found";
         case HTTP_STATUS_PROXY_AUTH_REQ: return "HTTP proxy authentication failure";

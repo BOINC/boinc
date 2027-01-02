@@ -257,11 +257,11 @@ void ASYNC_VERIFY::error(int retval) {
 }
 
 int ASYNC_VERIFY::verify_chunk() {
-    size_t n;
     unsigned char buf[BUFSIZE];
     if (fip->download_gzipped) {
+        int n;
         n = gzread(gzin, buf, BUFSIZE);
-        if (n <=0) {
+        if (n ==0) {
             // done
             //
             gzclose(gzin);
@@ -270,9 +270,12 @@ int ASYNC_VERIFY::verify_chunk() {
             boinc_rename(temp_path, outpath);
             finish();
             return 1;
+        } else if (n < 0) {
+            error(ERR_UNZIP);
+            return 1;
         } else {
             size_t m = fwrite(buf, 1, n, out);
-            if (m != n || ferror(out)) {
+            if ((int)m != n || ferror(out)) {
                 // write failed
                 //
                 error(ERR_FWRITE);
@@ -281,6 +284,7 @@ int ASYNC_VERIFY::verify_chunk() {
             md5_append(&md5_state, buf, (int)n);
         }
     } else {
+        size_t n;
         n = fread(buf, 1, BUFSIZE, in);
         if (!n || ferror(in)) {
             fclose(in);
